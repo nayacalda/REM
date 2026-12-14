@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html data-bs-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<title>Statistic Report — Isabel Transport Cooperative</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container-fluid page-content">
+
+<div id="reportsPage" class="mt-3 pb-4">
+<div class="card mb-3"><div class="card-body">
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+    <h4 class="mb-0 text-info">Statistic Report <small class="text-secondary fs-6" id="reportSourceTag"></small></h4>
+    <div class="d-flex gap-2 mt-2 mt-md-0 no-print">
+        <select id="reportDateType" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:140px;" onchange="loadReportData()"><option value="daterec" selected>By Date Rec</option><option value="timestamp">By Timestamp</option></select>
+        <select id="reportMonth" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:130px;" onchange="loadReportData()">
+            <option value="">All Months</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">Jun</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+        </select>
+        <select id="reportYear" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:100px;" onchange="loadReportData()"></select>
+        <button class="btn btn-sm btn-info text-dark" onclick="loadReportData()">Refresh</button>
+        <button class="btn btn-sm btn-outline-danger ms-2" onclick="window.print()">📄 PDF / Print</button>
+    </div>
+</div>
+<div class="row g-3 mb-4 text-center">
+    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-income"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #34d399;">Total Income</h6><h4 id="reportTotalGross" class="fw-bold mb-1">₱ 0.00</h4><div id="momGross"></div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-expense"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #f87171;">Total Expenses</h6><h4 id="reportTotalExpenses" class="fw-bold mb-1">₱ 0.00</h4><div id="momExp"></div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-net"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #38bdf8;">Net Remittance</h6><h4 id="reportTotalNet" class="fw-bold mb-1">₱ 0.00</h4><div id="momNet"></div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-margin"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #fbbf24;">Profit Margin</h6><h4 id="reportTotalMargin" class="fw-bold mb-1">0.0%</h4><div id="momMargin"></div></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-lg-8"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-info">Daily Revenue Trend</div><div class="card-body"><div style="height: 300px; position: relative;"><canvas id="revenueChart"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-info">Expense Breakdown <small class="text-secondary" style="font-weight:normal;font-size:0.8em">(Click for details)</small></div><div class="card-body"><div style="height: 300px; position: relative;"><canvas id="expenseChart"></canvas></div></div></div></div>
+</div>
+<hr class="my-4 border-secondary"/>
+<h5 class="fw-bold mb-3 text-info">Staff &amp; Vehicle Performance</h5>
+<div class="row">
+    <div class="col-lg-5 mb-4"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-light">Top Performing Staff</div><div class="card-body p-0"><div class="table-area" style="max-height: 350px;"><table class="table table-bordered table-dark table-striped table-sm mb-0"><thead class="sticky-header"><tr><th>Staff/Driver</th><th class="text-end">Trips</th><th class="text-end">Income</th><th class="text-end">Fuel</th><th class="text-end">Net</th></tr></thead><tbody id="driverReportTableBody"></tbody></table></div></div></div></div>
+    <div class="col-lg-7 mb-4"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-light">Total Income by Vehicle</div><div class="card-body"><div style="height: 350px; position: relative;"><canvas id="vehiclePerformanceChart"></canvas></div></div></div></div>
+</div>
+<div class="row">
+    <div class="col-lg-12 mb-4"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-light">Fuel Consumption Analysis</div><div class="card-body"><div style="height: 300px; position: relative;"><canvas id="fuelChart"></canvas></div></div></div></div>
+</div>
+<div class="card shadow-sm mb-4">
+    <div class="card-header border-bottom border-secondary fw-bold d-flex justify-content-between align-items-center">
+        <span class="text-info">Detailed Report per Plate (Financial &amp; Fuel)</span>
+        <div><small class="text-secondary">Tip: High "Fuel %" may indicate inefficiency.</small></div>
+    </div>
+    <div class="card-body p-0"><div class="table-area" style="max-height: 500px;"><table class="table table-bordered table-dark table-striped table-sm mb-0"><thead class="sticky-header"><tr><th>Plate No.</th><th class="text-end">Trips</th><th class="text-end">Gross Income</th><th class="text-end text-success">Pakyaw</th><th class="text-end text-info">Avg Net/Trip</th><th class="text-end text-warning">Avg Fuel/Trip</th><th class="text-end text-danger">Fuel Cost</th><th class="text-end" style="background:#1e293b;">Fuel % (Gross+Pakyaw)</th><th class="text-end text-primary fw-bold">Net Remittance</th></tr></thead><tbody id="vehicleReportTableBody"></tbody><tfoot id="vehicleReportTableFooter" class="fw-bold bg-dark"></tfoot></table></div></div>
+</div>
+</div></div>
+</div>
+
+<!-- Expense Breakdown Modal -->
+<div class="modal fade" id="expenseDetailModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content bg-dark text-light border-secondary">
+<div class="modal-header border-secondary"><h5 class="modal-title" id="edTitle"></h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><div class="table-responsive"><table class="table table-sm table-dark table-striped"><thead><tr><th>Rank</th><th>Plate</th><th class="text-end">Amount</th></tr></thead><tbody id="edBody"></tbody></table></div></div>
+</div></div></div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+let currentReportRows = [];
+let revenueChartInstance = null, expenseChartInstance = null, vehiclePerformanceChartInstance = null, fuelChartInstance = null;
+
+function initReportYearFilter() {
+    const c = new Date().getFullYear();
+    let y = '<option value="">All Years</option>';
+    for (let i = c; i >= 2024; i--) y += `<option value="${i}">${i}</option>`;
+    document.getElementById('reportYear').innerHTML = y;
+    document.getElementById('reportYear').value = c;
+}
+
+async function loadReportData() {
+    const y = document.getElementById('reportYear').value || new Date().getFullYear();
+    const m = document.getElementById('reportMonth').value;
+    const t = document.getElementById('reportDateType').value;
+    const i = (t === 'timestamp') ? COL.TIMESTAMP : COL.DATEREC;
+
+    const d = (await SimpleDB.get('cachedSummary')) || [];
+    const v = (await SimpleDB.get('cachedVehicles')) || [];
+    const vp = new Set();
+    v.forEach(x => { if (x[1] && (x[3] === 'Bus' || x[3] === 'Van')) vp.add(x[1]); });
+
+    const tot = { gross: 0, totalExpenses: 0, totalNet: 0, disc: 0, terminal: 0, fuel: 0, meals: 0, repair: 0, othersexp: 0 };
+    const prevTot = { gross: 0, totalExpenses: 0, totalNet: 0 };
+
+    let prevY = Number(y), prevM = m !== "" ? Number(m) : "";
+    if (m !== "") { prevM = prevM - 1; if (prevM === 0) { prevM = 12; prevY -= 1; } } else { prevY -= 1; }
+
+    const mg = new Array(12).fill(0), mn = new Array(12).fill(0), me = new Array(12).fill(0);
+    const dg = {}, ps = {}, ds = {};
+    currentReportRows = [];
+
+    d.forEach(r => {
+        const ts = String(r[COL.TRIPSLIP] || '').toUpperCase();
+        const ie = ts.includes('EXPENSE') || ts.includes('PAYMENT');
+        const dt = new Date(r[i]);
+        if (isNaN(dt.getTime())) return;
+
+        const rowY = dt.getFullYear(), rowM = dt.getMonth() + 1;
+        const er = Number(r[COL.DISC] || 0) + Number(r[COL.TERMINAL] || 0) + Number(r[COL.FUEL] || 0) + Number(r[COL.MEALS] || 0) + Number(r[COL.REPAIR] || 0) + Number(r[COL.OTHERSEXP] || 0);
+        const inc = Number(r[COL.GROSS] || 0) + Number(r[COL.PAKYAW] || 0);
+        const net = Number(r[COL.TOTALNET] || 0);
+
+        const isCurrent = (m === "" && rowY == y) || (m !== "" && rowY == y && rowM == m);
+        const isPrev = (m === "" && rowY == prevY) || (m !== "" && rowY == prevY && rowM == prevM);
+
+        if (isPrev) { prevTot.gross += inc; prevTot.totalExpenses += er; prevTot.totalNet += net; }
+
+        if (isCurrent) {
+            currentReportRows.push(r);
+            tot.gross += inc; tot.totalNet += net; tot.totalExpenses += er;
+            tot.disc += Number(r[COL.DISC] || 0); tot.terminal += Number(r[COL.TERMINAL] || 0);
+            tot.fuel += Number(r[COL.FUEL] || 0); tot.meals += Number(r[COL.MEALS] || 0);
+            tot.repair += Number(r[COL.REPAIR] || 0); tot.othersexp += Number(r[COL.OTHERSEXP] || 0);
+
+            if (!ie) {
+                const p = r[COL.PLATE] || "Unknown";
+                if (!ps[p]) ps[p] = { trips: 0, gross: 0, pakyaw: 0, exp: 0, fuel: 0, net: 0 };
+                ps[p].trips++; ps[p].gross += Number(r[COL.GROSS] || 0); ps[p].pakyaw += Number(r[COL.PAKYAW] || 0);
+                ps[p].exp += er; ps[p].fuel += Number(r[COL.FUEL] || 0); ps[p].net += net;
+
+                const drv = r[COL.DRIVER] || "Unknown";
+                if (!ds[drv]) ds[drv] = { trips: 0, gross: 0, fuel: 0, net: 0 };
+                ds[drv].trips++; ds[drv].gross += inc; ds[drv].fuel += Number(r[COL.FUEL] || 0); ds[drv].net += net;
+            }
+        }
+
+        if (m === "" && rowY == y) {
+            const mx = dt.getMonth();
+            mg[mx] += inc; mn[mx] += net; me[mx] += er;
+        } else if (rowY == y && rowM == m) {
+            const dy = dt.getDate();
+            if (!dg[dy]) dg[dy] = { gross: 0, net: 0, exp: 0 };
+            dg[dy].gross += inc; dg[dy].net += net; dg[dy].exp += er;
+        }
+    });
+
+    const gMoM = (c, p, inv) => {
+        if (!p) return `<span class="text-secondary" style="font-size:0.7em;">No prior data</span>`;
+        const pct = ((c - p) / p) * 100;
+        const col = pct >= 0 ? (inv ? 'text-danger' : 'text-success') : (inv ? 'text-success' : 'text-danger');
+        return `<span class="${col} fw-bold" style="font-size:0.85em;">${pct >= 0 ? '↑' : '↓'} ${Math.abs(pct).toFixed(1)}%</span> <span class="text-secondary" style="font-size:0.7em;">vs prev</span>`;
+    };
+
+    document.getElementById('reportTotalGross').innerText = fmtPeso(tot.gross);
+    document.getElementById('momGross').innerHTML = gMoM(tot.gross, prevTot.gross, false);
+    document.getElementById('reportTotalExpenses').innerText = fmtPeso(tot.totalExpenses);
+    document.getElementById('momExp').innerHTML = gMoM(tot.totalExpenses, prevTot.totalExpenses, true);
+    document.getElementById('reportTotalNet').innerText = fmtPeso(tot.totalNet);
+    document.getElementById('momNet').innerHTML = gMoM(tot.totalNet, prevTot.totalNet, false);
+
+    const margin = tot.gross > 0 ? (tot.totalNet / tot.gross) * 100 : 0;
+    const prevMargin = prevTot.gross > 0 ? (prevTot.totalNet / prevTot.gross) * 100 : 0;
+    document.getElementById('reportTotalMargin').innerText = margin.toFixed(1) + '%';
+    document.getElementById('momMargin').innerHTML = gMoM(margin, prevMargin, false);
+
+    [revenueChartInstance, expenseChartInstance, vehiclePerformanceChartInstance, fuelChartInstance].forEach(ch => { if (ch) ch.destroy(); });
+
+    let l, g, n, e;
+    if (m === "") {
+        l = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        g = mg; n = mn; e = me;
+    } else {
+        const dim = new Date(y, m, 0).getDate();
+        l = Array.from({ length: dim }, (_, x) => x + 1);
+        g = l.map(x => dg[x] ? dg[x].gross : 0);
+        n = l.map(x => dg[x] ? dg[x].net : 0);
+        e = l.map(x => dg[x] ? dg[x].exp : 0);
+    }
+
+    revenueChartInstance = new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: { labels: l, datasets: [
+            { label: 'Total Income', data: g, borderColor: '#34d399', tension: 0.3, fill: false },
+            { label: 'Net Income', data: n, borderColor: '#38bdf8', tension: 0.3, fill: false },
+            { label: 'Expenses', data: e, borderColor: '#f87171', tension: 0.3, fill: false }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    expenseChartInstance = new Chart(document.getElementById('expenseChart'), {
+        type: 'doughnut',
+        data: { labels: ['Disc.', 'Terminal', 'Fuel', 'Meals', 'Repair', 'Others'], datasets: [{
+            data: [tot.disc, tot.terminal, tot.fuel, tot.meals, tot.repair, tot.othersexp],
+            backgroundColor: ['#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#eab308', '#64748b'],
+            borderColor: '#1e293b', borderWidth: 2
+        }]},
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, onClick: (ev, el) => { if (el.length) showExpenseBreakdown(el[0].index); } }
+    });
+
+    const drvArr = Object.entries(ds).map(([k, v]) => ({ name: k, ...v })).sort((a, b) => b.net - a.net);
+    document.getElementById('driverReportTableBody').innerHTML = drvArr.map((d, idx) => `<tr>
+        <td class="fw-bold">${idx === 0 ? '🏆 ' : ''}${sanitizeHTML(d.name)}</td>
+        <td class="text-end">${d.trips}</td>
+        <td class="text-end text-success">${fmtCurrency(d.gross)}</td>
+        <td class="text-end text-danger">${fmtCurrency(d.fuel)}</td>
+        <td class="text-end text-info fw-bold">${fmtCurrency(d.net)}</td>
+    </tr>`).join('');
+
+    const vb = document.getElementById('vehicleReportTableBody');
+    vb.innerHTML = "";
+    const sp = Object.keys(ps).sort();
+    let vt = 0, vgr = 0, vpky = 0, vfl = 0, vnt = 0;
+    const chl = [], chi = [], chf = [];
+
+    sp.forEach(p => {
+        if (!vp.has(p)) return;
+        const s = ps[p];
+        vt += s.trips; vgr += s.gross; vpky += s.pakyaw; vfl += s.fuel; vnt += s.net;
+        chl.push(p); chi.push(s.gross + s.pakyaw); chf.push(s.fuel);
+
+        const totalIncome = s.gross + s.pakyaw;
+        const fe = totalIncome > 0 ? (s.fuel / totalIncome) * 100 : 0;
+        const bc = fe > 35 ? "eff-badge-bad" : (fe > 25 ? "eff-badge-warn" : "eff-badge-good");
+
+        vb.innerHTML += `<tr>
+            <td class="fw-bold">${sanitizeHTML(p)}</td>
+            <td class="text-end">${s.trips}</td>
+            <td class="text-end text-success">${fmtCurrency(s.gross)}</td>
+            <td class="text-end text-success">${fmtCurrency(s.pakyaw)}</td>
+            <td class="text-end text-info">${fmtCurrency(s.trips > 0 ? s.net / s.trips : 0)}</td>
+            <td class="text-end text-warning">${fmtCurrency(s.trips > 0 ? s.fuel / s.trips : 0)}</td>
+            <td class="text-end text-danger fw-bold">${fmtCurrency(s.fuel)}</td>
+            <td class="text-end"><span class="${bc}">${fe.toFixed(1)}%</span></td>
+            <td class="text-end fw-bold text-primary">${fmtCurrency(s.net)}</td>
+        </tr>`;
+    });
+
+    document.getElementById('vehicleReportTableFooter').innerHTML = `<tr>
+        <td>TOTAL (Bus &amp; Van Only)</td><td class="text-end">${vt}</td>
+        <td class="text-end text-success">${fmtCurrency(vgr)}</td><td class="text-end text-success">${fmtCurrency(vpky)}</td>
+        <td class="text-end text-info">${fmtCurrency(vt > 0 ? vnt / vt : 0)}</td><td class="text-end text-warning">${fmtCurrency(vt > 0 ? vfl / vt : 0)}</td>
+        <td class="text-end text-danger">${fmtCurrency(vfl)}</td><td class="text-end">-</td>
+        <td class="text-end text-primary">${fmtCurrency(vnt)}</td>
+    </tr>`;
+
+    vehiclePerformanceChartInstance = new Chart(document.getElementById('vehiclePerformanceChart'), {
+        type: 'bar', data: { labels: chl, datasets: [{ label: 'Income (Gross + Pakyaw)', data: chi, backgroundColor: '#10b981' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+    });
+    fuelChartInstance = new Chart(document.getElementById('fuelChart'), {
+        type: 'bar', indexAxis: 'y', data: { labels: chl, datasets: [{ label: 'Fuel Cost (₱)', data: chf, backgroundColor: '#f59e0b' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+    });
+}
+
+function showExpenseBreakdown(i) {
+    const map = [COL.DISC, COL.TERMINAL, COL.FUEL, COL.MEALS, COL.REPAIR, COL.OTHERSEXP];
+    const lbl = ['Disc', 'Terminal', 'Fuel', 'Meals', 'Repair', 'Others'];
+    const idx = map[i], s = {};
+
+    currentReportRows.forEach(r => {
+        const v = Number(r[idx] || 0);
+        if (v > 0) { const p = r[COL.PLATE] || "Unk"; s[p] = (s[p] || 0) + v; }
+    });
+
+    const d = Object.entries(s).sort((a, b) => b[1] - a[1]);
+    document.getElementById('edTitle').innerText = lbl[i] + " Breakdown";
+    document.getElementById('edBody').innerHTML = d.map((x, n) => `<tr><td>${n + 1}</td><td>${sanitizeHTML(x[0])}</td><td class="text-end">${fmtCurrency(x[1])}</td></tr>`).join('') || '<tr><td colspan="3" class="text-secondary">No data</td></tr>';
+    const modal = document.getElementById('expenseDetailModal');
+    (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
+}
+
+window.onDataUpdated = loadReportData;
+window.onThemeChanged = loadReportData;
+
+initCorePage('reports', () => {
+    initReportYearFilter();
+    loadReportData();
+});
+</script>
+</body>
+</html>

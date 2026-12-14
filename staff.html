@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html data-bs-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<title>Staff — Isabel Transport Cooperative</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container-fluid page-content">
+
+<div id="staffPage" class="mt-3 pb-4">
+    <div class="row g-3 mb-3 text-center">
+        <div class="col-md-4"><div class="card stat-card-income shadow-sm"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #34d399;">Total Registered Staff</h6><h3 id="stat-total-staff" class="fw-bold text-light mb-0">0</h3></div></div></div>
+        <div class="col-md-4"><div class="card stat-card-net shadow-sm"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #38bdf8;">Active Drivers</h6><h3 id="stat-active-drivers" class="fw-bold text-light mb-0">0</h3></div></div></div>
+        <div class="col-md-4"><div class="card stat-card-expense shadow-sm"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #f87171;">Pending SIL Requests</h6><h3 id="stat-pending-sil" class="fw-bold text-light mb-0">0</h3></div></div></div>
+    </div>
+
+    <div class="card mb-3 bg-dark border-secondary shadow-sm">
+        <div class="card-header border-secondary text-info fw-bold py-3">👤 Staff Registration &amp; Onboarding</div>
+        <div class="card-body">
+            <h6 class="text-secondary mb-3 border-bottom border-secondary pb-2">Personal Information</h6>
+            <div class="row g-2 mb-3">
+                <div class="col-md-3"><label class="small text-info fw-bold">First Name *</label><input id="s-fname" class="form-control bg-dark text-light border-secondary" placeholder="First Name"/></div>
+                <div class="col-md-2"><label class="small text-secondary">Middle Name</label><input id="s-mname" class="form-control bg-dark text-light border-secondary" placeholder="Middle Name"/></div>
+                <div class="col-md-3"><label class="small text-info fw-bold">Last Name *</label><input id="s-lname" class="form-control bg-dark text-light border-secondary" placeholder="Last Name"/></div>
+                <div class="col-md-1"><label class="small text-secondary">Suffix</label><input id="s-suffix" class="form-control bg-dark text-light border-secondary" placeholder="e.g. Jr"/></div>
+                <div class="col-md-3"><label class="small text-secondary">Contact No.</label><input id="s-contact" class="form-control bg-dark text-light border-secondary" placeholder="Contact No."/></div>
+            </div>
+            <div class="row g-2 mb-4">
+                <div class="col-md-3"><label class="small text-secondary">Birth Date</label><input id="s-bdate" type="date" class="form-control bg-dark text-light border-secondary" onchange="calculateDriverAge('s-bdate', 's-age')"/></div>
+                <div class="col-md-1"><label class="small text-secondary">Age</label><input id="s-age" class="form-control bg-dark text-light border-secondary" placeholder="Age" readonly/></div>
+                <div class="col-md-2"><label class="small text-secondary">Sex</label><select id="s-sex" class="form-select bg-dark text-light border-secondary"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+                <div class="col-md-3"><label class="small text-secondary">Prov/City/Mun</label><input id="s-prov-city" class="form-control bg-dark text-light border-secondary" placeholder="Province/City/Municipality"/></div>
+                <div class="col-md-3"><label class="small text-secondary">Barangay</label><input id="s-brgy" class="form-control bg-dark text-light border-secondary" placeholder="Barangay"/></div>
+            </div>
+
+            <h6 class="text-secondary mb-3 mt-4 border-bottom border-secondary pb-2">Employment &amp; Government Records</h6>
+            <div class="row g-2 mb-3">
+                <div class="col-md-3"><label class="small text-info fw-bold">Job Position *</label><input id="s-position" class="form-control bg-dark text-light border-info" placeholder="e.g. Driver, Dispatcher, Manager"/></div>
+                <div class="col-md-3"><label class="small text-info fw-bold">Date Hired *</label><input id="s-date-hired" type="date" class="form-control bg-dark text-light border-info"/></div>
+                <div class="col-md-3"><label class="small text-secondary">License Number</label><input id="s-license" class="form-control bg-dark text-light border-secondary" placeholder="License (Drivers Only)"/></div>
+                <div class="col-md-3">
+                    <label class="small text-secondary fw-bold">📸 Upload Photo Profile</label>
+                    <input id="s-photo" type="file" accept="image/*" class="form-control form-control-sm bg-dark text-light border-secondary mb-1"/>
+                    <input id="s-photo-url" type="text" class="form-control form-control-sm bg-dark text-light border-secondary d-none"/>
+                </div>
+            </div>
+            <div class="row g-2 mb-4">
+                <div class="col-md-3"><label class="small text-secondary">SSS No.</label><input id="s-sss" class="form-control bg-dark text-light border-secondary" placeholder="SSS Number"/></div>
+                <div class="col-md-3"><label class="small text-secondary">Pag-Ibig No.</label><input id="s-pagibig" class="form-control bg-dark text-light border-secondary" placeholder="Pag-Ibig Number"/></div>
+                <div class="col-md-3"><label class="small text-secondary">PhilHealth</label><input id="s-philhealth" class="form-control bg-dark text-light border-secondary" placeholder="PhilHealth Number"/></div>
+                <div class="col-md-3"><label class="small text-secondary">TIN No.</label><input id="s-tin" class="form-control bg-dark text-light border-secondary" placeholder="TIN Number"/></div>
+            </div>
+            <hr class="border-secondary mt-2 mb-3"/>
+            <div class="d-flex align-items-center gap-2">
+                <button id="saveDriverBtn" class="btn btn-success px-4 rounded-pill" onclick="saveStaffProfile()"><span class="spinner-border spinner-border-sm d-none"></span> Record Staff Profile</button>
+                <button class="btn btn-outline-secondary text-light px-4 rounded-pill" onclick="clearDriverForm()">Clear Form</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-dark border-secondary shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                <h5 class="text-info mb-0">Recorded Staff <small class="text-secondary">(Double-click row to view profile)</small></h5>
+                <div class="d-flex gap-2 align-items-center">
+                    <input id="staffSearch" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Search Staff..." style="width: 200px;" oninput="debouncedLoadStaffProfiles()">
+                    <button class="btn btn-sm btn-info text-dark" onclick="syncStaffProfiles()">Reload Database</button>
+                </div>
+            </div>
+            <div class="table-area" style="max-height: 450px;">
+                <table class="table table-bordered table-dark table-sm mb-0" id="staffTable">
+                    <thead class="sticky-header" style="cursor: pointer;">
+                        <tr>
+                            <th class="text-center">Photo</th>
+                            <th class="sortable-th" onclick="sortStaff('name')">Name ↕</th>
+                            <th class="sortable-th" onclick="sortStaff('position')">Position ↕</th>
+                            <th class="sortable-th" onclick="sortStaff('contact')">Contact ↕</th>
+                            <th class="text-center sortable-th" onclick="sortStaff('age')">Age ↕</th>
+                            <th class="text-center sortable-th" onclick="sortStaff('sex')">Sex ↕</th>
+                            <th class="sortable-th" onclick="sortStaff('license')">License No. ↕</th>
+                            <th class="text-center sortable-th" onclick="sortStaff('sil')">SIL (P|A|R) ↕</th>
+                            <th class="text-center text-danger sortable-th" onclick="sortStaff('violations')">Violations ↕</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="driverTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal fade" id="editDriverModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content bg-dark text-light border-secondary">
+<div class="modal-header border-secondary"><h5 class="modal-title text-info">Edit Staff Profile</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+    <input type="hidden" id="ed-id"/>
+    <div class="row g-2 mb-2">
+        <div class="col-md-3"><label class="small text-secondary">First Name *</label><input id="ed-fname" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-2"><label class="small text-secondary">Middle Name</label><input id="ed-mname" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-3"><label class="small text-secondary">Last Name *</label><input id="ed-lname" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-2"><label class="small text-secondary">Suffix</label><input id="ed-suffix" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-2"><label class="small text-secondary">Birth Date</label><input id="ed-bdate" type="date" class="form-control bg-dark text-light border-secondary" onchange="calculateDriverAge('ed-bdate','ed-age')"/></div>
+    </div>
+    <div class="row g-2 mb-2">
+        <div class="col-md-2"><label class="small text-secondary">Age</label><input id="ed-age" class="form-control bg-dark text-light border-secondary" readonly/></div>
+        <div class="col-md-2"><label class="small text-secondary">Sex</label><select id="ed-sex" class="form-select bg-dark text-light border-secondary"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+        <div class="col-md-3"><label class="small text-info fw-bold">Job Position *</label><input id="ed-position" class="form-control bg-dark text-light border-info"/></div>
+        <div class="col-md-2"><label class="small text-secondary">Contact No.</label><input id="ed-contact" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-3"><label class="small text-secondary">License No.</label><input id="ed-license" class="form-control bg-dark text-light border-secondary"/></div>
+    </div>
+    <div class="row g-2 mb-2">
+        <div class="col-md-6"><label class="small text-secondary">Prov/City/Mun</label><input id="ed-prov-city" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-6"><label class="small text-secondary">Barangay</label><input id="ed-brgy" class="form-control bg-dark text-light border-secondary"/></div>
+    </div>
+    <div class="row g-2 mt-1">
+        <div class="col-md-4"><label class="small text-info fw-bold">Date Hired *</label><input id="ed-date-hired" type="date" class="form-control bg-dark text-light border-info"/></div>
+        <div class="col-md-4"><label class="small text-secondary">SSS No.</label><input id="ed-sss" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-4"><label class="small text-secondary">Pag-Ibig No.</label><input id="ed-pagibig" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-4"><label class="small text-secondary">PhilHealth</label><input id="ed-philhealth" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-4"><label class="small text-secondary">TIN No.</label><input id="ed-tin" class="form-control bg-dark text-light border-secondary"/></div>
+        <div class="col-md-4">
+            <label class="small text-secondary fw-bold">📸 Update Photo</label>
+            <input id="ed-photo" type="file" accept="image/*" class="form-control form-control-sm bg-dark text-light border-secondary mb-1"/>
+            <input id="ed-photo-url" type="text" class="form-control form-control-sm bg-dark text-light border-secondary d-none"/>
+            <input type="hidden" id="ed-existing-photo"/>
+        </div>
+    </div>
+</div>
+<div class="modal-footer border-secondary"><button class="btn btn-outline-secondary text-light me-auto" data-bs-dismiss="modal">Cancel</button><button id="updateDriverBtn" class="btn btn-primary" onclick="updateStaffProfile()"><span class="spinner-border spinner-border-sm d-none"></span> Save Changes</button></div>
+</div></div></div>
+
+<!-- View Staff Profile & Records Modal -->
+<div class="modal fade" id="viewStaffProfileModal" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content bg-dark text-light border-secondary">
+<div class="modal-header border-secondary"><h5 class="modal-title text-info">Staff Profile &amp; Records</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+    <input type="hidden" id="vp-id"/>
+    <div class="row mb-4">
+        <div class="col-md-3 text-center">
+            <img id="vp-photo" src="" class="profile-photo mb-2" alt="Staff Photo"/>
+            <h5 id="vp-name" class="fw-bold text-light mb-0"></h5>
+            <span id="vp-position" class="badge bg-info text-dark mb-2"></span>
+        </div>
+        <div class="col-md-9">
+            <div class="row g-2">
+                <div class="col-sm-4"><small class="text-secondary">Date Hired:</small><div id="vp-hired" class="fw-bold"></div></div>
+                <div class="col-sm-4"><small class="text-secondary">Contact:</small><div id="vp-contact" class="fw-bold"></div></div>
+                <div class="col-sm-4"><small class="text-secondary">License:</small><div id="vp-license" class="fw-bold"></div></div>
+                <div class="col-sm-4"><small class="text-secondary">SSS No:</small><div id="vp-sss" class="fw-bold"></div></div>
+                <div class="col-sm-4"><small class="text-secondary">Pag-Ibig No:</small><div id="vp-pagibig" class="fw-bold"></div></div>
+                <div class="col-sm-4"><small class="text-secondary">PhilHealth:</small><div id="vp-philhealth" class="fw-bold"></div></div>
+                <div class="col-sm-4"><small class="text-secondary">TIN No:</small><div id="vp-tin" class="fw-bold"></div></div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 text-success fw-bold">Service Incentive Leave (SIL)</h6>
+                    <div id="vp-sil-status" class="small fw-bold"></div>
+                </div>
+                <div class="card-body">
+                    <div id="vp-sil-warning" class="alert py-1 px-2 mb-2 bg-danger text-white small fw-bold d-none">Used up all SIL. From here on all absences are not covered by SIL.</div>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text bg-secondary text-light border-secondary py-0 px-1" style="font-size:0.7em;">Start</span>
+                        <input type="date" id="vp-sil-start" class="form-control form-control-sm bg-dark text-light border-secondary">
+                        <span class="input-group-text bg-secondary text-light border-secondary py-0 px-1" style="font-size:0.7em;">End</span>
+                        <input type="date" id="vp-sil-end" class="form-control form-control-sm bg-dark text-light border-secondary">
+                        <input type="text" id="vp-sil-reason" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Reason...">
+                        <button class="btn btn-sm btn-success" id="vp-sil-btn" onclick="addSILRequest()">Submit</button>
+                    </div>
+                    <div class="table-area" style="max-height: 200px;">
+                        <table class="table table-sm table-bordered table-dark mb-0" style="font-size: 0.85em;">
+                            <thead class="sticky-header"><tr><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th class="admin-only">Admin</th></tr></thead>
+                            <tbody id="vp-sil-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-header border-secondary"><h6 class="mb-0 text-danger fw-bold">Act of Violation Records</h6></div>
+                <div class="card-body">
+                    <div class="input-group mb-2">
+                        <input type="date" id="vp-vio-date" class="form-control form-control-sm bg-dark text-light border-secondary">
+                        <input type="text" id="vp-vio-desc" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Offense...">
+                        <input type="text" id="vp-vio-action" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Action...">
+                        <button class="btn btn-sm btn-danger" onclick="addViolation()">Record</button>
+                    </div>
+                    <div class="table-area" style="max-height: 200px;">
+                        <table class="table table-sm table-bordered table-dark mb-0" style="font-size: 0.85em;">
+                            <thead class="sticky-header"><tr><th>Date</th><th>Offense</th><th>Action</th><th class="admin-only">Admin</th></tr></thead>
+                            <tbody id="vp-vio-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer border-secondary"><button class="btn btn-outline-secondary text-light" data-bs-dismiss="modal">Close</button></div>
+</div></div></div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+let currentStaffSortCol = 'position', currentStaffSortOrder = 'asc', staffDebounce = null;
+
+function calculateDriverAge(bdateId, ageId) {
+    const bdateVal = document.getElementById(bdateId).value;
+    const ageInput = document.getElementById(ageId);
+    if (!bdateVal) { ageInput.value = ''; return; }
+    const bdate = new Date(bdateVal), today = new Date();
+    let age = today.getFullYear() - bdate.getFullYear();
+    const m = today.getMonth() - bdate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < bdate.getDate())) age--;
+    ageInput.value = age >= 0 ? age : 0;
+}
+
+function clearDriverForm() {
+    ['s-fname','s-mname','s-lname','s-suffix','s-position','s-prov-city','s-brgy','s-contact','s-bdate','s-age','s-license','s-date-hired','s-sss','s-pagibig','s-philhealth','s-tin','s-photo','s-photo-url'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    document.getElementById('s-sex').value = 'Male';
+}
+
+function sortStaff(col) {
+    if (currentStaffSortCol === col) currentStaffSortOrder = currentStaffSortOrder === 'asc' ? 'desc' : 'asc';
+    else { currentStaffSortCol = col; currentStaffSortOrder = 'asc'; }
+    loadStaffProfiles();
+}
+
+function debouncedLoadStaffProfiles() {
+    if (staffDebounce) clearTimeout(staffDebounce);
+    staffDebounce = setTimeout(() => loadStaffProfiles(), 300);
+}
+
+function updateStaffHeaderIndicators() {
+    document.querySelectorAll('#staffTable th.sortable-th').forEach(th => {
+        const text = th.innerText.replace(/ [↑↓↕]/g, '');
+        const onclickVal = th.getAttribute('onclick');
+        if (onclickVal && onclickVal.includes(currentStaffSortCol)) {
+            th.innerText = text + (currentStaffSortOrder === 'asc' ? ' ↑' : ' ↓');
+            th.style.color = '#38bdf8';
+        } else {
+            th.innerText = text + ' ↕';
+            th.style.color = '';
+        }
+    });
+}
+
+async function loadStaffProfiles() {
+    let staffList = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const tbody = document.getElementById('driverTableBody');
+    const searchTerm = (document.getElementById('staffSearch')?.value || '').toLowerCase().trim();
+
+    document.getElementById('stat-total-staff').innerText = staffList.length;
+    document.getElementById('stat-active-drivers').innerText = staffList.filter(s => (s.position || '').toLowerCase().includes('driver')).length;
+    let pendingCount = 0;
+    staffList.forEach(s => (s.silRequests || []).forEach(r => { if (r.status === 'Pending') pendingCount++; }));
+    document.getElementById('stat-pending-sil').innerText = pendingCount;
+
+    if (staffList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center text-secondary py-3">No recorded staff.</td></tr>';
+        return;
+    }
+
+    if (searchTerm) {
+        staffList = staffList.filter(s => `${s.firstName} ${s.lastName} ${s.position} ${s.contact} ${s.license}`.toLowerCase().includes(searchTerm));
+    }
+
+    staffList.sort((a, b) => {
+        let valA, valB;
+        switch (currentStaffSortCol) {
+            case 'name': valA = `${a.lastName || ''} ${a.firstName || ''}`.trim().toLowerCase(); valB = `${b.lastName || ''} ${b.firstName || ''}`.trim().toLowerCase(); break;
+            case 'contact': valA = (a.contact || '').toLowerCase(); valB = (b.contact || '').toLowerCase(); break;
+            case 'age': valA = Number(a.age) || 0; valB = Number(b.age) || 0; break;
+            case 'sex': valA = (a.sex || '').toLowerCase(); valB = (b.sex || '').toLowerCase(); break;
+            case 'license': valA = (a.license || '').toLowerCase(); valB = (b.license || '').toLowerCase(); break;
+            case 'sil': valA = (a.silRequests || []).filter(r => r.status === 'Pending').length; valB = (b.silRequests || []).filter(r => r.status === 'Pending').length; break;
+            case 'violations': valA = (a.violations || []).length; valB = (b.violations || []).length; break;
+            default:
+                valA = (a.position || 'Unassigned').toUpperCase(); valB = (b.position || 'Unassigned').toUpperCase();
+                if (valA === valB) {
+                    const nA = `${a.lastName || ''} ${a.firstName || ''}`.trim().toLowerCase();
+                    const nB = `${b.lastName || ''} ${b.firstName || ''}`.trim().toLowerCase();
+                    return currentStaffSortOrder === 'asc' ? nA.localeCompare(nB) : nB.localeCompare(nA);
+                }
+        }
+        if (valA < valB) return currentStaffSortOrder === 'asc' ? -1 : 1;
+        if (valA > valB) return currentStaffSortOrder === 'asc' ? 1 : -1;
+        return 0;
+    });
+
+    if (staffList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center text-secondary py-3">No staff matches your search.</td></tr>';
+        updateStaffHeaderIndicators();
+        return;
+    }
+
+    let html = '', currentPosition = '';
+    staffList.forEach(s => {
+        if (currentStaffSortCol === 'position' && !searchTerm) {
+            const pos = s.position ? s.position.toUpperCase() : 'UNASSIGNED POSITION';
+            if (pos !== currentPosition) {
+                currentPosition = pos;
+                html += `<tr class="staff-group-header"><td colspan="10" class="fw-bold">${sanitizeHTML(currentPosition)}</td></tr>`;
+            }
+        }
+        const fullName = `${s.lastName || ''}, ${s.firstName || ''} ${s.middleName || ''} ${s.suffix || ''}`.trim();
+        let photoSrc = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%23cbd5e1'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='20'>👤</text></svg>";
+        if (s.photo) photoSrc = resolveMaintPhotoSrc(s.photo) || photoSrc;
+
+        let p = 0, a = 0, rj = 0;
+        (s.silRequests || []).forEach(r => { if (r.status === 'Pending') p++; else if (r.status === 'Approved') a++; else if (r.status === 'Rejected') rj++; });
+        const silText = `<span class="text-warning fw-bold">${p || '-'}</span> <span class="text-secondary">|</span> <span class="text-success fw-bold">${a || '-'}</span> <span class="text-secondary">|</span> <span class="text-danger fw-bold">${rj || '-'}</span>`;
+        const vioCount = (s.violations || []).length;
+        const vioText = vioCount > 0 ? `<span class="badge bg-danger">${vioCount}</span>` : '<span class="text-secondary">-</span>';
+
+        html += `<tr class="staff-row" ondblclick="viewStaffProfile('${s.id}')" title="Double click to view profile &amp; records">
+            <td class="text-center p-1"><img src="${photoSrc}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8;" loading="lazy"></td>
+            <td class="text-light fw-bold align-middle">${sanitizeHTML(fullName)}</td>
+            <td class="text-info align-middle">${sanitizeHTML(s.position || 'N/A')}</td>
+            <td class="text-light align-middle">${sanitizeHTML(s.contact || '')}</td>
+            <td class="text-light text-center align-middle">${sanitizeHTML(String(s.age || ''))}</td>
+            <td class="text-light text-center align-middle">${sanitizeHTML(s.sex || '')}</td>
+            <td class="text-secondary align-middle">${sanitizeHTML(s.license || '')}</td>
+            <td class="text-center align-middle" style="font-size: 1.1em;">${silText}</td>
+            <td class="text-center align-middle">${vioText}</td>
+            <td class="text-center align-middle" style="white-space:nowrap;">
+                <button class="btn btn-sm btn-warning py-0 px-2 me-1" onclick="editStaff('${s.id}')">Edit</button>
+                <button class="btn btn-sm btn-danger py-0 px-2" onclick="deleteStaff('${s.id}')">Del</button>
+            </td>
+        </tr>`;
+    });
+
+    tbody.innerHTML = html;
+    updateStaffHeaderIndicators();
+}
+
+async function saveStaffProfile() {
+    const btn = document.getElementById('saveDriverBtn');
+    let photoData = document.getElementById('s-photo-url').value.trim();
+    const photoInput = document.getElementById('s-photo');
+    if (photoInput.files.length > 0) photoData = await compressImage(photoInput.files[0]);
+
+    const d = {
+        id: 'STF_' + Date.now(),
+        firstName: document.getElementById('s-fname').value.trim(),
+        middleName: document.getElementById('s-mname').value.trim(),
+        lastName: document.getElementById('s-lname').value.trim(),
+        suffix: document.getElementById('s-suffix').value.trim(),
+        position: document.getElementById('s-position').value.trim(),
+        provCity: document.getElementById('s-prov-city').value.trim(),
+        brgy: document.getElementById('s-brgy').value.trim(),
+        contact: document.getElementById('s-contact').value.trim(),
+        bdate: document.getElementById('s-bdate').value,
+        age: document.getElementById('s-age').value,
+        sex: document.getElementById('s-sex').value,
+        license: document.getElementById('s-license').value.trim(),
+        dateHired: document.getElementById('s-date-hired').value,
+        sss: document.getElementById('s-sss').value.trim(),
+        pagibig: document.getElementById('s-pagibig').value.trim(),
+        philhealth: document.getElementById('s-philhealth').value.trim(),
+        tin: document.getElementById('s-tin').value.trim(),
+        photo: photoData, silRequests: [], violations: []
+    };
+
+    if (!d.firstName || !d.lastName || !d.position || !d.dateHired) {
+        showAlert("First Name, Last Name, Job Position, and Date Hired are strictly required.");
+        return;
+    }
+
+    setButtonLoading(btn, true);
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    staff.push(d);
+    await SimpleDB.set('cachedStaffProfiles', staff);
+
+    clearDriverForm();
+    loadStaffProfiles();
+    showToast("✅ Staff Profile Saved (Syncing...)");
+
+    if (navigator.onLine) {
+        try {
+            const res = await apiCall('saveDriverProfile', { data: d });
+            if (res && res.success && res.photo) {
+                const fresh = (await SimpleDB.get('cachedStaffProfiles')) || [];
+                const fIdx = fresh.findIndex(x => String(x.id) === String(d.id));
+                if (fIdx !== -1) { fresh[fIdx].photo = res.photo; await SimpleDB.set('cachedStaffProfiles', fresh); loadStaffProfiles(); }
+            }
+        } catch (e) { await saveOffline('saveDriverProfile', d); }
+    } else {
+        await saveOffline('saveDriverProfile', d);
+    }
+    setButtonLoading(btn, false);
+}
+
+async function editStaff(id) {
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const d = staff.find(x => String(x.id) === String(id));
+    if (!d) return;
+
+    document.getElementById('ed-id').value = d.id;
+    document.getElementById('ed-fname').value = d.firstName || '';
+    document.getElementById('ed-mname').value = d.middleName || '';
+    document.getElementById('ed-lname').value = d.lastName || '';
+    document.getElementById('ed-suffix').value = d.suffix || '';
+    document.getElementById('ed-position').value = d.position || '';
+    document.getElementById('ed-prov-city').value = d.provCity || '';
+    document.getElementById('ed-brgy').value = d.brgy || '';
+    document.getElementById('ed-contact').value = d.contact || '';
+    document.getElementById('ed-bdate').value = d.bdate || '';
+    document.getElementById('ed-age').value = d.age || '';
+    document.getElementById('ed-sex').value = d.sex || 'Male';
+    document.getElementById('ed-license').value = d.license || '';
+    document.getElementById('ed-date-hired').value = d.dateHired || '';
+    document.getElementById('ed-sss').value = d.sss || '';
+    document.getElementById('ed-pagibig').value = d.pagibig || '';
+    document.getElementById('ed-philhealth').value = d.philhealth || '';
+    document.getElementById('ed-tin').value = d.tin || '';
+    document.getElementById('ed-existing-photo').value = d.photo || '';
+    document.getElementById('ed-photo').value = '';
+    document.getElementById('ed-photo-url').value = (d.photo && d.photo.startsWith('http')) ? d.photo : '';
+
+    const modal = document.getElementById('editDriverModal');
+    (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
+}
+
+async function updateStaffProfile() {
+    const btn = document.getElementById('updateDriverBtn');
+    let photoData = document.getElementById('ed-photo-url').value.trim() || document.getElementById('ed-existing-photo').value;
+    const photoInput = document.getElementById('ed-photo');
+    if (photoInput.files.length > 0) photoData = await compressImage(photoInput.files[0]);
+
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const existingIdx = staff.findIndex(x => String(x.id) === String(document.getElementById('ed-id').value));
+    const d = {
+        id: document.getElementById('ed-id').value,
+        firstName: document.getElementById('ed-fname').value.trim(),
+        middleName: document.getElementById('ed-mname').value.trim(),
+        lastName: document.getElementById('ed-lname').value.trim(),
+        suffix: document.getElementById('ed-suffix').value.trim(),
+        position: document.getElementById('ed-position').value.trim(),
+        provCity: document.getElementById('ed-prov-city').value.trim(),
+        brgy: document.getElementById('ed-brgy').value.trim(),
+        contact: document.getElementById('ed-contact').value.trim(),
+        bdate: document.getElementById('ed-bdate').value,
+        age: document.getElementById('ed-age').value,
+        sex: document.getElementById('ed-sex').value,
+        license: document.getElementById('ed-license').value.trim(),
+        dateHired: document.getElementById('ed-date-hired').value,
+        sss: document.getElementById('ed-sss').value.trim(),
+        pagibig: document.getElementById('ed-pagibig').value.trim(),
+        philhealth: document.getElementById('ed-philhealth').value.trim(),
+        tin: document.getElementById('ed-tin').value.trim(),
+        photo: photoData,
+        silRequests: existingIdx !== -1 ? (staff[existingIdx].silRequests || []) : [],
+        violations: existingIdx !== -1 ? (staff[existingIdx].violations || []) : []
+    };
+
+    if (!d.firstName || !d.lastName || !d.position || !d.dateHired) {
+        showAlert("First Name, Last Name, Job Position, and Date Hired are strictly required.");
+        return;
+    }
+
+    setButtonLoading(btn, true);
+    if (existingIdx !== -1) { staff[existingIdx] = d; await SimpleDB.set('cachedStaffProfiles', staff); }
+    forceModalCleanup();
+    loadStaffProfiles();
+    showToast("✅ Staff Updated (Syncing...)");
+
+    if (navigator.onLine) {
+        try {
+            const res = await apiCall('updateDriverProfile', { data: d });
+            if (res && res.success && res.photo) {
+                const fresh = (await SimpleDB.get('cachedStaffProfiles')) || [];
+                const fIdx = fresh.findIndex(x => String(x.id) === String(d.id));
+                if (fIdx !== -1) { fresh[fIdx].photo = res.photo; await SimpleDB.set('cachedStaffProfiles', fresh); loadStaffProfiles(); }
+            }
+        } catch (e) { await saveOffline('updateDriverProfile', d); }
+    } else {
+        await saveOffline('updateDriverProfile', d);
+    }
+    setButtonLoading(btn, false);
+}
+
+function deleteStaff(id) {
+    showConfirm("Are you sure you want to completely delete this profile?", async () => {
+        let staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+        staff = staff.filter(r => String(r.id) !== String(id));
+        await SimpleDB.set('cachedStaffProfiles', staff);
+        loadStaffProfiles();
+        showToast("✅ Profile Deleted (Syncing...)");
+
+        if (navigator.onLine) apiCall('deleteDriverProfile', { id }).catch(() => saveOffline('deleteDriverProfile', { id }));
+        else await saveOffline('deleteDriverProfile', { id });
+    });
+}
+
+async function syncStaffProfiles() {
+    if (!navigator.onLine) return;
+    try {
+        const res = await apiCall('getDriverProfiles', {});
+        if (res && res.rows) {
+            await SimpleDB.set('cachedStaffProfiles', res.rows);
+            loadStaffProfiles();
+            showToast("✅ Database Synchronized");
+        }
+    } catch (e) { console.error("Error fetching staff:", e); }
+}
+
+function checkSILEligibility(dateHired) {
+    if (!dateHired) return false;
+    const hired = new Date(dateHired);
+    if (isNaN(hired.getTime())) return false;
+    const today = new Date();
+    const diffMonths = (today.getFullYear() - hired.getFullYear()) * 12 + (today.getMonth() - hired.getMonth());
+    return diffMonths > 12 || (diffMonths === 12 && today.getDate() >= hired.getDate());
+}
+
+async function viewStaffProfile(id) {
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const d = staff.find(x => String(x.id) === String(id));
+    if (!d) return;
+
+    document.getElementById('vp-id').value = d.id;
+    document.getElementById('vp-name').innerText = `${d.firstName || ''} ${d.lastName || ''}`.trim();
+    document.getElementById('vp-position').innerText = d.position || 'N/A';
+    document.getElementById('vp-hired').innerText = d.dateHired || 'Not Set';
+    document.getElementById('vp-contact').innerText = d.contact || 'N/A';
+    document.getElementById('vp-license').innerText = d.license || 'N/A';
+    document.getElementById('vp-sss').innerText = d.sss || 'N/A';
+    document.getElementById('vp-pagibig').innerText = d.pagibig || 'N/A';
+    document.getElementById('vp-philhealth').innerText = d.philhealth || 'N/A';
+    document.getElementById('vp-tin').innerText = d.tin || 'N/A';
+
+    const resolvedPhoto = resolveMaintPhotoSrc(d.photo);
+    document.getElementById('vp-photo').src = resolvedPhoto || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><rect width="150" height="150" fill="%23334155"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%2394a3b8" font-family="sans-serif" font-size="50">👤</text></svg>';
+
+    const isEligible = checkSILEligibility(d.dateHired);
+    const silStatus = document.getElementById('vp-sil-status');
+    const silBtn = document.getElementById('vp-sil-btn');
+    const silWarning = document.getElementById('vp-sil-warning');
+    const inputStart = document.getElementById('vp-sil-start');
+    const inputEnd = document.getElementById('vp-sil-end');
+    const inputReason = document.getElementById('vp-sil-reason');
+
+    const currentYear = new Date().getFullYear();
+    let usedSIL = 0;
+    (d.silRequests || []).forEach(r => {
+        const reqStart = r.startDate || r.date;
+        if (reqStart && new Date(reqStart).getFullYear() === currentYear && r.status !== 'Rejected') usedSIL += (r.days || 1);
+    });
+
+    if (!isEligible) {
+        silStatus.innerHTML = '<span class="text-danger">❌ Not Eligible (&lt; 1 Yr)</span>';
+        silBtn.disabled = true; silWarning.classList.add('d-none');
+    } else if (usedSIL >= 5) {
+        silStatus.innerHTML = '<span class="text-danger">0 Days Remaining</span>';
+        silWarning.classList.remove('d-none');
+        inputStart.disabled = inputEnd.disabled = inputReason.disabled = silBtn.disabled = true;
+    } else {
+        silStatus.innerHTML = `<span class="text-success">✅ Eligible (${5 - usedSIL} Days Rem)</span>`;
+        silWarning.classList.add('d-none');
+        inputStart.disabled = inputEnd.disabled = inputReason.disabled = silBtn.disabled = false;
+    }
+
+    document.querySelectorAll('#viewStaffProfileModal .admin-only').forEach(el => {
+        el.style.display = (currentUser && currentUser.role === 'admin') ? 'table-cell' : 'none';
+    });
+
+    renderSILHistory(d.silRequests || [], d.id);
+    renderViolationsHistory(d.violations || [], d.id);
+
+    const modalEl = document.getElementById('viewStaffProfileModal');
+    (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).show();
+}
+
+async function addSILRequest() {
+    const id = document.getElementById('vp-id').value;
+    const startDate = document.getElementById('vp-sil-start').value;
+    const endDate = document.getElementById('vp-sil-end').value;
+    const reason = document.getElementById('vp-sil-reason').value.trim();
+    if (!startDate || !endDate || !reason) { showAlert("Please select Start/End dates and enter a reason."); return; }
+
+    const days = Math.round((new Date(endDate) - new Date(startDate)) / 86400000) + 1;
+    if (days < 1) { showAlert("End date cannot be before start date."); return; }
+
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const idx = staff.findIndex(x => String(x.id) === String(id));
+    if (idx !== -1) {
+        const currentYear = new Date().getFullYear();
+        let usedSIL = 0;
+        if (!staff[idx].silRequests) staff[idx].silRequests = [];
+        staff[idx].silRequests.forEach(r => {
+            const reqStart = r.startDate || r.date;
+            if (reqStart && new Date(reqStart).getFullYear() === currentYear && r.status !== 'Rejected') usedSIL += (r.days || 1);
+        });
+        if (usedSIL + days > 5) { showAlert(`Request exceeds allowance. Only ${Math.max(0, 5 - usedSIL)} days remaining.`); return; }
+
+        staff[idx].silRequests.unshift({ startDate, endDate, days, reason, status: 'Pending' });
+        await SimpleDB.set('cachedStaffProfiles', staff);
+        viewStaffProfile(id); loadStaffProfiles();
+        document.getElementById('vp-sil-start').value = '';
+        document.getElementById('vp-sil-end').value = '';
+        document.getElementById('vp-sil-reason').value = '';
+        showToast("SIL Request Added (Pending)!");
+
+        if (navigator.onLine) apiCall('updateDriverProfile', { data: staff[idx] }).catch(() => saveOffline('updateDriverProfile', staff[idx]));
+        else saveOffline('updateDriverProfile', staff[idx]);
+    }
+}
+
+function renderSILHistory(requests, staffId) {
+    const body = document.getElementById('vp-sil-body');
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    if (!requests.length) { body.innerHTML = `<tr><td colspan="${isAdmin ? 5 : 4}" class="text-center text-secondary">No SIL requests on record.</td></tr>`; return; }
+
+    body.innerHTML = requests.map((r, i) => {
+        const startD = r.startDate || r.date, endD = r.endDate || r.date;
+        const dateStr = startD === endD ? startD : `${startD} to ${endD}`;
+        const statusClass = r.status === 'Approved' ? 'text-success' : (r.status === 'Rejected' ? 'text-danger' : 'text-warning');
+        const statusDisplay = isAdmin
+            ? `<select class="form-select form-select-sm bg-dark ${statusClass} fw-bold border-secondary py-0" onchange="adminChangeSILStatus('${staffId}', ${i}, this.value)" style="width:auto;font-size:0.9em;cursor:pointer;">
+                <option value="Pending" class="text-warning" ${r.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="Approved" class="text-success" ${r.status === 'Approved' ? 'selected' : ''}>Approved</option>
+                <option value="Rejected" class="text-danger" ${r.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+               </select>`
+            : `<span class="${statusClass} fw-bold">${sanitizeHTML(r.status)}</span>`;
+        const adminBtns = isAdmin ? `<td style="white-space:nowrap;vertical-align:middle;"><button class="btn btn-sm btn-danger py-0 px-2" onclick="adminActionSIL('${staffId}', ${i}, 'Delete')">Del</button></td>` : '';
+        return `<tr><td style="white-space:nowrap;vertical-align:middle;">${sanitizeHTML(dateStr)}</td><td class="text-center" style="vertical-align:middle;">${r.days || 1}</td><td style="vertical-align:middle;">${sanitizeHTML(r.reason)}</td><td style="vertical-align:middle;">${statusDisplay}</td>${adminBtns}</tr>`;
+    }).join('');
+}
+
+async function adminChangeSILStatus(staffId, requestIndex, newStatus) {
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const idx = staff.findIndex(x => String(x.id) === String(staffId));
+    if (idx === -1) return;
+    staff[idx].silRequests[requestIndex].status = newStatus;
+    await SimpleDB.set('cachedStaffProfiles', staff);
+    viewStaffProfile(staffId); loadStaffProfiles();
+    if (navigator.onLine) apiCall('updateDriverProfile', { data: staff[idx] }).catch(() => saveOffline('updateDriverProfile', staff[idx]));
+    else saveOffline('updateDriverProfile', staff[idx]);
+}
+
+async function adminActionSIL(staffId, requestIndex, action) {
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const idx = staff.findIndex(x => String(x.id) === String(staffId));
+    if (idx === -1) return;
+    if (action === 'Delete') { if (!confirm("Are you sure you want to delete this SIL record?")) return; staff[idx].silRequests.splice(requestIndex, 1); }
+    await SimpleDB.set('cachedStaffProfiles', staff);
+    viewStaffProfile(staffId); loadStaffProfiles();
+    if (navigator.onLine) apiCall('updateDriverProfile', { data: staff[idx] }).catch(() => saveOffline('updateDriverProfile', staff[idx]));
+    else saveOffline('updateDriverProfile', staff[idx]);
+}
+
+function renderViolationsHistory(violations, staffId) {
+    const body = document.getElementById('vp-vio-body');
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    if (!violations.length) { body.innerHTML = `<tr><td colspan="${isAdmin ? 4 : 3}" class="text-center text-secondary">Clean record. No violations.</td></tr>`; return; }
+
+    body.innerHTML = violations.map((v, i) => {
+        const adminBtns = isAdmin ? `<td style="white-space:nowrap;"><button class="btn btn-sm btn-warning py-0 px-1 text-dark" onclick="editViolation('${staffId}', ${i})">Edit</button> <button class="btn btn-sm btn-danger py-0 px-1" onclick="deleteViolation('${staffId}', ${i})">Del</button></td>` : '';
+        return `<tr><td class="text-danger" style="white-space:nowrap;">${sanitizeHTML(v.date)}</td><td>${sanitizeHTML(v.offense)}</td><td>${sanitizeHTML(v.action)}</td>${adminBtns}</tr>`;
+    }).join('');
+}
+
+async function addViolation() {
+    const id = document.getElementById('vp-id').value;
+    const date = document.getElementById('vp-vio-date').value;
+    const offense = document.getElementById('vp-vio-desc').value.trim();
+    const action = document.getElementById('vp-vio-action').value.trim();
+    if (!date || !offense || !action) { showAlert("Please fill in Date, Offense, and Action Taken."); return; }
+
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const idx = staff.findIndex(x => String(x.id) === String(id));
+    if (idx !== -1) {
+        if (!staff[idx].violations) staff[idx].violations = [];
+        staff[idx].violations.unshift({ date, offense, action });
+        await SimpleDB.set('cachedStaffProfiles', staff);
+        renderViolationsHistory(staff[idx].violations, id); loadStaffProfiles();
+        document.getElementById('vp-vio-date').value = '';
+        document.getElementById('vp-vio-desc').value = '';
+        document.getElementById('vp-vio-action').value = '';
+        showToast("Violation Recorded!", true);
+
+        if (navigator.onLine) apiCall('updateDriverProfile', { data: staff[idx] }).catch(() => saveOffline('updateDriverProfile', staff[idx]));
+        else saveOffline('updateDriverProfile', staff[idx]);
+    }
+}
+
+async function deleteViolation(staffId, vIndex) {
+    if (!confirm("Delete this violation record?")) return;
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const idx = staff.findIndex(x => String(x.id) === String(staffId));
+    if (idx === -1) return;
+    staff[idx].violations.splice(vIndex, 1);
+    await SimpleDB.set('cachedStaffProfiles', staff);
+    viewStaffProfile(staffId); loadStaffProfiles();
+    if (navigator.onLine) apiCall('updateDriverProfile', { data: staff[idx] }).catch(() => saveOffline('updateDriverProfile', staff[idx]));
+    else saveOffline('updateDriverProfile', staff[idx]);
+}
+
+async function editViolation(staffId, vIndex) {
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const idx = staff.findIndex(x => String(x.id) === String(staffId));
+    if (idx === -1) return;
+    const v = staff[idx].violations[vIndex];
+    const newOffense = prompt("Edit Offense:", v.offense);
+    if (newOffense === null) return;
+    const newAction = prompt("Edit Action Taken:", v.action);
+    if (newAction === null) return;
+    staff[idx].violations[vIndex].offense = newOffense;
+    staff[idx].violations[vIndex].action = newAction;
+    await SimpleDB.set('cachedStaffProfiles', staff);
+    viewStaffProfile(staffId);
+    if (navigator.onLine) apiCall('updateDriverProfile', { data: staff[idx] }).catch(() => saveOffline('updateDriverProfile', staff[idx]));
+    else saveOffline('updateDriverProfile', staff[idx]);
+}
+
+window.onDataUpdated = loadStaffProfiles;
+initCorePage('staff', loadStaffProfiles);
+</script>
+</body>
+</html>

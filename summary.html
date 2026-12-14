@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html data-bs-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<title>Summary — Isabel Transport Cooperative</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container-fluid page-content">
+
+<div id="selectionToolbar">
+    <span class="fw-bold"><span id="selectedCount">0</span> Selected</span>
+    <div class="vr bg-secondary mx-1"></div>
+    <button class="btn btn-sm btn-danger d-flex align-items-center gap-1" onclick="deleteSelectedItems()"><span>🗑️ Delete</span></button>
+    <div class="d-flex gap-2 ms-2 bg-dark p-1 rounded-pill border border-secondary">
+        <div class="color-dot" style="background:#713f12" onclick="highlightSelected('bg-hl-yellow')" title="Yellow"></div>
+        <div class="color-dot" style="background:#14532d" onclick="highlightSelected('bg-hl-green')" title="Green"></div>
+        <div class="color-dot" style="background:#7f1d1d" onclick="highlightSelected('bg-hl-red')" title="Red"></div>
+        <div class="color-dot" style="background:#0c4a6e" onclick="highlightSelected('bg-hl-blue')" title="Blue"></div>
+        <div class="color-dot" style="background:#334155; text-align:center; line-height:20px; font-size:10px; color:#fff;" onclick="highlightSelected('')" title="Clear">✖</div>
+    </div>
+    <div class="vr bg-secondary mx-1"></div>
+    <button class="btn btn-sm btn-outline-light rounded-pill" onclick="exitSelectionMode()">Cancel</button>
+</div>
+
+<div id="summaryPage" class="mt-3 pb-4">
+<div class="card position-relative"><div class="card-body">
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <div><h4 class="text-info">Summary <small class="text-secondary fs-6" id="summarySourceTag"></small></h4></div>
+    <div class="form-check form-switch border border-secondary rounded bg-dark px-2 py-1 d-flex align-items-center">
+        <input class="form-check-input my-0 me-2 bg-secondary border-secondary" type="checkbox" id="toggleGroupPlate" onchange="togglePlateGrouping()">
+        <label class="form-check-label fw-bold text-light small" for="toggleGroupPlate">Group by Plate/Category</label>
+    </div>
+</div>
+<div class="row g-2 mb-2 align-items-center">
+    <div class="col-xl-5 d-flex flex-wrap gap-2">
+        <select id="filterMonthColumn" class="form-select bg-dark text-light border-secondary" style="width:auto;" onchange="debouncedLoadSummary(1)"><option value="daterec" selected>By Date Rec</option><option value="timestamp">By Timestamp</option></select>
+        <div class="input-group" style="width:auto;">
+            <span class="input-group-text bg-secondary text-light border-secondary">From</span>
+            <input id="filterDateFrom" type="date" class="form-control bg-dark text-light border-secondary" style="width:130px;" onchange="debouncedLoadSummary(1)"/>
+            <span class="input-group-text bg-secondary text-light border-secondary">To</span>
+            <input id="filterDateTo" type="date" class="form-control bg-dark text-light border-secondary" style="width:130px;" onchange="debouncedLoadSummary(1)"/>
+        </div>
+    </div>
+    <div class="col-xl-7 d-flex flex-wrap gap-2 justify-content-xl-end">
+        <input id="filterDriverSearch" class="form-control bg-dark text-light border-secondary" list="driverList" placeholder="Search Operator" style="width:160px;" oninput="debouncedLoadSummary(1)"/><datalist id="driverList"></datalist>
+
+        <div class="dropdown" style="width:auto;">
+            <button class="btn btn-outline-secondary dropdown-toggle bg-dark text-light text-truncate border-secondary" style="max-width: 150px;" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="plateFilterBtn">All Plates</button>
+            <ul class="dropdown-menu dropdown-menu-dark shadow" id="plateFilterMenu" style="max-height: 250px; overflow-y: auto;"></ul>
+        </div>
+
+        <div class="input-group" style="width:auto;">
+            <span class="input-group-text bg-secondary text-light border-secondary">Trip Slip</span>
+            <input id="filterTripSlip" class="form-control bg-dark text-light border-secondary" placeholder="Search..." style="width:110px;" oninput="debouncedLoadSummary(1)"/>
+        </div>
+
+        <select id="filterVehicleType" class="form-select bg-dark text-light border-secondary" style="width:auto;" onchange="debouncedLoadSummary(1)"><option value="">All Types</option><option value="Bus">Bus</option><option value="Van">Van</option><option value="Truck">Truck</option></select>
+        <select id="summaryRowsPerPage" class="form-select bg-dark text-light border-secondary" style="width:auto;" onchange="debouncedLoadSummary(1)"><option value="1000">1000 rows</option><option value="2500">2500 rows</option><option value="5000">5000 rows</option><option value="100000">Show All</option></select>
+        <button id="reloadSummaryBtn" class="btn btn-info text-dark" onclick="refreshSummaryData()">Reload</button>
+        <button id="exportSummaryBtn" class="btn btn-success" onclick="openExportModal()">Export/Print</button>
+    </div>
+</div>
+<div class="table-area sticky-footer">
+<table id="summaryTable" class="table table-bordered table-dark table-sm sticky-header mb-0">
+<thead><tr>
+    <th class="sortable-th col-hide-group" data-col="timestamp" onclick="initiateSort('timestamp')">Timestamp</th>
+    <th class="sortable-th col-hide-group" data-col="daterec" onclick="initiateSort('daterec')">DATE REC</th>
+    <th class="sortable-th" data-col="plate" onclick="initiateSort('plate')">PLATE</th>
+    <th class="col-hide-group">OR NO.</th>
+    <th>TRIP SLIP</th>
+    <th class="sortable-th col-hide-group" data-col="driver" onclick="initiateSort('driver')">STAFF/DRIVER</th>
+    <th class="col-hide-group">ROUTE</th>
+    <th>REMARK</th>
+    <th class="currency sortable-th text-success" data-col="gross" onclick="initiateSort('gross')">GROSS</th>
+    <th class="currency text-danger">DISC</th><th class="currency text-danger">TERMINAL</th><th class="currency text-danger">FUEL</th><th class="currency text-danger">MEALS</th><th class="currency text-danger">REPAIR</th><th class="currency text-danger">OTHERS EXP</th><th class="currency text-info">SUB TOTAL</th>
+    <th class="currency text-success">PAKYAW</th><th class="currency text-danger">MGT FEE</th><th class="currency text-warning">CBU</th><th class="currency text-warning">TIRE</th><th class="currency text-warning">LOAN</th><th class="currency text-warning">OTHERS</th>
+    <th class="currency sortable-th text-primary" data-col="totalnet" onclick="initiateSort('totalnet')">TOTAL NET</th>
+    <th class="col-hide-group text-secondary">ENCODER</th>
+</tr></thead>
+<tbody id="summaryBody"></tbody>
+<tfoot id="summaryFooter"></tfoot>
+</table>
+</div>
+<div class="d-flex align-items-center gap-2 mt-2">
+    <button class="btn btn-outline-secondary btn-sm" onclick="prevPageSummary()">Prev</button>
+    <div id="summaryPageNumbers" class="d-flex gap-1"></div>
+    <button class="btn btn-outline-secondary btn-sm" onclick="nextPageSummary()">Next</button>
+    <div id="summaryPageInfo" class="ms-3 text-secondary small"></div>
+</div>
+</div></div>
+</div>
+
+<!-- Export / Print Modal -->
+<div class="modal fade" id="exportOptionsModal" tabindex="-1"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content bg-dark text-light border-secondary">
+<div class="modal-header border-secondary"><h5 class="modal-title">Export / Print</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<div class="d-flex gap-2 mb-3"><button class="btn btn-sm btn-outline-info" onclick="toggleExportColumns(true)">Select All</button><button class="btn btn-sm btn-outline-secondary" onclick="toggleExportColumns(false)">Unselect All</button></div>
+<div id="exportColumnsContainer"></div>
+</div>
+<div class="modal-footer border-secondary"><button class="btn btn-secondary" onclick="printSummaryData()">Print</button><button class="btn btn-success" id="confirmExportBtn" onclick="exportSummaryData()">Download CSV</button></div>
+</div></div></div>
+
+<!-- Edit Remittance Modal -->
+<div class="modal fade" id="editRemitModal" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content bg-dark text-light border-secondary">
+<div class="modal-header border-secondary"><h5 class="modal-title text-info">Edit Remittance</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<input type="hidden" id="edit-id"/>
+<div class="row mb-2">
+<div class="col-md-2"><input id="edit-date" type="date" class="form-control bg-dark text-light border-secondary"/></div>
+<div class="col-md-2"><input id="edit-plate" class="form-control bg-dark text-light border-secondary" placeholder="Plate"/></div>
+<div class="col-md-2"><input id="edit-or-no" class="form-control bg-dark text-light border-secondary" placeholder="OR No."/></div>
+<div class="col-md-2"><input id="edit-trip-slip" class="form-control bg-dark text-light border-secondary" placeholder="Trip Slip"/></div>
+<div class="col-md-2"><input id="edit-driver" class="form-control bg-dark text-light border-secondary" placeholder="Driver"/></div>
+<div class="col-md-2"><input id="edit-route" class="form-control bg-dark text-light border-secondary" placeholder="Route"/></div>
+</div>
+<div class="row g-2 mb-2">
+<div class="col-md-9"><input id="edit-remark" class="form-control bg-dark text-light border-secondary" placeholder="Remark"/></div>
+<div class="col-md-3"><input id="edit-odo" type="number" min="0" class="form-control bg-dark text-info border-info" placeholder="ODO Reading (Opt.)"/></div>
+</div>
+<hr class="border-secondary"/>
+<div class="row">
+<div class="col-md-6"><div id="edit-container-expenses"></div><div class="mb-2"><input id="edit-sub-total" class="form-control bg-dark border-secondary" readonly/></div></div>
+<div class="col-md-6"><div id="edit-container-deductions"></div><div class="mb-2"><input id="edit-total-net" class="form-control bg-dark border-secondary" readonly/></div></div>
+</div>
+</div>
+<div class="modal-footer border-secondary"><button class="btn btn-danger me-auto" id="deleteRemitBtn" onclick="initiateDeleteRemittance()"><span class="spinner-border spinner-border-sm d-none"></span> Delete</button><button class="btn btn-primary" id="saveRemitEditBtn" onclick="initiateUpdateRemittance()"><span class="spinner-border spinner-border-sm d-none"></span> Update</button></div>
+</div></div></div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+let currentSortCol = 'timestamp', currentSortOrder = 'desc';
+let summaryDebounceTimer = null;
+let isSelectionMode = false, selectedItems = new Set();
+let highlightMap = {};
+try { highlightMap = JSON.parse(localStorage.getItem('highlightMap') || '{}'); } catch (e) {}
+let longPressTimer = null, isGroupedByPlate = false;
+let currentSummaryPage = 1, totalSummaryPages = 1;
+let currentAvailablePlates = "", selectedFilterPlates = new Set();
+
+function initSummaryDates() {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    document.getElementById('filterDateFrom').value = fmt(firstDay);
+    document.getElementById('filterDateTo').value = fmt(lastDay);
+}
+
+function toggleAllFilterPlates(el) {
+    document.querySelectorAll('.plate-filter-cb').forEach(cb => cb.checked = el.checked);
+    updateSelectedFilterPlates();
+}
+
+function updateSelectedFilterPlates() {
+    selectedFilterPlates.clear();
+    document.querySelectorAll('.plate-filter-cb:checked').forEach(cb => selectedFilterPlates.add(cb.value));
+    updatePlateBtnText();
+    debouncedLoadSummary(1);
+}
+
+function updatePlateBtnText() {
+    const btn = document.getElementById('plateFilterBtn');
+    if (!btn) return;
+    if (selectedFilterPlates.size === 0) {
+        btn.innerText = "All Plates";
+        const sa = document.getElementById('plateSelectAll');
+        if (sa) sa.checked = false;
+    } else {
+        btn.innerText = selectedFilterPlates.size + " Plate(s)";
+        const allChecked = document.querySelectorAll('.plate-filter-cb:not(:checked)').length === 0;
+        const sa = document.getElementById('plateSelectAll');
+        if (sa) sa.checked = allChecked;
+    }
+}
+
+function populatePlateDropdown(filteredData) {
+    const plates = new Set();
+    filteredData.forEach(r => {
+        if (r[COL.PLATE] !== null && r[COL.PLATE] !== undefined && String(r[COL.PLATE]).trim() !== '') {
+            plates.add(String(r[COL.PLATE]).trim());
+        }
+    });
+    const sorted = Array.from(plates).sort();
+    const platesKey = sorted.join(',');
+    if (platesKey === currentAvailablePlates) return;
+    currentAvailablePlates = platesKey;
+
+    const newSelected = new Set();
+    selectedFilterPlates.forEach(p => { if (plates.has(p)) newSelected.add(p); });
+    selectedFilterPlates = newSelected;
+
+    const menu = document.getElementById('plateFilterMenu');
+    if (!menu) return;
+
+    let html = `<li><div class="form-check ms-3 me-2"><input class="form-check-input bg-dark border-secondary" type="checkbox" id="plateSelectAll" onchange="toggleAllFilterPlates(this)"><label class="form-check-label fw-bold text-light" for="plateSelectAll">Select All</label></div></li><li><hr class="dropdown-divider border-secondary"></li>`;
+    sorted.forEach(p => {
+        const checked = selectedFilterPlates.has(p) ? 'checked' : '';
+        html += `<li><div class="form-check ms-3 me-2"><input class="form-check-input plate-filter-cb bg-dark border-secondary" type="checkbox" value="${sanitizeHTML(p)}" id="cbPlate_${sanitizeHTML(p)}" onchange="updateSelectedFilterPlates()" ${checked}><label class="form-check-label text-light" for="cbPlate_${sanitizeHTML(p)}"> ${sanitizeHTML(p)}</label></div></li>`;
+    });
+    if (sorted.length === 0) html = `<li><span class="dropdown-item text-secondary">No plates found</span></li>`;
+    menu.innerHTML = html;
+    updatePlateBtnText();
+}
+
+async function getFilteredDataForExport() {
+    const d = (await SimpleDB.get('cachedSummary')) || [];
+    const fFrom = document.getElementById('filterDateFrom').value;
+    const fTo = document.getElementById('filterDateTo').value;
+    const t = document.getElementById('filterTripSlip').value.toLowerCase().trim();
+    const s = document.getElementById('filterDriverSearch').value.toLowerCase().trim();
+    const terms = s.split(" ").filter(x => x);
+    const vType = document.getElementById('filterVehicleType').value;
+    const fCol = document.getElementById('filterMonthColumn').value;
+
+    let vp = null, op = null;
+    if (terms.length > 0 || vType) {
+        const v = (await SimpleDB.get('cachedVehicles')) || [];
+        if (vType) {
+            vp = new Set();
+            v.forEach(r => { if (String(r[3] || '').toLowerCase() === vType.toLowerCase()) vp.add(String(r[1]).trim().toUpperCase()); });
+        }
+        if (terms.length > 0) {
+            op = new Set();
+            v.forEach(r => {
+                const n = (r[2] || '').toLowerCase();
+                if (terms.every(x => n.includes(x))) op.add(String(r[1]).trim().toUpperCase());
+            });
+        }
+    }
+
+    const baseFiltered = d.filter(r => {
+        const i = (fCol === 'timestamp') ? COL.TIMESTAMP : COL.DATEREC;
+        const ds = r[i]; if (!ds) return false;
+        const dt = new Date(ds); if (isNaN(dt.getTime())) return false;
+        const rowDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        if (fFrom && rowDate < fFrom) return false;
+        if (fTo && rowDate > fTo) return false;
+        if (t && !String(r[COL.TRIPSLIP] || "").toLowerCase().includes(t)) return false;
+
+        const rPlate = String(r[COL.PLATE]).trim().toUpperCase();
+        if (vp !== null && !vp.has(rPlate)) return false;
+        if (op !== null && !op.has(rPlate)) return false;
+        return true;
+    });
+
+    populatePlateDropdown(baseFiltered);
+
+    if (selectedFilterPlates.size > 0) {
+        return baseFiltered.filter(r => selectedFilterPlates.has(String(r[COL.PLATE] || '').trim()));
+    }
+    return baseFiltered;
+}
+
+function renderTableSkeleton() {
+    const b = document.getElementById('summaryBody');
+    const r = `<tr>${'<td><span class="skeleton-box"></span></td>'.repeat(24)}</tr>`;
+    b.innerHTML = r.repeat(12);
+}
+
+function togglePlateGrouping() {
+    isGroupedByPlate = document.getElementById('toggleGroupPlate').checked;
+    loadSummary(1);
+}
+
+function debouncedLoadSummary(p) {
+    if (summaryDebounceTimer) clearTimeout(summaryDebounceTimer);
+    summaryDebounceTimer = setTimeout(() => loadSummary(p), 200);
+}
+
+function initiateSort(c) {
+    currentSortOrder = (currentSortCol === c && currentSortOrder === 'asc') ? 'desc' : 'asc';
+    currentSortCol = c;
+    loadSummary(1);
+}
+
+function updatePaginationControls(c, t, tr) {
+    currentSummaryPage = c;
+    totalSummaryPages = t;
+    const i = document.getElementById('summaryPageInfo');
+    if (i) i.innerText = `Page ${c} of ${Math.max(1, t)} (${tr} records)`;
+
+    const numContainer = document.getElementById('summaryPageNumbers');
+    if (!numContainer) return;
+    numContainer.innerHTML = '';
+
+    let startPage = Math.max(1, c - 2);
+    let endPage = Math.min(t, startPage + 4);
+    if (endPage - startPage < 4) startPage = Math.max(1, endPage - 4);
+
+    for (let p = startPage; p <= endPage; p++) {
+        const btn = document.createElement('button');
+        btn.className = `btn btn-sm ${p === c ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary'}`;
+        btn.innerText = p;
+        btn.onclick = () => debouncedLoadSummary(p);
+        numContainer.appendChild(btn);
+    }
+}
+
+function prevPageSummary() { if (currentSummaryPage > 1) debouncedLoadSummary(currentSummaryPage - 1); }
+function nextPageSummary() { if (currentSummaryPage < totalSummaryPages) debouncedLoadSummary(currentSummaryPage + 1); }
+
+async function loadSummary(p = 1) {
+    let d = await getFilteredDataForExport();
+    const o = offlineQueue.map((t, i) => {
+        if (t.action !== 'saveRemittance') return null;
+        const r = t.data;
+        const e = t.status === 'error';
+        const m = e ? "Sync Failed" : "Pending Sync";
+        return [`OFFLINE_${i}`, new Date(t.time).toISOString(), r.dateRec, r.plate, r.orNo, r.tripSlip, r.driver, r.route, r.remark, r.gross, r.disc, r.terminal, r.fuel, r.meals, r.repair, r.othersexp, r.subTotal, r.pakyaw, r.mgtfee, r.cbu, r.tire, r.loan, r.others, r.totalNet, m, r.odo || "", true, i, e];
+    }).filter(Boolean);
+
+    d = [...o, ...d];
+
+    if (isGroupedByPlate) {
+        const grp = {};
+        const suggestions = ["CASH IN", "CASH OUT", "EXPENSE", "PAYMENT", "SALARY"];
+        d.forEach(r => {
+            let groupKey = r[COL.PLATE] || "Unknown";
+            const ts = String(r[COL.TRIPSLIP] || "").toUpperCase().trim();
+            const matchedCategory = suggestions.find(s => ts.includes(s));
+            if (matchedCategory) groupKey = `[ ${matchedCategory} ]`;
+
+            if (!grp[groupKey]) grp[groupKey] = { plate: groupKey, count: 0, driver: r[COL.DRIVER], sums: new Array(24).fill(0) };
+            grp[groupKey].count++;
+            if (grp[groupKey].driver !== r[COL.DRIVER]) grp[groupKey].driver = "Multiple";
+            for (let i = COL.GROSS; i <= COL.TOTALNET; i++) grp[groupKey].sums[i] += Number(r[i] || 0);
+        });
+        d = Object.values(grp).map((g, idx) => {
+            const row = new Array(29).fill('');
+            row[COL.ID] = "GROUP_" + idx;
+            row[COL.PLATE] = g.plate;
+            row[COL.TRIPSLIP] = g.count + " Entry(s)";
+            for (let i = COL.GROSS; i <= COL.TOTALNET; i++) row[i] = g.sums[i];
+            row[COL.IS_OFFLINE] = false;
+            return row;
+        });
+        document.getElementById('summaryTable').classList.add('group-active');
+    } else {
+        document.getElementById('summaryTable').classList.remove('group-active');
+    }
+
+    const g = new Array(24).fill(0);
+    d.forEach(r => { for (let i = COL.GROSS; i <= COL.TOTALNET; i++) g[i] += Number(r[i] || 0); });
+
+    const idxMap = { 'timestamp': COL.TIMESTAMP, 'daterec': COL.DATEREC, 'plate': COL.PLATE, 'driver': COL.DRIVER, 'gross': COL.GROSS, 'totalnet': COL.TOTALNET };
+    const idx = idxMap[currentSortCol] || 1;
+
+    d.sort((a, b) => {
+        if (currentSortCol === 'timestamp' && currentSortOrder === 'desc') {
+            if (a[COL.IS_OFFLINE] && !b[COL.IS_OFFLINE]) return -1;
+            if (!a[COL.IS_OFFLINE] && b[COL.IS_OFFLINE]) return 1;
+        }
+        const vA = a[idx], vB = b[idx];
+        if (currentSortCol === 'gross' || currentSortCol === 'totalnet') {
+            return currentSortOrder === 'asc' ? (Number(vA) || 0) - (Number(vB) || 0) : (Number(vB) || 0) - (Number(vA) || 0);
+        }
+        return currentSortOrder === 'asc' ? String(vA || "").localeCompare(String(vB || "")) : String(vB || "").localeCompare(String(vA || ""));
+    });
+
+    const pp = Number(document.getElementById('summaryRowsPerPage').value) || 1000;
+    const tp = Math.ceil(d.length / pp);
+    const pd = d.slice((p - 1) * pp, p * pp);
+
+    renderSummaryFromServer(pd, d.length, g);
+    updatePaginationControls(p, tp, d.length);
+
+    const oc = o.length;
+    const bt = navigator.onLine ? "(Cached+Live)" : "(Offline)";
+    document.getElementById('summarySourceTag').innerHTML = oc > 0 ? `${bt} <span class="badge bg-warning text-dark">+${oc} Pending</span>` : bt;
+}
+
+function refreshSummaryData() {
+    const b = document.getElementById('reloadSummaryBtn');
+    if (b) b.classList.add('loading');
+    renderTableSkeleton();
+    triggerBackgroundRefresh().then(() => { if (b) b.classList.remove('loading'); });
+}
+
+function renderSummaryFromServer(r, t, g) {
+    const b = document.getElementById('summaryBody');
+    b.innerHTML = r.map(x => {
+        const id = x[COL.ID];
+        const io = x[COL.IS_OFFLINE] === true;
+        const qi = x[COL.QUEUE_IDX];
+        const ie = x[COL.IS_ERROR] === true;
+
+        let c = io ? (ie ? 'offline-row error-row' : 'offline-row') : '';
+        const is = selectedItems.has(id);
+        if (is) c += ' selected-row';
+        const isGroup = String(id).startsWith('GROUP_');
+        if (isGroup) c += ' group-row';
+
+        if (highlightMap[id] && !is) {
+            if (highlightMap[id].includes('f8d7da')) c += ' bg-hl-red';
+            else if (highlightMap[id].includes('d1e7dd')) c += ' bg-hl-green';
+            else if (highlightMap[id].includes('fff3cd')) c += ' bg-hl-yellow';
+            else if (highlightMap[id].includes('cfe2ff')) c += ' bg-hl-blue';
+        }
+
+        const ti = io ? (ie ? "⚠️ Sync Error - Click to Edit" : "⚠️ Pending Sync") : "Double click to edit. Long press to select.";
+        let tr = `<tr class="${c}" title="${ti}" data-id="${id}" onmousedown="handleRowMouseDown(this, '${id}')" ontouchstart="handleRowTouchStart(this, '${id}')" onmouseup="handleRowMouseUp()" ontouchend="handleRowMouseUp()" onclick="handleRowClick('${id}')" ondblclick="${isGroup ? '' : (io ? `openEditQueueItem(${qi})` : `openEditRemittance('${id}')`)}">`;
+
+        for (let i = 1; i <= 24; i++) {
+            let v = x[i], ct = v, cl = "";
+            if ((i === COL.TIMESTAMP || i === COL.DATEREC) && v) {
+                try { ct = new Date(v).toLocaleDateString(); } catch (e) {}
+            } else if (i === COL.TRIPSLIP && typeof v === 'string' && v.includes('#')) {
+                if (v.toLowerCase().includes('expense') || v.toLowerCase().includes('payment')) ct = v.split(' #')[0];
+            } else if (i >= COL.GROSS && i <= COL.TOTALNET) {
+                cl = "currency";
+                ct = (v === "" ? "" : fmtCurrency(v));
+            }
+            if (isGroupedByPlate && [COL.TIMESTAMP, COL.DATEREC, COL.ORNO, COL.DRIVER, COL.ROUTE, COL.ENCODER].includes(i)) cl += " col-hide-group";
+            if (typeof ct === 'string') ct = sanitizeHTML(ct);
+            tr += `<td class="${cl}" style="${(i === COL.TIMESTAMP || i === COL.DATEREC) ? 'white-space:nowrap' : ''}">${ct || ''}</td>`;
+        }
+        return tr + `</tr>`;
+    }).join('');
+
+    let f = `<tr>`;
+    if (isGroupedByPlate) {
+        f += `<td colspan="3" class="text-end fw-bold">GRAND TOTAL (Filtered):</td>`;
+    } else {
+        f += `<td colspan="4" class="text-end fw-bold">GRAND TOTAL (Filtered):</td><td class="fw-bold text-center text-info">${t} Slips</td><td colspan="3"></td>`;
+    }
+    for (let i = COL.GROSS; i <= COL.TOTALNET; i++) f += `<td class="currency fw-bold">${fmtCurrency(g[i])}</td>`;
+    if (!isGroupedByPlate) f += `<td colspan="2"></td>`;
+    document.getElementById('summaryFooter').innerHTML = f + `</tr>`;
+}
+
+function handleRowMouseDown(e, i) { if (isSelectionMode) return; longPressTimer = setTimeout(() => enableSelectionMode(i), 800); }
+function handleRowTouchStart(e, i) { if (isSelectionMode) return; longPressTimer = setTimeout(() => enableSelectionMode(i), 800); }
+function handleRowMouseUp() { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } }
+
+function enableSelectionMode(i) {
+    isSelectionMode = true;
+    selectedItems.add(i);
+    document.body.classList.add('selection-mode-active');
+    updateSelectionUI();
+    if (navigator.vibrate) navigator.vibrate(50);
+    loadSummary(currentSummaryPage);
+}
+
+function handleRowClick(i) {
+    if (!isSelectionMode) return;
+    if (selectedItems.has(i)) selectedItems.delete(i); else selectedItems.add(i);
+    const r = document.querySelector(`tr[data-id="${i}"]`);
+    if (r) r.classList.toggle('selected-row', selectedItems.has(i));
+    updateSelectionUI();
+}
+
+function updateSelectionUI() {
+    const t = document.getElementById('selectionToolbar');
+    const c = document.getElementById('selectedCount');
+    t.style.display = isSelectionMode ? 'flex' : 'none';
+    if (isSelectionMode) c.innerText = selectedItems.size;
+}
+
+function exitSelectionMode() {
+    isSelectionMode = false;
+    selectedItems.clear();
+    document.body.classList.remove('selection-mode-active');
+    updateSelectionUI();
+    loadSummary(currentSummaryPage);
+}
+
+async function deleteSelectedItems() {
+    if (selectedItems.size === 0) return;
+    showConfirm(`Are you sure you want to delete ${selectedItems.size} items?`, async () => {
+        const items = Array.from(selectedItems);
+        let c = (await SimpleDB.get('cachedSummary')) || [];
+        const set = new Set(items);
+        await SimpleDB.set('cachedSummary', c.filter(r => !set.has(r[COL.ID])));
+
+        offlineQueue = offlineQueue.filter((t, i) => !set.has(`OFFLINE_${i}`));
+        await SimpleDB.set('offlineQueue', offlineQueue);
+        exitSelectionMode();
+
+        for (const id of items) {
+            if (!String(id).startsWith('OFFLINE_')) {
+                if (navigator.onLine) {
+                    apiCall('deleteRemittance', { id }).catch(async () => await saveOffline('deleteRemittance', { id }));
+                } else {
+                    await saveOffline('deleteRemittance', { id });
+                }
+            }
+        }
+    });
+}
+
+function highlightSelected(c) {
+    if (selectedItems.size === 0) return;
+    let cc = '';
+    if (c === 'bg-hl-yellow') cc = '#fff3cd';
+    if (c === 'bg-hl-green') cc = '#d1e7dd';
+    if (c === 'bg-hl-red') cc = '#f8d7da';
+    if (c === 'bg-hl-blue') cc = '#cfe2ff';
+
+    selectedItems.forEach(i => { if (cc) highlightMap[i] = cc; else delete highlightMap[i]; });
+    localStorage.setItem('highlightMap', JSON.stringify(highlightMap));
+    exitSelectionMode();
+}
+
+function openExportModal() {
+    const modal = document.getElementById('exportOptionsModal');
+    (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
+}
+
+function toggleExportColumns(c) { document.querySelectorAll('.export-col-check').forEach(e => e.checked = c); }
+
+async function exportSummaryData() {
+    const d = await getFilteredDataForExport();
+    if (d.length === 0) { showAlert("No data to export."); return; }
+
+    const idx = [];
+    document.querySelectorAll('.export-col-check:checked').forEach(e => idx.push(Number(e.value)));
+    if (idx.length === 0) { showAlert("Select column"); return; }
+
+    const activeCols = EXPORT_COLUMNS.filter(c => !isGroupedByPlate || !c.hideInGroup);
+    const finalIdx = idx.filter(i => activeCols.some(ac => ac.idx === EXPORT_COLUMNS[i].idx));
+    const h = finalIdx.map(i => EXPORT_COLUMNS[i].label);
+
+    let dataToExport = d;
+    if (isGroupedByPlate) {
+        const grp = {};
+        d.forEach(r => {
+            const plate = r[COL.PLATE] || "Unknown";
+            if (!grp[plate]) grp[plate] = { plate, count: 0, sums: new Array(24).fill(0) };
+            grp[plate].count++;
+            for (let i = COL.GROSS; i <= COL.TOTALNET; i++) grp[plate].sums[i] += Number(r[i] || 0);
+        });
+        dataToExport = Object.values(grp).map(g => {
+            const row = new Array(29).fill('');
+            row[COL.PLATE] = g.plate;
+            row[COL.TRIPSLIP] = g.count + " Trips";
+            for (let i = COL.GROSS; i <= COL.TOTALNET; i++) row[i] = g.sums[i];
+            return row;
+        });
+    }
+
+    const r = dataToExport.map(x => finalIdx.map(i => `"${String(x[EXPORT_COLUMNS[i].idx] || "").replace(/"/g, '""')}"`));
+    const g = {};
+    finalIdx.forEach(i => g[i] = 0);
+    dataToExport.forEach(x => finalIdx.forEach(i => { const c = EXPORT_COLUMNS[i]; if (c.key) g[i] += Number(x[c.idx] || 0); }));
+    const tr = finalIdx.map((i, n) => n === 0 ? '"TOTAL"' : (EXPORT_COLUMNS[i].key ? `"${g[i]}"` : '""'));
+
+    let csv = h.join(",") + "\r\n";
+    r.forEach(x => csv += x.join(",") + "\r\n");
+    csv += tr.join(",") + "\r\n";
+
+    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const l = document.createElement("a");
+    l.setAttribute("href", url);
+    l.setAttribute("download", "remittance_export.csv");
+    document.body.appendChild(l);
+    l.click();
+    document.body.removeChild(l);
+    URL.revokeObjectURL(url);
+    bootstrap.Modal.getInstance(document.getElementById('exportOptionsModal')).hide();
+}
+
+async function printSummaryData() {
+    const d = await getFilteredDataForExport();
+    if (d.length === 0) { showAlert("No data to print."); return; }
+
+    const idx = [];
+    document.querySelectorAll('.export-col-check:checked').forEach(e => idx.push(Number(e.value)));
+    if (idx.length === 0) { showAlert("Select column"); return; }
+
+    const activeCols = EXPORT_COLUMNS.filter(c => !isGroupedByPlate || !c.hideInGroup);
+    const finalIdx = idx.filter(i => activeCols.some(ac => ac.idx === EXPORT_COLUMNS[i].idx));
+    let dataToPrint = d;
+
+    if (isGroupedByPlate) {
+        const grp = {};
+        d.forEach(r => {
+            const plate = r[COL.PLATE] || "Unknown";
+            if (!grp[plate]) grp[plate] = { plate, count: 0, sums: new Array(24).fill(0) };
+            grp[plate].count++;
+            for (let i = COL.GROSS; i <= COL.TOTALNET; i++) grp[plate].sums[i] += Number(r[i] || 0);
+        });
+        dataToPrint = Object.values(grp).map(g => {
+            const row = new Array(29).fill('');
+            row[COL.PLATE] = g.plate;
+            row[COL.TRIPSLIP] = g.count + " Trips";
+            for (let i = COL.GROSS; i <= COL.TOTALNET; i++) row[i] = g.sums[i];
+            return row;
+        });
+    }
+
+    let h = `<html><head><title>Print Report</title><style>@page{size:landscape;margin:5mm;}body{font-family:sans-serif;font-size:10px;color:#000;background:#fff;}table{width:auto;border-collapse:collapse;margin:0 auto;}th,td{border:1px solid #000;padding:4px 6px;white-space:nowrap;}th{background:#eee;}.text-end{text-align:right}h3,p{margin:5px 0;text-align:center;}</style></head><body>`;
+    h += `<h3>ISABEL TRANSPORT COOPERATIVE - Remittance Report</h3><p>Generated: ${new Date().toLocaleString()} | Records: ${dataToPrint.length}</p>`;
+    h += `<table><thead><tr>${finalIdx.map(i => `<th>${EXPORT_COLUMNS[i].label}</th>`).join('')}</tr></thead><tbody>`;
+
+    const ps = {};
+    finalIdx.forEach(i => ps[i] = 0);
+
+    dataToPrint.forEach(r => {
+        h += "<tr>";
+        finalIdx.forEach(i => {
+            const c = EXPORT_COLUMNS[i];
+            let v = r[c.idx] || "";
+            if (c.key) { ps[i] += Number(v); v = Number(v).toLocaleString('en-US', { minimumFractionDigits: 2 }); }
+            h += `<td class="${c.key ? 'text-end' : ''}">${v}</td>`;
+        });
+        h += "</tr>";
+    });
+
+    h += `<tr style="font-weight:bold;background:#f0f0f0;">`;
+    finalIdx.forEach((i, n) => {
+        const c = EXPORT_COLUMNS[i];
+        let v = c.key ? ps[i].toLocaleString('en-US', { minimumFractionDigits: 2 }) : (n === 0 ? "TOTAL" : "");
+        h += `<td class="${c.key ? 'text-end' : ''}">${v}</td>`;
+    });
+
+    h += `</tr></tbody></table></body></html>`;
+    const w = window.open('', '_blank');
+    w.document.write(h);
+    w.document.close();
+    w.print();
+    bootstrap.Modal.getInstance(document.getElementById('exportOptionsModal')).hide();
+}
+
+function getFormData(p) {
+    const v = (k) => {
+        const e = document.getElementById(`${p}-${k}`);
+        if (!e) return "";
+        if (e.dataset.raw !== undefined && e.dataset.raw !== "") return Number(e.dataset.raw);
+        let n = e.value === "" ? "" : Number(e.value);
+        return n === 0 ? "" : n;
+    };
+    const txt = (k) => document.getElementById(`${p}-${k}`).value.trim();
+
+    const d = {
+        dateRec: document.getElementById(`${p}-date`).value,
+        plate: txt('plate'),
+        orNo: txt('or-no'),
+        tripSlip: txt('trip-slip'),
+        driver: txt('driver'),
+        route: txt('route'),
+        remark: txt('remark'),
+        odo: Number(document.getElementById(`${p}-odo`)?.value) || '',
+        subTotal: v('sub-total'),
+        totalNet: v('total-net')
+    };
+    REMIT_CONFIG.forEach(f => d[f.key] = v(f.key));
+    if (p === 'edit') d.id = document.getElementById('edit-id').value;
+    return d;
+}
+
+async function openEditRemittance(id) {
+    const d = (await SimpleDB.get('cachedSummary')) || [];
+    const r = d.find(x => String(x[COL.ID]) === String(id));
+    if (!r) return;
+
+    document.getElementById('edit-id').value = r[COL.ID];
+    let dt = r[COL.DATEREC];
+    try { dt = new Date(r[COL.DATEREC]).toISOString().split('T')[0]; } catch (e) {}
+
+    document.getElementById('edit-date').value = dt;
+    document.getElementById('edit-plate').value = r[COL.PLATE] || '';
+    document.getElementById('edit-or-no').value = r[COL.ORNO] || '';
+    document.getElementById('edit-trip-slip').value = r[COL.TRIPSLIP] || '';
+    document.getElementById('edit-driver').value = r[COL.DRIVER] || '';
+    document.getElementById('edit-route').value = r[COL.ROUTE] || '';
+    document.getElementById('edit-remark').value = r[COL.REMARK] || '';
+    const odoEl = document.getElementById('edit-odo');
+    if (odoEl) odoEl.value = r[COL.ODO] || '';
+
+    const m = {
+        'gross': COL.GROSS, 'disc': COL.DISC, 'terminal': COL.TERMINAL, 'fuel': COL.FUEL,
+        'meals': COL.MEALS, 'repair': COL.REPAIR, 'othersexp': COL.OTHERSEXP, 'pakyaw': COL.PAKYAW,
+        'mgtfee': COL.MGTFEE, 'cbu': COL.CBU, 'tire': COL.TIRE, 'loan': COL.LOAN, 'others': COL.OTHERS
+    };
+    Object.keys(m).forEach(k => {
+        const v = r[m[k]];
+        document.getElementById(`edit-${k}`).value = (v === 0 || v === "0" || v === "") ? "" : v;
+    });
+
+    calculateModalSubTotal();
+    const modal = document.getElementById('editRemitModal');
+    (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
+}
+
+function initiateDeleteRemittance() {
+    showConfirm("Delete record?", async () => {
+        const id = document.getElementById('edit-id').value;
+        let c = (await SimpleDB.get('cachedSummary')) || [];
+        await SimpleDB.set('cachedSummary', c.filter(r => String(r[COL.ID]) !== String(id)));
+
+        loadSummary(currentSummaryPage);
+        forceModalCleanup();
+        showToast("✅ Data Deleted (Syncing...)");
+
+        if (navigator.onLine) {
+            apiCall('deleteRemittance', { id }).then(async (r) => {
+                if (!r.success) await saveOffline('deleteRemittance', { id });
+            }).catch(async () => await saveOffline('deleteRemittance', { id }));
+        } else {
+            await saveOffline('deleteRemittance', { id });
+        }
+    });
+}
+
+function initiateUpdateRemittance() {
+    showConfirm("Update record?", async () => {
+        const d = getFormData('edit');
+        if (await checkDuplicateStrict(d.tripSlip, d.id)) {
+            forceModalCleanup();
+            setTimeout(() => showAlert("⛔ STOP: Duplicate Trip Slip detected!"), 300);
+            return;
+        }
+
+        let c = (await SimpleDB.get('cachedSummary')) || [];
+        const i = c.findIndex(r => String(r[COL.ID]) === String(d.id));
+        if (i !== -1) {
+            const o = c[i];
+            c[i] = [
+                d.id, o[COL.TIMESTAMP], d.dateRec, d.plate, d.orNo, d.tripSlip, d.driver, d.route, d.remark,
+                d.gross, d.disc, d.terminal, d.fuel, d.meals, d.repair, d.othersexp, d.subTotal, d.pakyaw,
+                d.mgtfee, d.cbu, d.tire, d.loan, d.others, d.totalNet, o[COL.ENCODER], d.odo || ''
+            ];
+            await SimpleDB.set('cachedSummary', c);
+        }
+
+        loadSummary(currentSummaryPage);
+        forceModalCleanup();
+        showToast("✅ Record Updated (Syncing...)");
+
+        if (navigator.onLine) {
+            apiCall('saveRemittanceUpdate', { data: d }).then(async (r) => {
+                if (!r.success) {
+                    if (r.message && r.message.includes("Duplicate")) showAlert("⛔ Server Error: Duplicate Trip Slip!");
+                    else await saveOffline('saveRemittanceUpdate', d);
+                }
+            }).catch(async () => await saveOffline('saveRemittanceUpdate', d));
+        } else {
+            await saveOffline('saveRemittanceUpdate', d);
+        }
+    });
+}
+
+window.onDataUpdated = () => loadSummary(currentSummaryPage);
+
+initCorePage('summary', async () => {
+    initSummaryDates();
+    const c = document.getElementById('exportColumnsContainer');
+    const groups = { "Identity": [], "Income & Exp": [], "Deductions": [] };
+    EXPORT_COLUMNS.forEach((l, i) => { if (groups[l.cat]) groups[l.cat].push({ ...l, i }); });
+    Object.keys(groups).forEach(g => {
+        let h = `<div class="export-group"><h6>${g}</h6><div class="export-grid">`;
+        groups[g].forEach(l => {
+            h += `<div class="form-check"><input class="form-check-input export-col-check bg-dark border-secondary" type="checkbox" value="${l.i}" id="exCheck${l.i}" checked><label class="form-check-label text-light" for="exCheck${l.i}">${l.label}</label></div>`;
+        });
+        c.innerHTML += h + `</div></div>`;
+    });
+
+    renderTableSkeleton();
+    await loadRemittanceDriversForDatalist();
+    await loadSummary(1);
+
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('editId');
+    if (editId) openEditRemittance(editId);
+});
+</script>
+</body>
+</html>

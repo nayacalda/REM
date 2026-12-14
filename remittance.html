@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html data-bs-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<title>Remittance Form — Isabel Transport Cooperative</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container-fluid page-content">
+
+<div id="remitFormPage" class="mt-3 pb-4">
+    <datalist id="plateList"></datalist>
+    <datalist id="remitStaffList"></datalist>
+    <datalist id="routeList"><option value="ORMOC"></option><option value="ISABEL"></option></datalist>
+    <datalist id="tripSlipSuggestions"><option value="CASH IN"><option value="CASH OUT"><option value="EXPENSE"><option value="PAYMENT"><option value="SALARY"></datalist>
+
+    <div class="card shadow-lg border-secondary h-100">
+        <div class="card-header bg-dark text-info fw-bold py-3 border-secondary d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fs-5">📋 Excel Data Entry Batch <small class="text-secondary fw-normal ms-2 fs-6">(Press Enter to navigate. Last cell adds new row.)</small></span>
+            <div>
+                <button class="btn btn-sm btn-outline-info me-2 rounded-pill shadow-sm" onclick="addNewExcelRow()">➕ Add Row</button>
+                <button id="saveBatchBtn" class="btn btn-success fw-bold shadow rounded-pill" onclick="confirmSaveExcelBatch()"><span class="spinner-border spinner-border-sm d-none"></span> 💾 Submit Batch Data</button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="excel-container custom-scrollbar">
+                <table class="table table-bordered table-dark table-sm mb-0 excel-table" id="excelRemitTable">
+                    <thead class="sticky-header">
+                        <tr>
+                            <th>Date</th><th>Plate</th><th>OR No.</th><th>Trip Slip</th>
+                            <th>Driver</th><th>Route</th><th class="text-info">ODO (Opt.)</th><th>Remark</th>
+                            <th class="text-success">Gross</th><th class="text-danger">Disc</th>
+                            <th class="text-danger">Terminal</th><th class="text-danger">Fuel</th>
+                            <th class="text-danger">Meals</th><th class="text-danger">Repair</th>
+                            <th class="text-danger">Others Exp</th><th class="text-info">Sub Total</th>
+                            <th class="text-success">Pakyaw</th><th class="text-danger">Mgt Fee</th>
+                            <th class="text-warning">CBU</th><th class="text-warning">Tire</th>
+                            <th class="text-warning">Loan</th><th class="text-warning">Others</th>
+                            <th class="text-primary">Total Net</th><th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="excelIncomeBody"></tbody>
+                    <tbody id="excelExpenseSeparator" style="display:none;">
+                        <tr class="group-row"><td colspan="24" class="text-center text-danger fw-bold bg-dark" style="letter-spacing: 2px;">▼ EXPENSES / PAYMENTS ▼</td></tr>
+                    </tbody>
+                    <tbody id="excelExpenseBody"></tbody>
+                    <tfoot class="sticky-footer-total" id="excelRemitFooter">
+                        <tr>
+                            <th colspan="8" style="text-align: right;">GRAND TOTALS:</th>
+                            <th id="footer-gross">0.00</th>
+                            <th id="footer-disc" class="text-danger">0.00</th>
+                            <th id="footer-terminal" class="text-danger">0.00</th>
+                            <th id="footer-fuel" class="text-danger">0.00</th>
+                            <th id="footer-meals" class="text-danger">0.00</th>
+                            <th id="footer-repair" class="text-danger">0.00</th>
+                            <th id="footer-othersexp" class="text-danger">0.00</th>
+                            <th id="footer-subTotal" class="text-info">0.00</th>
+                            <th id="footer-pakyaw">0.00</th>
+                            <th id="footer-mgtfee" class="text-danger">0.00</th>
+                            <th id="footer-cbu" class="text-warning">0.00</th>
+                            <th id="footer-tire" class="text-warning">0.00</th>
+                            <th id="footer-loan" class="text-warning">0.00</th>
+                            <th id="footer-others" class="text-warning">0.00</th>
+                            <th id="footer-totalNet" class="text-primary">0.00</th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+let batchOdoDebounceTimer = null;
+let tripSlipDebounceTimers = new WeakMap();
+
+function addNewExcelRow() {
+    const tbody = document.getElementById('excelIncomeBody');
+    const tr = document.createElement('tr');
+    tr.className = 'batch-row';
+
+    const cols = [
+        { key: 'dateRec', type: 'date', width: '130px' },
+        { key: 'plate', type: 'text', list: 'plateList', width: '100px', customInput: 'validateAllBatchOdos()' },
+        { key: 'orNo', type: 'text', width: '90px' },
+        { key: 'tripSlip', type: 'text', list: 'tripSlipSuggestions', width: '110px', customInput: 'checkExcelRowDuplicate(this)' },
+        { key: 'driver', type: 'text', list: 'remitStaffList', width: '140px' },
+        { key: 'route', type: 'text', list: 'routeList', width: '100px' },
+        { key: 'odo', type: 'number', width: '95px', class: 'text-info', isOdo: true, customInput: 'debouncedValidateBatchOdos()' },
+        { key: 'remark', type: 'text', width: '140px' },
+        { key: 'gross', type: 'number', class: 'text-success' },
+        { key: 'disc', type: 'number', class: 'text-danger' },
+        { key: 'terminal', type: 'number', class: 'text-danger' },
+        { key: 'fuel', type: 'number', class: 'text-danger' },
+        { key: 'meals', type: 'number', class: 'text-danger' },
+        { key: 'repair', type: 'number', class: 'text-danger' },
+        { key: 'othersexp', type: 'number', class: 'text-danger' },
+        { key: 'subTotal', type: 'number', readonly: true, class: 'text-info fw-bold bg-dark' },
+        { key: 'pakyaw', type: 'number', class: 'text-success' },
+        { key: 'mgtfee', type: 'number', class: 'text-danger' },
+        { key: 'cbu', type: 'number', class: 'text-warning' },
+        { key: 'tire', type: 'number', class: 'text-warning' },
+        { key: 'loan', type: 'number', class: 'text-warning' },
+        { key: 'others', type: 'number', class: 'text-warning' },
+        { key: 'totalNet', type: 'number', readonly: true, class: 'text-primary fw-bold bg-dark' },
+    ];
+
+    let html = '';
+    cols.forEach((c) => {
+        const isNum = c.type === 'number';
+        const ro = c.readonly ? 'readonly tabindex="-1"' : '';
+        const list = c.list ? `list="${c.list}"` : '';
+        const style = `min-width: ${c.width || '80px'}; max-width: ${c.width || 'none'}`;
+
+        let onInput = '';
+        if (isNum && !c.readonly && !c.isOdo) onInput = `oninput="calcExcelRow(this)"`;
+        else if (c.customInput) onInput = `oninput="${c.customInput}"`;
+
+        const ph = c.isOdo ? 'Opt.' : (isNum && !c.readonly ? '0.00' : '');
+        const extraAttrs = c.isOdo ? 'min="0" step="1" onblur="validateAllBatchOdos()"' : '';
+
+        html += `<td style="${style}">
+            <input type="${c.type}" class="excel-input ${c.key} ${isNum ? 'num-input' : ''} ${c.class || ''}"
+                   data-key="${c.key}" ${list} ${ro} ${onInput} ${extraAttrs} placeholder="${ph}">
+        </td>`;
+    });
+    html += `<td class="text-center bg-dark" style="width:50px;"><button class="btn btn-sm btn-outline-danger py-0 border-0" tabindex="-1" onclick="this.closest('tr').remove(); calcExcelTotals(); validateAllBatchOdos();">✖</button></td>`;
+
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+
+    const dateInput = tr.querySelector('.dateRec');
+    const prevRow = tr.previousElementSibling;
+    dateInput.value = prevRow ? prevRow.querySelector('.dateRec').value : new Date().toLocaleDateString('en-CA');
+}
+
+function debouncedValidateBatchOdos() {
+    if (batchOdoDebounceTimer) clearTimeout(batchOdoDebounceTimer);
+    batchOdoDebounceTimer = setTimeout(() => validateAllBatchOdos(), 350);
+}
+
+async function validateAllBatchOdos() {
+    if (!odoMapLoaded) await buildPlateLastOdoMap();
+
+    const runningMax = {};
+    Object.keys(plateLastOdoMap).forEach(k => { runningMax[k] = { ...plateLastOdoMap[k] }; });
+
+    document.querySelectorAll('#excelRemitTable tbody tr:not(.group-row)').forEach(tr => {
+        const plate = (tr.querySelector('.plate')?.value || '').trim().toUpperCase();
+        const odoEl = tr.querySelector('.odo');
+        if (!odoEl) return;
+
+        odoEl.classList.remove('odo-warning');
+        odoEl.title = '';
+
+        if (!plate) { odoEl.placeholder = 'Opt.'; return; }
+
+        const ref = runningMax[plate];
+        odoEl.placeholder = (ref && ref.odo > 0) ? `≥ ${ref.odo}` : 'Opt.';
+
+        const rawStr = odoEl.value.trim();
+        if (!rawStr) return;
+
+        const val = Number(rawStr);
+        if (isNaN(val) || val <= 0) return;
+
+        if (ref && ref.odo > 0 && val < ref.odo) {
+            odoEl.classList.add('odo-warning');
+            odoEl.title = `⚠️ Entered ODO (${val.toLocaleString()} km) is lower than last recorded ${ref.odo.toLocaleString()} km (${ref.source}).`;
+        } else if (!ref || val > ref.odo) {
+            runningMax[plate] = { odo: val, source: 'Earlier Row' };
+        }
+    });
+}
+
+async function confirmSaveExcelBatch() {
+    await validateAllBatchOdos();
+    const odoWarnings = document.querySelectorAll('#excelRemitTable .odo.odo-warning').length;
+    const msg = odoWarnings > 0
+        ? `⚠️ ${odoWarnings} row(s) have an ODO reading lower than the vehicle's last recorded mileage (highlighted in amber).\n\nSave all entries anyway?`
+        : 'Save all entries to the database?';
+    showConfirm(msg, executeSaveExcelBatch);
+}
+
+async function checkExcelRowDuplicate(el) {
+    updateRowType(el);
+    if (tripSlipDebounceTimers.has(el)) clearTimeout(tripSlipDebounceTimers.get(el));
+
+    el.classList.remove('duplicate-warning');
+    el.title = '';
+
+    const val = el.value.trim();
+    if (!val) return;
+
+    const timer = setTimeout(async () => {
+        const s = val.toLowerCase();
+        if (s.includes("expense") || s.includes("payment") || s.includes("cash in") || s.includes("cash out") || s.includes("salary")) return;
+
+        let isDup = await checkDuplicateStrict(val);
+        if (!isDup) {
+            let matchCount = 0;
+            document.querySelectorAll('#excelRemitTable .tripSlip').forEach(inp => {
+                if (inp.value.trim().toLowerCase() === s) matchCount++;
+            });
+            if (matchCount > 1) isDup = true;
+        }
+
+        if (isDup) {
+            el.classList.add('duplicate-warning');
+            el.title = '⚠️ Duplicate Trip Slip Detected!';
+        }
+    }, 400);
+
+    tripSlipDebounceTimers.set(el, timer);
+}
+
+function updateRowType(el) {
+    const tr = el.closest('tr');
+    const val = el.value.toUpperCase();
+    tr.classList.remove('expense-row', 'income-row');
+
+    const expenseBody = document.getElementById('excelExpenseBody');
+    const incomeBody = document.getElementById('excelIncomeBody');
+    const separator = document.getElementById('excelExpenseSeparator');
+
+    const isExpense = val.includes('EXPENSE') || val.includes('PAYMENT') || val.includes('CASH OUT');
+
+    if (isExpense) {
+        tr.classList.add('expense-row');
+        if (tr.parentElement !== expenseBody) { expenseBody.appendChild(tr); el.focus(); }
+    } else {
+        if (val.includes('CASH IN') || val.includes('SALARY')) tr.classList.add('income-row');
+        if (tr.parentElement !== incomeBody) { incomeBody.appendChild(tr); el.focus(); }
+    }
+
+    separator.style.display = expenseBody.children.length > 0 ? '' : 'none';
+}
+
+function calcExcelRow(el) {
+    const tr = el.closest('tr');
+    const val = (k) => Number(tr.querySelector('.' + k).value) || 0;
+
+    const g = val('gross');
+    const exp = val('disc') + val('terminal') + val('fuel') + val('meals') + val('repair') + val('othersexp');
+    const m = val('mgtfee');
+    const sub = g - (g > 0 ? m : 0) - exp;
+
+    const p = val('pakyaw');
+    const ded = val('cbu') + val('tire') + val('loan') + val('others');
+    const net = sub + p + m + ded;
+
+    tr.querySelector('.subTotal').value = sub ? sub.toFixed(2) : '';
+    tr.querySelector('.totalNet').value = net ? net.toFixed(2) : '';
+    calcExcelTotals();
+}
+
+function calcExcelTotals() {
+    const keys = ['gross', 'disc', 'terminal', 'fuel', 'meals', 'repair', 'othersexp', 'subTotal', 'pakyaw', 'mgtfee', 'cbu', 'tire', 'loan', 'others', 'totalNet'];
+    const totals = {};
+    keys.forEach(k => totals[k] = 0);
+
+    document.querySelectorAll('.excel-table tbody tr:not(.group-row)').forEach(tr => {
+        keys.forEach(k => { totals[k] += Number(tr.querySelector('.' + k).value) || 0; });
+    });
+
+    keys.forEach(k => {
+        const f = document.getElementById('footer-' + k);
+        if (f) f.innerText = totals[k] ? totals[k].toLocaleString('en-US', { minimumFractionDigits: 2 }) : '0.00';
+    });
+}
+
+async function executeSaveExcelBatch() {
+    const rows = document.querySelectorAll('.excel-table tbody tr:not(.group-row)');
+    if (rows.length === 0) return;
+
+    const btn = document.getElementById('saveBatchBtn');
+    setButtonLoading(btn, true);
+
+    let successCount = 0;
+    const toSave = [];
+
+    for (let tr of rows) {
+        const dateRec = tr.querySelector('.dateRec').value;
+        const tripSlip = tr.querySelector('.tripSlip').value.trim();
+        if (!dateRec || !tripSlip) continue;
+
+        const rawOdo = Number(tr.querySelector('.odo')?.value) || 0;
+        const d = {
+            dateRec,
+            plate: tr.querySelector('.plate').value.trim(),
+            orNo: tr.querySelector('.orNo').value.trim(),
+            tripSlip,
+            driver: tr.querySelector('.driver').value.trim(),
+            route: tr.querySelector('.route').value.trim(),
+            odo: rawOdo > 0 ? rawOdo : '',
+            remark: tr.querySelector('.remark').value.trim(),
+        };
+
+        const numKeys = ['gross', 'disc', 'terminal', 'fuel', 'meals', 'repair', 'othersexp', 'subTotal', 'pakyaw', 'mgtfee', 'cbu', 'tire', 'loan', 'others', 'totalNet'];
+        numKeys.forEach(k => d[k] = Number(tr.querySelector('.' + k).value) || 0);
+        toSave.push({ row: tr, data: d });
+    }
+
+    if (toSave.length === 0) {
+        showAlert("No valid data to save. Date and Trip Slip are minimally required.");
+        setButtonLoading(btn, false);
+        return;
+    }
+
+    for (let item of toSave) {
+        const d = item.data;
+        if (await checkDuplicateStrict(d.tripSlip, null)) {
+            item.row.classList.add('error-row');
+            continue;
+        }
+
+        if (!navigator.onLine) {
+            await saveOffline('saveRemittance', d);
+            item.row.remove();
+            successCount++;
+        } else {
+            const t = "TEMP_" + Date.now() + Math.floor(Math.random() * 1000);
+            await insertNewRemittanceToCache(d, t);
+            try {
+                const r = await apiCall('saveRemittance', { data: d });
+                if (r.success) {
+                    let c = (await SimpleDB.get('cachedSummary')) || [];
+                    const idx = c.findIndex(x => x[COL.ID] === t);
+                    if (idx !== -1) {
+                        c[idx][COL.ID] = r.id;
+                        await SimpleDB.set('cachedSummary', c);
+                    }
+                } else {
+                    await saveOffline('saveRemittance', d);
+                }
+                item.row.remove();
+                successCount++;
+            } catch (e) {
+                await saveOffline('saveRemittance', d);
+                item.row.remove();
+                successCount++;
+            }
+        }
+    }
+
+    calcExcelTotals();
+    if (document.getElementById('excelExpenseBody').children.length === 0) {
+        document.getElementById('excelExpenseSeparator').style.display = 'none';
+    }
+
+    setButtonLoading(btn, false);
+
+    if (successCount > 0) {
+        showToast(`✅ Saved ${successCount} record(s)!`);
+        await buildPlateLastOdoMap();
+        if (document.querySelectorAll('.excel-table tbody tr:not(.group-row)').length === 0) {
+            addNewExcelRow();
+        } else {
+            validateAllBatchOdos();
+        }
+    } else {
+        showAlert("⛔ Some rows failed. Check for duplicate Trip Slips (highlighted red).");
+    }
+}
+
+window.onDataUpdated = async () => {
+    await loadPlates();
+    await loadRemittanceDriversForDatalist();
+    await buildPlateLastOdoMap();
+    validateAllBatchOdos();
+};
+
+initCorePage('remittance', async () => {
+    const excelTable = document.getElementById('excelRemitTable');
+    if (excelTable) {
+        excelTable.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const inputs = Array.from(document.querySelectorAll('.excel-table .excel-input:not([readonly])'));
+                const currentIdx = inputs.indexOf(e.target);
+                if (currentIdx > -1) {
+                    if (currentIdx === inputs.length - 1) {
+                        addNewExcelRow();
+                        setTimeout(() => {
+                            const newInputs = document.querySelectorAll('.excel-table .excel-input:not([readonly])');
+                            if (newInputs[currentIdx + 1]) newInputs[currentIdx + 1].focus();
+                        }, 50);
+                    } else {
+                        inputs[currentIdx + 1].focus();
+                    }
+                }
+            }
+        });
+    }
+
+    await loadPlates();
+    await loadRemittanceDriversForDatalist();
+    await buildPlateLastOdoMap();
+    if (document.querySelectorAll('#excelRemitTable .batch-row').length === 0) {
+        addNewExcelRow();
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html data-bs-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<title>Vehicles — Isabel Transport Cooperative</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container-fluid page-content">
+
+<div id="vehiclePage" class="mt-3 pb-4">
+<div class="card"><div class="card-body">
+<h4 class="text-info">Vehicle Registration <small class="text-secondary fs-6" id="vehicleSourceTag"></small></h4>
+<div class="row g-2">
+    <div class="col-md-3"><input id="v-plate" class="form-control bg-dark text-light border-secondary" placeholder="Plate"/></div>
+    <div class="col-md-4"><input id="v-driver" class="form-control bg-dark text-light border-secondary" placeholder="Driver"/></div>
+    <div class="col-md-3"><select id="v-type" class="form-select bg-dark text-light border-secondary"><option value="Bus">Bus</option><option value="Van">Van</option><option value="Truck">Truck</option></select></div>
+    <div class="col-md-2"><button id="saveVehicleBtn" class="btn btn-success w-100" onclick="saveVehicle()"><span class="spinner-border spinner-border-sm d-none"></span> Save</button></div>
+</div>
+<hr class="border-secondary"/>
+<div class="d-flex gap-2 mb-2">
+    <input id="vehicleSearch" class="form-control bg-dark text-light border-secondary" placeholder="Search..." oninput="debouncedLoadVehicles()"/>
+    <button id="reloadVehicleBtn" class="btn btn-info text-dark" onclick="syncVehicleData()"><span class="spinner-border spinner-border-sm d-none"></span> Reload</button>
+</div>
+<div class="table-area">
+    <table class="table table-bordered table-dark table-sm" style="width:100%;table-layout:auto;">
+        <thead class="sticky-header"><tr><th>Plate</th><th>Driver</th><th>Type</th><th>Date Added</th><th>Action</th></tr></thead>
+        <tbody id="vehicleBody"></tbody>
+    </table>
+</div>
+</div></div>
+</div>
+
+<!-- Edit Vehicle Modal -->
+<div class="modal fade" id="editVehicleModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content bg-dark text-light border-secondary">
+<div class="modal-header border-secondary"><h5 class="modal-title">Edit Vehicle</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<input type="hidden" id="ev-id"/>
+<div class="mb-3"><label class="text-secondary">Plate</label><input id="ev-plate" class="form-control bg-dark text-light border-secondary"/></div>
+<div class="mb-3"><label class="text-secondary">Driver</label><input id="ev-driver" class="form-control bg-dark text-light border-secondary"/></div>
+<div class="mb-3"><label class="text-secondary">Type</label><select id="ev-type" class="form-select bg-dark text-light border-secondary"><option value="Bus">Bus</option><option value="Van">Van</option><option value="Truck">Truck</option></select></div>
+</div>
+<div class="modal-footer border-secondary"><button class="btn btn-danger me-auto" onclick="deleteVehicle()">Delete</button><button id="updateVehicleBtn" class="btn btn-primary" onclick="updateVehicleData()"><span class="spinner-border spinner-border-sm d-none"></span> Save</button></div>
+</div></div></div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+let currentVehicleList = [], vehicleDebounce = null;
+
+function debouncedLoadVehicles() {
+    if (vehicleDebounce) clearTimeout(vehicleDebounce);
+    vehicleDebounce = setTimeout(() => loadVehicles(), 200);
+}
+
+async function loadVehicles() {
+    const c = (await SimpleDB.get('cachedVehicles')) || [];
+    const s = document.getElementById('vehicleSearch').value.toLowerCase();
+    const f = c.filter(v => String(v).toLowerCase().includes(s));
+    currentVehicleList = f;
+    document.getElementById('vehicleBody').innerHTML = f.length ? f.map(x => `<tr>
+        <td class="fw-bold">${sanitizeHTML(x[1])}</td>
+        <td>${sanitizeHTML(x[2])}</td>
+        <td>${sanitizeHTML(x[3])}</td>
+        <td>${sanitizeHTML(x[4])}</td>
+        <td><button class="btn btn-warning btn-sm py-0 px-2" onclick="editVehicle('${x[0]}')">Edit</button></td>
+    </tr>`).join('') : '<tr><td colspan="5" class="text-center text-secondary py-3">No vehicles found.</td></tr>';
+}
+
+async function syncVehicleData() {
+    const b = document.getElementById('reloadVehicleBtn');
+    if (b) setButtonLoading(b, true);
+    try {
+        const r = await apiCall('getVehicles', { options: { page: 1, pageSize: 5000 } });
+        if (r && r.rows) {
+            await SimpleDB.set('cachedVehicles', r.rows);
+            await loadVehicles();
+            showToast("✅ Vehicles Synchronized");
+        }
+    } catch (e) { console.error(e); } finally { if (b) setButtonLoading(b, false); }
+}
+
+async function saveVehicle() {
+    const p = document.getElementById('v-plate');
+    const dr = document.getElementById('v-driver');
+    const ty = document.getElementById('v-type');
+    if (!p.value.trim() || !dr.value.trim()) { showAlert("Please fill in all fields"); return; }
+
+    const d = { plate: p.value.trim(), driver: dr.value.trim(), type: ty.value };
+    const n = ["V_TEMP_" + Date.now(), d.plate, d.driver, d.type, new Date().toLocaleDateString('en-CA')];
+
+    const v = (await SimpleDB.get('cachedVehicles')) || [];
+    v.unshift(n);
+    await SimpleDB.set('cachedVehicles', v);
+
+    p.value = ''; dr.value = '';
+    loadVehicles();
+    showToast("✅ Vehicle Saved (Syncing...)");
+
+    if (navigator.onLine) {
+        apiCall('saveVehicle', { data: d }).then(() => syncVehicleData()).catch(() => saveOffline('saveVehicle', d));
+    } else {
+        await saveOffline('saveVehicle', d);
+    }
+}
+
+function editVehicle(i) {
+    const v = currentVehicleList.find(r => String(r[0]) === String(i));
+    if (v) {
+        document.getElementById('ev-id').value = v[0];
+        document.getElementById('ev-plate').value = v[1];
+        document.getElementById('ev-driver').value = v[2];
+        document.getElementById('ev-type').value = v[3];
+        const modal = document.getElementById('editVehicleModal');
+        (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
+    }
+}
+
+async function updateVehicleData() {
+    const d = {
+        id: document.getElementById('ev-id').value,
+        plate: document.getElementById('ev-plate').value.trim(),
+        driver: document.getElementById('ev-driver').value.trim(),
+        type: document.getElementById('ev-type').value
+    };
+    const v = (await SimpleDB.get('cachedVehicles')) || [];
+    const i = v.findIndex(r => String(r[0]) === String(d.id));
+    if (i !== -1) { v[i][1] = d.plate; v[i][2] = d.driver; v[i][3] = d.type; await SimpleDB.set('cachedVehicles', v); }
+
+    forceModalCleanup();
+    loadVehicles();
+    showToast("✅ Updated (Syncing...)");
+
+    if (navigator.onLine) apiCall('updateVehicle', { data: d }).catch(() => saveOffline('updateVehicle', d));
+    else await saveOffline('updateVehicle', d);
+}
+
+function deleteVehicle() {
+    const id = document.getElementById('ev-id').value;
+    if (!id) return;
+    showConfirm("Permanently delete this vehicle?", async () => {
+        let v = (await SimpleDB.get('cachedVehicles')) || [];
+        v = v.filter(x => String(x[0]) !== String(id));
+        await SimpleDB.set('cachedVehicles', v);
+
+        forceModalCleanup();
+        loadVehicles();
+        showToast("✅ Vehicle deleted (Syncing...)");
+
+        if (navigator.onLine) apiCall('deleteVehicle', { id }).catch(() => saveOffline('deleteVehicle', { id }));
+        else await saveOffline('deleteVehicle', { id });
+    });
+}
+
+window.onDataUpdated = loadVehicles;
+initCorePage('vehicles', loadVehicles);
+</script>
+</body>
+</html>

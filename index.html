@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html data-bs-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<title>Login — Isabel Transport Cooperative</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container-fluid page-content">
+
+<div id="loginPage" class="mt-5">
+<div class="card mx-auto shadow-lg" style="max-width:420px">
+<div class="card-body p-4">
+<img src="https://i.imghippo.com/files/wqL8436kA.png" class="d-block mx-auto mb-3" style="max-height:110px;width:auto;" alt="Logo">
+<h4 class="card-title text-center mb-3 text-light fw-bold">LOGIN</h4>
+
+<form id="loginInputs" onsubmit="event.preventDefault(); login();" novalidate>
+    <div class="mb-3">
+        <label class="small text-secondary mb-1" for="username">Username</label>
+        <input id="username" type="text" class="form-control bg-dark text-light border-secondary" autocomplete="username" required/>
+    </div>
+    <div class="mb-3">
+        <label class="small text-secondary mb-1" for="password">Password</label>
+        <div class="input-group">
+            <input id="password" type="password" class="form-control bg-dark text-light border-secondary" autocomplete="current-password" required/>
+            <button type="button" class="btn btn-outline-secondary" id="togglePassBtn" onclick="togglePasswordVisibility()" title="Show/Hide Password">👁️</button>
+        </div>
+    </div>
+    <button id="loginBtn" type="submit" class="btn btn-primary w-100 fw-bold">Login</button>
+</form>
+
+<div id="loginLoader" class="hidden text-center mt-3">
+    <div class="spinner-border text-info mb-2" role="status"></div>
+    <h6 id="loginLoaderText" class="text-light">Authenticating...</h6>
+    <div class="progress mt-2 bg-dark" style="height: 5px;">
+        <div id="loginProgressBar" class="progress-bar bg-info progress-bar-striped progress-bar-animated" style="width: 35%"></div>
+    </div>
+    <small class="text-secondary" id="loginDetailText">Connecting to server...</small>
+</div>
+
+<div id="loginMessage" class="text-danger text-center small fw-semibold mt-3"></div>
+</div>
+</div>
+</div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+let isLoggingIn = false;
+
+function togglePasswordVisibility() {
+    const pwd = document.getElementById('password');
+    const btn = document.getElementById('togglePassBtn');
+    if (!pwd) return;
+    const showing = pwd.type === 'text';
+    pwd.type = showing ? 'password' : 'text';
+    if (btn) btn.innerText = showing ? '👁️' : '🙈';
+}
+
+function toggleLoginLoader(s, t, d) {
+    const l = document.getElementById('loginLoader');
+    const i = document.getElementById('loginInputs');
+    if (s) {
+        l.classList.remove('hidden');
+        i.classList.add('hidden');
+        if (t) document.getElementById('loginLoaderText').innerText = t;
+        if (d) document.getElementById('loginDetailText').innerText = d;
+    } else {
+        l.classList.add('hidden');
+        i.classList.remove('hidden');
+    }
+}
+
+async function login() {
+    if (isLoggingIn) return;
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value.trim();
+    const msg = document.getElementById('loginMessage');
+    msg.innerText = "";
+
+    if (!u || !p) {
+        msg.innerText = "Username and password are required.";
+        return;
+    }
+
+    if (typeof apiCall !== 'function') {
+        msg.innerText = "Core script (js/core.js) failed to load. Check repository folder paths.";
+        return;
+    }
+
+    isLoggingIn = true;
+
+    if (!navigator.onLine) {
+        toggleLoginLoader(true, "Offline Mode", "Accessing local cached data...");
+        const o = {
+            success: true,
+            username: u,
+            fullName: "Offline User (" + u + ")",
+            role: "admin",
+            token: "OFFLINE_SESSION_" + Date.now(),
+            expiry: Date.now() + (8 * 60 * 60 * 1000)
+        };
+        setTimeout(() => {
+            localStorage.setItem('token', o.token);
+            localStorage.setItem('userData', JSON.stringify(o));
+            window.location.href = 'dashboard.html';
+        }, 400);
+        return;
+    }
+
+    toggleLoginLoader(true, "Authenticating", "Verifying credentials...");
+
+    try {
+        const r = await apiCall('login', { username: u, password: p, device: navigator.userAgent });
+        if (r && r.success) {
+            localStorage.setItem('token', r.token);
+            localStorage.setItem('userData', JSON.stringify(r));
+            sessionStorage.setItem('itc_just_logged_in', '1');
+            document.getElementById('loginProgressBar').style.width = '100%';
+            document.getElementById('loginDetailText').innerText = 'Redirecting to Dashboard...';
+            window.location.href = 'dashboard.html';
+        } else {
+            isLoggingIn = false;
+            toggleLoginLoader(false);
+            msg.innerText = (r && r.message) ? r.message : "Invalid username or password.";
+        }
+    } catch (e) {
+        console.error("Login Error:", e);
+        isLoggingIn = false;
+        toggleLoginLoader(false);
+        const errText = String(e && e.message ? e.message : e);
+        if (errText.includes("JSON") || errText.includes("Unexpected token")) {
+            msg.innerText = "Backend returned non-JSON. Verify Google Apps Script Web App access is set to 'Anyone'.";
+        } else {
+            msg.innerText = "Connection error or server offline. Please try again.";
+        }
+    }
+}
+
+initCorePage('login', () => {
+    const uEl = document.getElementById('username');
+    if (uEl) uEl.focus();
+});
+</script>
+</body>
+</html>

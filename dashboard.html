@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html data-bs-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<title>Dashboard — Isabel Transport Cooperative</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container-fluid page-content">
+
+<div id="dashboardPage" class="mt-3 pb-4">
+    <!-- Hero Banner -->
+    <div class="dash-hero p-3 p-md-4 mb-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <img src="https://i.imghippo.com/files/wqL8436kA.png" alt="ITC Logo" style="height:64px; width:auto;" class="rounded">
+            <div>
+                <h4 class="mb-0 fw-bold text-light"><span id="dashGreeting">Welcome</span>, <span id="userDisplay" class="text-info"></span> 👋</h4>
+                <div class="small text-secondary mt-1">
+                    <span id="dashLiveClock">--</span> &bull; <span id="dataStatus">Ready</span>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a class="btn btn-sm btn-success fw-bold px-3 rounded-pill" href="remittance.html">➕ Encode Remittance</a>
+            <button id="downloadDataBtn" class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="prefetchAllData(true)">⬇️ Refresh Data</button>
+        </div>
+    </div>
+
+    <!-- Offline Sync Alert Banner -->
+    <div id="syncStatusContainer" class="alert alert-warning border-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 hidden" role="alert" style="background:#422006; color:#fde047;">
+        <div><strong>⚠️ Offline Queue:</strong> <span id="syncCount" class="fw-bold">0</span> pending transaction(s) waiting to sync.</div>
+        <div>
+            <button id="dashSyncBtn" class="btn btn-sm btn-outline-warning me-2" onclick="processSyncQueue()">Sync Now</button>
+            <button class="btn btn-sm btn-warning text-dark fw-bold" onclick="viewSyncQueue()">View Queue</button>
+        </div>
+    </div>
+
+    <!-- 4 Real-Time KPI Cards -->
+    <div class="row g-3 mb-3">
+        <div class="col-xl-3 col-md-6">
+            <a class="card dash-kpi-card stat-card-income border-0 h-100" href="summary.html">
+                <div class="card-body d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-uppercase fw-bold small mb-1" style="color:#34d399;">Today's Net Remit</h6>
+                        <h3 id="dashTodayNet" class="fw-bold mb-1 text-light">₱ 0.00</h3>
+                        <small id="dashTodaySub" class="text-light opacity-75">0 trips &bull; Gross: ₱ 0.00</small>
+                    </div>
+                    <div class="dash-kpi-icon">💵</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <a class="card dash-kpi-card stat-card-net border-0 h-100" href="reports.html">
+                <div class="card-body d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-uppercase fw-bold small mb-1" style="color:#38bdf8;"><span id="dashMonthLabel">This Month</span> Net</h6>
+                        <h3 id="dashMonthNet" class="fw-bold mb-1 text-light">₱ 0.00</h3>
+                        <small id="dashMonthSub" class="text-light opacity-75">Gross: ₱ 0.00 &bull; Margin: 0.0%</small>
+                    </div>
+                    <div class="dash-kpi-icon">📈</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <a class="card dash-kpi-card stat-card-margin border-0 h-100" href="trips.html">
+                <div class="card-body d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-uppercase fw-bold small mb-1" style="color:#fbbf24;">Fleet Status</h6>
+                        <h3 id="dashFleetTotal" class="fw-bold mb-1 text-light">0 Units</h3>
+                        <small id="dashFleetSub" class="text-light opacity-75">0 active today &bull; 0 Bus / 0 Van</small>
+                    </div>
+                    <div class="dash-kpi-icon">🚌</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <a class="card dash-kpi-card stat-card-expense border-0 h-100" href="staff.html">
+                <div class="card-body d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-uppercase fw-bold small mb-1" style="color:#f87171;">Staff &amp; HR Alerts</h6>
+                        <h3 id="dashStaffTotal" class="fw-bold mb-1 text-light">0 Staff</h3>
+                        <small id="dashStaffSub" class="text-light opacity-75">0 Pending SIL &bull; 0 Drivers</small>
+                    </div>
+                    <div class="dash-kpi-icon">👥</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Action Launchpad -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-md-4 col-lg-2"><a class="quick-action-btn" href="remittance.html"><span class="qa-icon">📋</span>Batch Entry</a></div>
+        <div class="col-6 col-md-4 col-lg-2"><a class="quick-action-btn" href="summary.html"><span class="qa-icon">📑</span>Summary</a></div>
+        <div class="col-6 col-md-4 col-lg-2"><a class="quick-action-btn" href="reports.html"><span class="qa-icon">📊</span>Statistics</a></div>
+        <div class="col-6 col-md-4 col-lg-2"><a class="quick-action-btn" href="trips.html"><span class="qa-icon">🗺️</span>Trip Matrix</a></div>
+        <div class="col-6 col-md-4 col-lg-2"><a class="quick-action-btn" href="maintenance.html"><span class="qa-icon">🔧</span>Maintenance</a></div>
+        <div class="col-6 col-md-4 col-lg-2"><a class="quick-action-btn" href="staff.html"><span class="qa-icon">🪪</span>Staff &amp; SIL</a></div>
+    </div>
+
+    <!-- Chart + Top Performers Row -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-8">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header border-bottom border-secondary d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-info">Last 7 Days Cashflow Trend</span>
+                    <a class="btn btn-sm btn-outline-info py-0" href="reports.html">Full Report →</a>
+                </div>
+                <div class="card-body">
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="dashTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header border-bottom border-secondary d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-info">Top 5 Vehicles (This Month)</span>
+                    <span class="badge bg-secondary">By Net</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-sm table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Plate</th>
+                                    <th class="text-end">Trips</th>
+                                    <th class="text-end">Fuel %</th>
+                                    <th class="text-end">Net</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashTopVehiclesBody">
+                                <tr><td colspan="4" class="text-center text-secondary py-3">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PMS & Oil Change Maintenance Alerts -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-header border-bottom border-secondary d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="fw-bold text-warning">🔧 PMS &amp; Oil Change Alerts</span>
+                <span id="dashPmsBadges" class="d-flex gap-1"></span>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="input-group input-group-sm" style="width: auto;">
+                    <span class="input-group-text bg-secondary text-light border-secondary">Every</span>
+                    <input id="pmsKmInterval" type="number" min="500" step="500" class="form-control bg-dark text-light border-secondary text-end" style="width: 78px;" onchange="savePmsSettings()" title="ODO interval in km"/>
+                    <span class="input-group-text bg-secondary text-light border-secondary">km /</span>
+                    <input id="pmsDayInterval" type="number" min="15" step="5" class="form-control bg-dark text-light border-secondary text-end" style="width: 62px;" onchange="savePmsSettings()" title="Time interval in days"/>
+                    <span class="input-group-text bg-secondary text-light border-secondary">days</span>
+                </div>
+                <a class="btn btn-sm btn-outline-info py-1" href="maintenance.html">Maintenance →</a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                <table class="table table-dark table-sm table-hover mb-0">
+                    <thead class="sticky-header">
+                        <tr>
+                            <th>Plate</th>
+                            <th>Type</th>
+                            <th>Last PMS / Oil Change</th>
+                            <th class="text-end">Latest ODO</th>
+                            <th class="text-end">Next PMS ODO</th>
+                            <th>Status / Due Reason</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashPmsBody">
+                        <tr><td colspan="7" class="text-center text-secondary py-3">Loading maintenance alerts...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Remittances Feed -->
+    <div class="card shadow-sm">
+        <div class="card-header border-bottom border-secondary d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-info">Recent Remittance Activity (Latest 5)</span>
+            <a class="btn btn-sm btn-outline-info py-0" href="summary.html">View All →</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date Rec</th>
+                            <th>Plate</th>
+                            <th>Trip Slip</th>
+                            <th>Driver / Staff</th>
+                            <th>Route</th>
+                            <th class="text-end text-success">Gross</th>
+                            <th class="text-end text-primary">Total Net</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashRecentBody">
+                        <tr><td colspan="8" class="text-center text-secondary py-3">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+let dashTrendChartInstance = null;
+let dashClockTimer = null;
+
+function updateDashClock() {
+    const now = new Date();
+    const hr = now.getHours();
+    const greetEl = document.getElementById('dashGreeting');
+    if (greetEl) greetEl.innerText = hr < 12 ? 'Good Morning' : (hr < 18 ? 'Good Afternoon' : 'Good Evening');
+
+    const clockEl = document.getElementById('dashLiveClock');
+    if (clockEl) {
+        const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        clockEl.innerText = `${dateStr} • ${timeStr}`;
+    }
+}
+
+function getPmsSettings() {
+    const km = Math.max(500, Number(localStorage.getItem('itc_pms_km')) || 5000);
+    const days = Math.max(15, Number(localStorage.getItem('itc_pms_days')) || 90);
+    return { km, days };
+}
+
+function savePmsSettings() {
+    const kmVal = Math.max(500, Number(document.getElementById('pmsKmInterval')?.value) || 5000);
+    const dayVal = Math.max(15, Number(document.getElementById('pmsDayInterval')?.value) || 90);
+    localStorage.setItem('itc_pms_km', kmVal);
+    localStorage.setItem('itc_pms_days', dayVal);
+    loadDashboardData();
+}
+
+async function loadDashboardData() {
+    updateDashClock();
+
+    const cachedSummary = (await SimpleDB.get('cachedSummary')) || [];
+    const vehicles = (await SimpleDB.get('cachedVehicles')) || [];
+    const staffList = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const maintRows = (await SimpleDB.get('cachedMaintenance')) || [];
+
+    const offlineRows = offlineQueue.map((t, i) => {
+        if (t.action !== 'saveRemittance') return null;
+        const r = t.data;
+        const isErr = t.status === 'error';
+        return [
+            `OFFLINE_${i}`, new Date(t.time).toISOString(), r.dateRec, r.plate, r.orNo, r.tripSlip,
+            r.driver, r.route, r.remark, r.gross, r.disc, r.terminal, r.fuel, r.meals, r.repair,
+            r.othersexp, r.subTotal, r.pakyaw, r.mgtfee, r.cbu, r.tire, r.loan, r.others, r.totalNet,
+            isErr ? 'Sync Error' : 'Pending', r.odo || '', true, i, isErr
+        ];
+    }).filter(Boolean);
+
+    const allRows = [...offlineRows, ...cachedSummary];
+
+    const now = new Date();
+    const todayKey = now.toLocaleDateString('en-CA');
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    const monthName = now.toLocaleDateString('en-US', { month: 'long' });
+
+    const dayKeys = [];
+    const dayLabels = [];
+    const dayMap = {};
+    for (let offset = 6; offset >= 0; offset--) {
+        const d = new Date(curYear, curMonth, now.getDate() - offset);
+        const key = d.toLocaleDateString('en-CA');
+        dayKeys.push(key);
+        dayLabels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+        dayMap[key] = { income: 0, net: 0 };
+    }
+
+    let todayNet = 0, todayGross = 0, todayTrips = 0;
+    let monthNet = 0, monthGross = 0;
+    const activePlatesToday = new Set();
+    const monthPlateStats = {};
+
+    const toDateKey = (raw) => {
+        if (!raw) return '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(raw).trim())) return String(raw).trim();
+        const dt = new Date(raw);
+        if (isNaN(dt.getTime())) return '';
+        return dt.toLocaleDateString('en-CA');
+    };
+
+    allRows.forEach(r => {
+        const dKey = toDateKey(r[COL.DATEREC]);
+        if (!dKey) return;
+
+        const ts = String(r[COL.TRIPSLIP] || '').toUpperCase();
+        const isNonTrip = ts.includes('EXPENSE') || ts.includes('PAYMENT') || ts.includes('CASH IN') || ts.includes('CASH OUT') || ts.includes('SALARY');
+        const inc = Number(r[COL.GROSS] || 0) + Number(r[COL.PAKYAW] || 0);
+        const net = Number(r[COL.TOTALNET] || 0);
+        const fuel = Number(r[COL.FUEL] || 0);
+        const plate = String(r[COL.PLATE] || '').trim();
+
+        if (dKey === todayKey) {
+            todayNet += net;
+            todayGross += inc;
+            if (!isNonTrip) {
+                todayTrips++;
+                if (plate) activePlatesToday.add(plate.toUpperCase());
+            }
+        }
+
+        const parts = dKey.split('-');
+        const rYear = Number(parts[0]);
+        const rMonth = Number(parts[1]) - 1;
+        if (rYear === curYear && rMonth === curMonth) {
+            monthNet += net;
+            monthGross += inc;
+            if (!isNonTrip && plate) {
+                if (!monthPlateStats[plate]) monthPlateStats[plate] = { trips: 0, income: 0, fuel: 0, net: 0 };
+                monthPlateStats[plate].trips++;
+                monthPlateStats[plate].income += inc;
+                monthPlateStats[plate].fuel += fuel;
+                monthPlateStats[plate].net += net;
+            }
+        }
+
+        if (dayMap[dKey]) {
+            dayMap[dKey].income += inc;
+            dayMap[dKey].net += net;
+        }
+    });
+
+    document.getElementById('dashTodayNet').innerText = fmtPeso(todayNet);
+    document.getElementById('dashTodaySub').innerText = `${todayTrips} trip(s) • Gross: ${fmtPeso(todayGross)}`;
+
+    const monthMargin = monthGross > 0 ? (monthNet / monthGross) * 100 : 0;
+    document.getElementById('dashMonthLabel').innerText = monthName;
+    document.getElementById('dashMonthNet').innerText = fmtPeso(monthNet);
+    document.getElementById('dashMonthSub').innerText = `Gross: ${fmtPeso(monthGross)} • Margin: ${monthMargin.toFixed(1)}%`;
+
+    let busCount = 0, vanCount = 0, truckCount = 0;
+    vehicles.forEach(v => {
+        const type = String(v[3] || '').toLowerCase();
+        if (type === 'bus') busCount++;
+        else if (type === 'van') vanCount++;
+        else if (type === 'truck') truckCount++;
+    });
+    document.getElementById('dashFleetTotal').innerText = `${vehicles.length} Units`;
+    const truckPart = truckCount > 0 ? ` / ${truckCount} Truck` : '';
+    document.getElementById('dashFleetSub').innerText = `${activePlatesToday.size} active today • ${busCount} Bus / ${vanCount} Van${truckPart}`;
+
+    const driversCount = staffList.filter(s => (s.position || '').toLowerCase().includes('driver')).length;
+    let pendingSIL = 0;
+    staffList.forEach(s => { (s.silRequests || []).forEach(req => { if (req.status === 'Pending') pendingSIL++; }); });
+    document.getElementById('dashStaffTotal').innerText = `${staffList.length} Staff`;
+    document.getElementById('dashStaffSub').innerText = `${pendingSIL} Pending SIL • ${driversCount} Drivers`;
+
+    const trendCanvas = document.getElementById('dashTrendChart');
+    if (trendCanvas && typeof Chart !== 'undefined') {
+        if (dashTrendChartInstance) { dashTrendChartInstance.destroy(); dashTrendChartInstance = null; }
+        dashTrendChartInstance = new Chart(trendCanvas, {
+            type: 'bar',
+            data: {
+                labels: dayLabels,
+                datasets: [
+                    { label: 'Total Income', data: dayKeys.map(k => dayMap[k].income), backgroundColor: 'rgba(16, 185, 129, 0.7)', borderColor: '#10b981', borderWidth: 1, borderRadius: 4 },
+                    { label: 'Net Remittance', data: dayKeys.map(k => dayMap[k].net), backgroundColor: 'rgba(56, 189, 248, 0.85)', borderColor: '#38bdf8', borderWidth: 1, borderRadius: 4 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    const topBody = document.getElementById('dashTopVehiclesBody');
+    const topList = Object.entries(monthPlateStats).map(([plate, st]) => ({ plate, ...st })).sort((a, b) => b.net - a.net).slice(0, 5);
+    topBody.innerHTML = topList.length === 0
+        ? '<tr><td colspan="4" class="text-center text-secondary py-3">No trips recorded this month yet.</td></tr>'
+        : topList.map((v, idx) => {
+            const fe = v.income > 0 ? (v.fuel / v.income) * 100 : 0;
+            const badgeCls = fe > 35 ? 'eff-badge-bad' : (fe > 25 ? 'eff-badge-warn' : 'eff-badge-good');
+            return `<tr>
+                <td class="fw-bold">${idx === 0 ? '🏆 ' : ''}${sanitizeHTML(v.plate)}</td>
+                <td class="text-end">${v.trips}</td>
+                <td class="text-end"><span class="${badgeCls}">${fe.toFixed(1)}%</span></td>
+                <td class="text-end text-info fw-bold">${fmtPeso(v.net)}</td>
+            </tr>`;
+        }).join('');
+
+    const recentBody = document.getElementById('dashRecentBody');
+    const sortedRecent = [...allRows].sort((a, b) => {
+        if (a[COL.IS_OFFLINE] && !b[COL.IS_OFFLINE]) return -1;
+        if (!a[COL.IS_OFFLINE] && b[COL.IS_OFFLINE]) return 1;
+        return new Date(b[COL.TIMESTAMP]).getTime() - new Date(a[COL.TIMESTAMP]).getTime();
+    }).slice(0, 5);
+
+    recentBody.innerHTML = sortedRecent.length === 0
+        ? '<tr><td colspan="8" class="text-center text-secondary py-3">No remittances found. Click Refresh Data or encode a new entry.</td></tr>'
+        : sortedRecent.map(r => {
+            const io = r[COL.IS_OFFLINE] === true;
+            const ie = r[COL.IS_ERROR] === true;
+            const qi = r[COL.QUEUE_IDX];
+            const id = encodeURIComponent(String(r[COL.ID] || ''));
+            let dateDisp = r[COL.DATEREC] || '';
+            try { if (dateDisp) dateDisp = new Date(dateDisp).toLocaleDateString(); } catch (e) {}
+
+            const statusBadge = io
+                ? (ie ? '<span class="badge bg-danger">Error</span>' : '<span class="badge bg-warning text-dark">Queued</span>')
+                : '<span class="badge bg-success">Synced</span>';
+
+            const clickAction = io ? `openEditQueueItem(${qi})` : `window.location.href='summary.html?editId=${id}'`;
+            return `<tr style="cursor:pointer;" onclick="${clickAction}" title="Click to view or edit">
+                <td>${sanitizeHTML(dateDisp)}</td>
+                <td class="fw-bold">${sanitizeHTML(r[COL.PLATE] || '-')}</td>
+                <td>${sanitizeHTML(r[COL.TRIPSLIP] || '-')}</td>
+                <td>${sanitizeHTML(r[COL.DRIVER] || '-')}</td>
+                <td>${sanitizeHTML(r[COL.ROUTE] || '-')}</td>
+                <td class="text-end text-success">${fmtPeso(r[COL.GROSS])}</td>
+                <td class="text-end text-info fw-bold">${fmtPeso(r[COL.TOTALNET])}</td>
+                <td class="text-center">${statusBadge}</td>
+            </tr>`;
+        }).join('');
+
+    renderDashboardPmsAlerts(vehicles, maintRows, allRows);
+}
+
+function renderDashboardPmsAlerts(vehicles, rawMaintRows, allSummaryRows = []) {
+    const body = document.getElementById('dashPmsBody');
+    const badgesEl = document.getElementById('dashPmsBadges');
+    if (!body) return;
+
+    const { km: kmInterval, days: dayInterval } = getPmsSettings();
+    const kmInput = document.getElementById('pmsKmInterval');
+    const dayInput = document.getElementById('pmsDayInterval');
+    if (kmInput && document.activeElement !== kmInput) kmInput.value = kmInterval;
+    if (dayInput && document.activeElement !== dayInput) dayInput.value = dayInterval;
+
+    const maintList = (rawMaintRows || []).map(normalizeMaintRow);
+    const fleetMap = {};
+
+    const ensureUnit = (plate, type = 'Unlisted') => {
+        const clean = String(plate || '').trim();
+        if (!clean) return null;
+        const key = clean.toUpperCase();
+        if (!fleetMap[key]) {
+            fleetMap[key] = { plate: clean, type, latestOdo: 0, latestOdoSource: '', latestDate: '', lastPmsOdo: 0, lastPmsDate: '', lastPmsLabel: '' };
+        }
+        return fleetMap[key];
+    };
+
+    (vehicles || []).forEach(v => ensureUnit(v[1], String(v[3] || 'Unit').trim()));
+
+    const pmsRegex = /pms|change\s*oil|oil\s*(&|and)?\s*filter|engine\s*oil|preventive/i;
+    maintList.forEach(m => {
+        const entry = ensureUnit(m.plate);
+        if (!entry) return;
+        if (m.odo > entry.latestOdo) { entry.latestOdo = m.odo; entry.latestOdoSource = 'Maint'; }
+        if (m.date && (!entry.latestDate || m.date > entry.latestDate)) entry.latestDate = m.date;
+
+        if (pmsRegex.test(`${m.type} ${m.replaced} ${m.remarks}`)) {
+            const isNewer = !entry.lastPmsDate || (m.date && m.date > entry.lastPmsDate) || (m.date === entry.lastPmsDate && m.odo > entry.lastPmsOdo);
+            if (isNewer) {
+                entry.lastPmsDate = m.date;
+                entry.lastPmsOdo = m.odo;
+                entry.lastPmsLabel = m.type || m.replaced || 'PMS';
+            }
+        }
+    });
+
+    (allSummaryRows || []).forEach(r => {
+        const tripOdo = Number(r[COL.ODO]) || 0;
+        if (tripOdo <= 0) return;
+        const entry = ensureUnit(r[COL.PLATE]);
+        if (entry && tripOdo > entry.latestOdo) {
+            entry.latestOdo = tripOdo;
+            entry.latestOdoSource = 'Trip';
+        }
+    });
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const msPerDay = 86400000;
+    const kmWarnThreshold = Math.round(kmInterval * 0.8);
+    const dayWarnWindow = Math.min(14, Math.round(dayInterval * 0.2));
+
+    const alerts = [];
+    let overdueCount = 0, dueSoonCount = 0, noLogCount = 0;
+
+    Object.values(fleetMap).forEach(unit => {
+        if (!unit.lastPmsDate && unit.lastPmsOdo === 0) {
+            noLogCount++;
+            alerts.push({ ...unit, priority: 3, badgeClass: 'bg-secondary', statusText: 'No PMS Record', reason: unit.latestOdo > 0 ? 'Mileage logged, no PMS yet' : 'No service history yet', nextOdo: 0 });
+            return;
+        }
+
+        let daysElapsed = 0;
+        if (unit.lastPmsDate) {
+            const dObj = new Date(unit.lastPmsDate + 'T00:00:00');
+            if (!isNaN(dObj.getTime())) daysElapsed = Math.max(0, Math.floor((today - dObj) / msPerDay));
+        }
+
+        const nextOdo = unit.lastPmsOdo > 0 ? unit.lastPmsOdo + kmInterval : 0;
+        const kmSincePms = (unit.lastPmsOdo > 0 && unit.latestOdo > unit.lastPmsOdo) ? (unit.latestOdo - unit.lastPmsOdo) : 0;
+
+        const isKmOverdue = unit.lastPmsOdo > 0 && kmSincePms >= kmInterval;
+        const isDayOverdue = unit.lastPmsDate && daysElapsed >= dayInterval;
+        const isKmSoon = unit.lastPmsOdo > 0 && kmSincePms >= kmWarnThreshold && !isKmOverdue;
+        const isDaySoon = unit.lastPmsDate && daysElapsed >= (dayInterval - dayWarnWindow) && !isDayOverdue;
+
+        const reasons = [];
+        if (isKmOverdue) reasons.push(`+${(kmSincePms - kmInterval).toLocaleString()} km over`);
+        else if (isKmSoon) reasons.push(`${(kmInterval - kmSincePms).toLocaleString()} km left`);
+        if (isDayOverdue) reasons.push(`${daysElapsed - dayInterval}d overdue (${daysElapsed}d ago)`);
+        else if (isDaySoon) reasons.push(`Due in ${dayInterval - daysElapsed}d`);
+
+        if (isKmOverdue || isDayOverdue) {
+            overdueCount++;
+            alerts.push({ ...unit, priority: 1, badgeClass: 'eff-badge-bad', statusText: 'OVERDUE', reason: reasons.join(' • '), nextOdo });
+        } else if (isKmSoon || isDaySoon) {
+            dueSoonCount++;
+            alerts.push({ ...unit, priority: 2, badgeClass: 'eff-badge-warn', statusText: 'DUE SOON', reason: reasons.join(' • '), nextOdo });
+        }
+    });
+
+    if (badgesEl) {
+        let bHtml = '';
+        if (overdueCount > 0) bHtml += `<span class="badge bg-danger">${overdueCount} Overdue</span>`;
+        if (dueSoonCount > 0) bHtml += `<span class="badge bg-warning text-dark">${dueSoonCount} Due Soon</span>`;
+        if (noLogCount > 0) bHtml += `<span class="badge bg-secondary">${noLogCount} No PMS Log</span>`;
+        if (!bHtml) bHtml = `<span class="badge bg-success">✅ All Units Up to Date</span>`;
+        badgesEl.innerHTML = bHtml;
+    }
+
+    alerts.sort((a, b) => (a.priority - b.priority) || a.plate.localeCompare(b.plate));
+
+    if (alerts.length === 0) {
+        body.innerHTML = '<tr><td colspan="7" class="text-center text-success py-3 fw-bold">✅ All registered vehicles are within their PMS schedule.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = alerts.map(a => {
+        const encPlate = encodeURIComponent(a.plate);
+        const lastPmsText = a.lastPmsDate ? `${sanitizeHTML(a.lastPmsDate)} <small class="text-secondary">(${sanitizeHTML(a.lastPmsLabel)})</small>` : '<span class="text-secondary">—</span>';
+        const odoSourceTag = a.latestOdoSource === 'Trip' ? ' <span class="badge bg-info text-dark" style="font-size:0.68em;" title="Updated from daily trip remittance">Trip</span>' : '';
+        const latestOdoText = a.latestOdo > 0 ? `${a.latestOdo.toLocaleString()} km${odoSourceTag}` : '—';
+        const nextOdoText = a.nextOdo > 0 ? `${a.nextOdo.toLocaleString()} km` : '—';
+        const badgeTag = a.priority === 3 ? `<span class="badge ${a.badgeClass}">${a.statusText}</span>` : `<span class="${a.badgeClass}">${a.statusText}</span>`;
+
+        return `<tr>
+            <td class="fw-bold">${sanitizeHTML(a.plate)}</td>
+            <td class="text-secondary">${sanitizeHTML(a.type)}</td>
+            <td>${lastPmsText}</td>
+            <td class="text-end">${latestOdoText}</td>
+            <td class="text-end text-info">${nextOdoText}</td>
+            <td>${badgeTag} <small class="ms-1 text-secondary">${sanitizeHTML(a.reason)}</small></td>
+            <td class="text-center"><a class="btn btn-sm btn-outline-warning py-0 px-2" href="maintenance.html?plate=${encPlate}&pms=1">Log PMS</a></td>
+        </tr>`;
+    }).join('');
+}
+
+window.onDataUpdated = loadDashboardData;
+window.onThemeChanged = loadDashboardData;
+
+initCorePage('dashboard', async () => {
+    await loadDashboardData();
+    if (dashClockTimer) clearInterval(dashClockTimer);
+    dashClockTimer = setInterval(updateDashClock, 1000);
+
+    if (sessionStorage.getItem('itc_just_logged_in') === '1') {
+        sessionStorage.removeItem('itc_just_logged_in');
+        prefetchAllData(true);
+    }
+});
+</script>
+</body>
+</html>
