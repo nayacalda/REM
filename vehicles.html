@@ -7,156 +7,981 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <link href="css/style.css" rel="stylesheet"/>
+<style>
+/* --- FRIENDLY FLEET WORKSPACE STYLES --- */
+.fleet-hero {
+    background: linear-gradient(135deg, #1e293b 0%, #0c4a6e 100%);
+    border: 1px solid #38bdf844;
+    border-radius: 12px;
+}
+.kpi-filter-card {
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    border: 2px solid transparent !important;
+}
+.kpi-filter-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.4);
+}
+.kpi-filter-card.active-filter {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+}
+.vehicle-card {
+    background: var(--content-bg);
+    border: 1px solid var(--group-border);
+    border-radius: 12px;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.vehicle-card:hover {
+    transform: translateY(-3px);
+    border-color: #38bdf8;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+}
+.vehicle-icon-badge {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    flex-shrink: 0;
+}
+.fleet-meta-pill {
+    font-size: 0.76rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.mini-stat-box {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--group-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+.mini-stat-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+}
+.mini-stat-val {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+.nav-pills-fleet .nav-link {
+    color: #cbd5e1;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 8px 16px;
+}
+.nav-pills-fleet .nav-link.active {
+    background-color: #0284c7;
+    color: #ffffff;
+}
+.vehicle-row { cursor: pointer; }
+.vehicle-row:hover td { background-color: #334155 !important; color: #38bdf8 !important; }
+
+/* Light Mode Refinements */
+[data-bs-theme="light"] .fleet-hero {
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    border-color: #38bdf8;
+}
+[data-bs-theme="light"] .mini-stat-box {
+    background: #f8fafc;
+}
+[data-bs-theme="light"] .mini-stat-label {
+    color: #64748b;
+}
+[data-bs-theme="light"] .nav-pills-fleet .nav-link {
+    color: #334155;
+}
+[data-bs-theme="light"] .nav-pills-fleet .nav-link.active {
+    background-color: #0284c7;
+    color: #ffffff;
+}
+[data-bs-theme="light"] .vehicle-row:hover td {
+    background-color: #e2e8f0 !important;
+    color: #0284c7 !important;
+}
+</style>
 </head>
 <body>
 <div class="container-fluid page-content">
 
 <div id="vehiclePage" class="mt-3 pb-4">
-<div class="card"><div class="card-body">
-<h4 class="text-info">Vehicle Registration <small class="text-secondary fs-6" id="vehicleSourceTag"></small></h4>
-<div class="row g-2">
-    <div class="col-md-3"><input id="v-plate" class="form-control bg-dark text-light border-secondary" placeholder="Plate"/></div>
-    <div class="col-md-4"><input id="v-driver" class="form-control bg-dark text-light border-secondary" placeholder="Driver"/></div>
-    <div class="col-md-3"><select id="v-type" class="form-select bg-dark text-light border-secondary"><option value="Bus">Bus</option><option value="Van">Van</option><option value="Truck">Truck</option></select></div>
-    <div class="col-md-2"><button id="saveVehicleBtn" class="btn btn-success w-100" onclick="saveVehicle()"><span class="spinner-border spinner-border-sm d-none"></span> Save</button></div>
-</div>
-<hr class="border-secondary"/>
-<div class="d-flex gap-2 mb-2">
-    <input id="vehicleSearch" class="form-control bg-dark text-light border-secondary" placeholder="Search..." oninput="debouncedLoadVehicles()"/>
-    <button id="reloadVehicleBtn" class="btn btn-info text-dark" onclick="syncVehicleData()"><span class="spinner-border spinner-border-sm d-none"></span> Reload</button>
-</div>
-<div class="table-area">
-    <table class="table table-bordered table-dark table-sm" style="width:100%;table-layout:auto;">
-        <thead class="sticky-header"><tr><th>Plate</th><th>Driver</th><th>Type</th><th>Date Added</th><th>Action</th></tr></thead>
-        <tbody id="vehicleBody"></tbody>
-    </table>
-</div>
-</div></div>
+    <!-- Hero Header -->
+    <div class="fleet-hero p-3 p-md-4 mb-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h4 class="mb-1 fw-bold text-light">🚌 Fleet &amp; Vehicle Registry</h4>
+            <p class="mb-0 small text-secondary">Track registered units, assigned drivers, live odometer readings, monthly output, and PMS readiness.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-success fw-bold px-3 rounded-pill shadow-sm" onclick="openVehicleFormModal()">➕ Register Vehicle</button>
+            <button id="reloadVehicleBtn" class="btn btn-outline-info rounded-pill px-3" onclick="syncVehicleData()"><span class="spinner-border spinner-border-sm d-none"></span> 🔄 Sync Fleet</button>
+        </div>
+    </div>
+
+    <!-- Clickable Summary Filter Cards -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-filter-card stat-card-income h-100 active-filter" id="vKpiAll" onclick="setVehicleQuickFilter('all')">
+                <div class="card-body py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold text-uppercase small mb-1" style="color: #34d399;">Total Fleet</h6>
+                        <h3 id="stat-total-vehicles" class="fw-bold text-light mb-0">0</h3>
+                        <small class="text-light opacity-75">Show all units</small>
+                    </div>
+                    <div class="dash-kpi-icon">🚘</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-filter-card stat-card-net h-100" id="vKpiBus" onclick="setVehicleQuickFilter('bus')">
+                <div class="card-body py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold text-uppercase small mb-1" style="color: #38bdf8;">Buses</h6>
+                        <h3 id="stat-bus-count" class="fw-bold text-light mb-0">0</h3>
+                        <small class="text-light opacity-75">Modernized PUV / Bus</small>
+                    </div>
+                    <div class="dash-kpi-icon">🚌</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-filter-card stat-card-margin h-100" id="vKpiVan" onclick="setVehicleQuickFilter('van')">
+                <div class="card-body py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold text-uppercase small mb-1" style="color: #fbbf24;">Vans</h6>
+                        <h3 id="stat-van-count" class="fw-bold text-light mb-0">0</h3>
+                        <small class="text-light opacity-75">Commuter vans</small>
+                    </div>
+                    <div class="dash-kpi-icon">🚐</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-filter-card stat-card-expense h-100" id="vKpiPms" onclick="setVehicleQuickFilter('pms_due')">
+                <div class="card-body py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold text-uppercase small mb-1" style="color: #f87171;">PMS Alerts</h6>
+                        <h3 id="stat-pms-due" class="fw-bold text-light mb-0">0</h3>
+                        <small class="text-light opacity-75">Due soon / overdue</small>
+                    </div>
+                    <div class="dash-kpi-icon">🔧</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search, Type Filter & View Switcher -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body py-2 px-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-lg-5">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-secondary text-light border-secondary">🔍</span>
+                        <input id="vehicleSearch" class="form-control bg-dark text-light border-secondary" placeholder="Search by plate number, assigned driver, or type..." oninput="debouncedLoadVehicles()"/>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <select id="vehicleTypeFilter" class="form-select form-select-sm bg-dark text-light border-secondary" onchange="loadVehicles()">
+                        <option value="">All Vehicle Types</option>
+                        <option value="Bus">Bus</option>
+                        <option value="Van">Van</option>
+                        <option value="Truck">Truck</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-4 d-flex justify-content-lg-end align-items-center gap-2 flex-wrap">
+                    <span id="vehicleResultCount" class="small text-secondary me-auto me-lg-2">0 units</span>
+                    <button id="btnResetVehicleFilters" class="btn btn-sm btn-outline-warning d-none" onclick="resetVehicleFilters()">Reset</button>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Switch View">
+                        <button type="button" id="btnFleetCards" class="btn btn-info text-dark fw-bold" onclick="setVehicleView('cards')">🗂️ Cards</button>
+                        <button type="button" id="btnFleetTable" class="btn btn-outline-secondary" onclick="setVehicleView('table')">📋 Table</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARD GRID VIEW (Default) -->
+    <div id="vehicleCardsContainer" class="row g-3"></div>
+
+    <!-- TABLE VIEW (Compact & Sortable) -->
+    <div id="vehicleTableContainer" class="card shadow-sm d-none">
+        <div class="card-body p-0">
+            <div class="table-area" style="max-height: 62vh;">
+                <table class="table table-bordered table-dark table-hover table-sm mb-0" id="vehicleTable">
+                    <thead class="sticky-header" style="cursor: pointer;">
+                        <tr>
+                            <th class="sortable-th" onclick="sortVehicles('plate')">Plate No. ↕</th>
+                            <th class="sortable-th" onclick="sortVehicles('type')">Type ↕</th>
+                            <th class="sortable-th" onclick="sortVehicles('driver')">Assigned Driver ↕</th>
+                            <th class="text-end sortable-th" onclick="sortVehicles('odo')">Latest ODO ↕</th>
+                            <th class="text-end sortable-th" onclick="sortVehicles('trips')">Month Trips ↕</th>
+                            <th class="text-end sortable-th" onclick="sortVehicles('net')">Month Net ↕</th>
+                            <th class="text-center sortable-th" onclick="sortVehicles('pms')">PMS Status ↕</th>
+                            <th class="sortable-th" onclick="sortVehicles('date')">Date Added ↕</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vehicleBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 
-<!-- Edit Vehicle Modal -->
-<div class="modal fade" id="editVehicleModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content bg-dark text-light border-secondary">
-<div class="modal-header border-secondary"><h5 class="modal-title">Edit Vehicle</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
-<div class="modal-body">
-<input type="hidden" id="ev-id"/>
-<div class="mb-3"><label class="text-secondary">Plate</label><input id="ev-plate" class="form-control bg-dark text-light border-secondary"/></div>
-<div class="mb-3"><label class="text-secondary">Driver</label><input id="ev-driver" class="form-control bg-dark text-light border-secondary"/></div>
-<div class="mb-3"><label class="text-secondary">Type</label><select id="ev-type" class="form-select bg-dark text-light border-secondary"><option value="Bus">Bus</option><option value="Van">Van</option><option value="Truck">Truck</option></select></div>
+<!-- UNIFIED REGISTER / EDIT VEHICLE MODAL -->
+<div class="modal fade" id="vehicleFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <div>
+                    <h5 class="modal-title text-info fw-bold mb-0" id="vf-modal-title">➕ Register New Vehicle</h5>
+                    <small class="text-secondary">Fields marked with <span class="text-info fw-bold">*</span> are required.</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="vf-id"/>
+                <div class="mb-3">
+                    <label class="small text-info fw-bold mb-1" for="vf-plate">Plate Number *</label>
+                    <input id="vf-plate" class="form-control bg-dark text-light border-info text-uppercase" placeholder="e.g. NGA 1234"/>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-info fw-bold mb-1" for="vf-driver">Assigned Driver / Operator *</label>
+                    <input id="vf-driver" list="vDriverSuggestions" class="form-control bg-dark text-light border-secondary" placeholder="Type or pick from Staff directory"/>
+                    <datalist id="vDriverSuggestions"></datalist>
+                </div>
+                <div class="mb-2">
+                    <label class="small text-info fw-bold mb-1" for="vf-type">Vehicle Type *</label>
+                    <select id="vf-type" class="form-select bg-dark text-light border-secondary">
+                        <option value="Bus">🚌 Bus (Modernized PUV / Mini-Bus)</option>
+                        <option value="Van">🚐 Van (Commuter Van)</option>
+                        <option value="Truck">🚚 Truck / Service Unit</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" id="vf-delete-btn" class="btn btn-outline-danger me-auto d-none" onclick="deleteVehicleFromModal()">🗑️ Delete</button>
+                <button type="button" class="btn btn-outline-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="saveVehicleBtn" class="btn btn-success fw-bold px-4" onclick="submitVehicleForm()">
+                    <span class="spinner-border spinner-border-sm d-none"></span> <span id="vf-submit-label">💾 Save Vehicle</span>
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
-<div class="modal-footer border-secondary"><button class="btn btn-danger me-auto" onclick="deleteVehicle()">Delete</button><button id="updateVehicleBtn" class="btn btn-primary" onclick="updateVehicleData()"><span class="spinner-border spinner-border-sm d-none"></span> Save</button></div>
-</div></div></div>
+
+<!-- VEHICLE DETAILS MODAL (PERFORMANCE, RECENT TRIPS & MAINTENANCE) -->
+<div class="modal fade" id="viewVehicleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <div class="d-flex align-items-center gap-3">
+                    <div id="vv-icon" class="vehicle-icon-badge">🚌</div>
+                    <div>
+                        <h5 id="vv-plate" class="fw-bold text-light mb-0"></h5>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                            <span id="vv-type" class="badge bg-info text-dark"></span>
+                            <small id="vv-driver" class="text-secondary"></small>
+                            <small id="vv-added" class="text-secondary"></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 ms-auto">
+                    <a id="vv-log-maint-link" href="maintenance.html" class="btn btn-sm btn-outline-warning">🔧 Log Maintenance</a>
+                    <button type="button" id="vv-edit-btn" class="btn btn-sm btn-outline-info">✏️ Edit</button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <!-- 4 Live Telemetry Tiles -->
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-3">
+                        <div class="mini-stat-box h-100">
+                            <div class="mini-stat-label">Latest Odometer</div>
+                            <div id="vv-odo" class="mini-stat-val text-info fs-6">—</div>
+                            <small id="vv-pms-note" class="text-secondary" style="font-size:0.74rem;"></small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="mini-stat-box h-100">
+                            <div class="mini-stat-label" id="vv-month-trips-label">This Month Trips</div>
+                            <div id="vv-month-trips" class="mini-stat-val text-light fs-6">0</div>
+                            <small id="vv-month-gross" class="text-secondary" style="font-size:0.74rem;">Gross: ₱ 0.00</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="mini-stat-box h-100">
+                            <div class="mini-stat-label">This Month Net</div>
+                            <div id="vv-month-net" class="mini-stat-val text-success fs-6">₱ 0.00</div>
+                            <small id="vv-month-fuel" class="text-secondary" style="font-size:0.74rem;">Fuel %: 0.0%</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="mini-stat-box h-100">
+                            <div class="mini-stat-label">Total Maint. Spend</div>
+                            <div id="vv-maint-total" class="mini-stat-val text-danger fs-6">₱ 0.00</div>
+                            <small id="vv-maint-count" class="text-secondary" style="font-size:0.74rem;">0 records</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <ul class="nav nav-pills nav-pills-fleet mb-3 gap-2 border-bottom border-secondary pb-2" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="vtab-trips-btn" data-bs-toggle="pill" data-bs-target="#vtab-trips" type="button" role="tab">📑 Recent Trips (Latest 10)</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="vtab-maint-btn" data-bs-toggle="pill" data-bs-target="#vtab-maint" type="button" role="tab">🔧 Maintenance History (Latest 10)</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="vtab-trips" role="tabpanel">
+                        <div class="table-area" style="max-height: 280px;">
+                            <table class="table table-sm table-bordered table-dark table-striped mb-0">
+                                <thead class="sticky-header">
+                                    <tr><th>Date</th><th>Trip Slip</th><th>Driver</th><th>Route</th><th class="text-end">ODO</th><th class="text-end text-success">Gross</th><th class="text-end text-danger">Fuel</th><th class="text-end text-primary">Net</th></tr>
+                                </thead>
+                                <tbody id="vv-trips-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="vtab-maint" role="tabpanel">
+                        <div class="table-area" style="max-height: 280px;">
+                            <table class="table table-sm table-bordered table-dark table-striped mb-0">
+                                <thead class="sticky-header">
+                                    <tr><th>Date</th><th>ODO</th><th>Repair Type</th><th>Part Replaced</th><th>OR No.</th><th>Remarks</th><th class="text-end text-danger">Cost</th></tr>
+                                </thead>
+                                <tbody id="vv-maint-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button class="btn btn-outline-secondary text-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 </div>
 
 <script src="js/core.js"></script>
 <script>
-let currentVehicleList = [], vehicleDebounce = null;
+let enrichedVehicles = [];
+let currentVehicleQuickFilter = 'all';
+let currentVehicleSortCol = 'plate';
+let currentVehicleSortOrder = 'asc';
+let currentVehicleView = localStorage.getItem('itc_vehicle_view') || 'cards';
+let vehicleDebounce = null;
+
+function getVehicleIcon(type) {
+    const t = String(type || '').toLowerCase();
+    if (t === 'bus') return '🚌';
+    if (t === 'van') return '🚐';
+    if (t === 'truck') return '🚚';
+    return '🚘';
+}
+
+function setVehicleView(mode) {
+    currentVehicleView = mode === 'table' ? 'table' : 'cards';
+    localStorage.setItem('itc_vehicle_view', currentVehicleView);
+
+    const cardsEl = document.getElementById('vehicleCardsContainer');
+    const tableEl = document.getElementById('vehicleTableContainer');
+    const btnCards = document.getElementById('btnFleetCards');
+    const btnTable = document.getElementById('btnFleetTable');
+
+    if (currentVehicleView === 'cards') {
+        cardsEl.classList.remove('d-none');
+        tableEl.classList.add('d-none');
+        btnCards.className = 'btn btn-info text-dark fw-bold';
+        btnTable.className = 'btn btn-outline-secondary';
+    } else {
+        cardsEl.classList.add('d-none');
+        tableEl.classList.remove('d-none');
+        btnCards.className = 'btn btn-outline-secondary';
+        btnTable.className = 'btn btn-info text-dark fw-bold';
+    }
+}
+
+function setVehicleQuickFilter(key) {
+    currentVehicleQuickFilter = key;
+    const map = { all: 'vKpiAll', bus: 'vKpiBus', van: 'vKpiVan', pms_due: 'vKpiPms' };
+    Object.values(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active-filter');
+    });
+    const activeEl = document.getElementById(map[key]);
+    if (activeEl) activeEl.classList.add('active-filter');
+    loadVehicles();
+}
+
+function resetVehicleFilters() {
+    document.getElementById('vehicleSearch').value = '';
+    document.getElementById('vehicleTypeFilter').value = '';
+    setVehicleQuickFilter('all');
+}
 
 function debouncedLoadVehicles() {
     if (vehicleDebounce) clearTimeout(vehicleDebounce);
     vehicleDebounce = setTimeout(() => loadVehicles(), 200);
 }
 
-async function loadVehicles() {
-    const c = (await SimpleDB.get('cachedVehicles')) || [];
-    const s = document.getElementById('vehicleSearch').value.toLowerCase();
-    const f = c.filter(v => String(v).toLowerCase().includes(s));
-    currentVehicleList = f;
-    document.getElementById('vehicleBody').innerHTML = f.length ? f.map(x => `<tr>
-        <td class="fw-bold">${sanitizeHTML(x[1])}</td>
-        <td>${sanitizeHTML(x[2])}</td>
-        <td>${sanitizeHTML(x[3])}</td>
-        <td>${sanitizeHTML(x[4])}</td>
-        <td><button class="btn btn-warning btn-sm py-0 px-2" onclick="editVehicle('${x[0]}')">Edit</button></td>
-    </tr>`).join('') : '<tr><td colspan="5" class="text-center text-secondary py-3">No vehicles found.</td></tr>';
+function sortVehicles(col) {
+    if (currentVehicleSortCol === col) {
+        currentVehicleSortOrder = currentVehicleSortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+        currentVehicleSortCol = col;
+        currentVehicleSortOrder = 'asc';
+    }
+    loadVehicles();
 }
 
-async function syncVehicleData() {
+function updateVehicleHeaderIndicators() {
+    document.querySelectorAll('#vehicleTable th.sortable-th').forEach(th => {
+        const text = th.innerText.replace(/ [↑↓↕]/g, '');
+        const onclickVal = th.getAttribute('onclick');
+        if (onclickVal && onclickVal.includes(`'${currentVehicleSortCol}'`)) {
+            th.innerText = text + (currentVehicleSortOrder === 'asc' ? ' ↑' : ' ↓');
+            th.style.color = '#38bdf8';
+        } else {
+            th.innerText = text + ' ↕';
+            th.style.color = '';
+        }
+    });
+}
+
+async function populateDriverSuggestions() {
+    const dl = document.getElementById('vDriverSuggestions');
+    if (!dl) return;
+    const staff = (await SimpleDB.get('cachedStaffProfiles')) || [];
+    const names = new Set();
+    staff.forEach(s => {
+        const full = `${s.firstName || ''} ${s.lastName || ''}`.trim();
+        if (full) names.add(full);
+    });
+    dl.innerHTML = Array.from(names).sort().map(n => `<option value="${sanitizeHTML(n)}"></option>`).join('');
+}
+
+function computePmsInfo(plateKey, maintList, latestOdo) {
+    const kmInterval = Math.max(500, Number(localStorage.getItem('itc_pms_km')) || 5000);
+    const dayInterval = Math.max(15, Number(localStorage.getItem('itc_pms_days')) || 90);
+    const pmsRegex = /pms|change\s*oil|oil\s*(&|and)?\s*filter|engine\s*oil|preventive/i;
+
+    let lastPmsDate = '', lastPmsOdo = 0;
+    maintList.forEach(m => {
+        if (pmsRegex.test(`${m.type} ${m.replaced} ${m.remarks}`)) {
+            const isNewer = !lastPmsDate || (m.date && m.date > lastPmsDate) || (m.date === lastPmsDate && m.odo > lastPmsOdo);
+            if (isNewer) { lastPmsDate = m.date; lastPmsOdo = m.odo; }
+        }
+    });
+
+    if (!lastPmsDate && lastPmsOdo === 0) {
+        return { code: 'none', priority: 3, label: 'No PMS Log', note: 'No PMS recorded yet' };
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let daysElapsed = 0;
+    if (lastPmsDate) {
+        const dObj = new Date(lastPmsDate + 'T00:00:00');
+        if (!isNaN(dObj.getTime())) daysElapsed = Math.max(0, Math.floor((today - dObj) / 86400000));
+    }
+
+    const kmSincePms = (lastPmsOdo > 0 && latestOdo > lastPmsOdo) ? (latestOdo - lastPmsOdo) : 0;
+    const isKmOverdue = lastPmsOdo > 0 && kmSincePms >= kmInterval;
+    const isDayOverdue = lastPmsDate && daysElapsed >= dayInterval;
+    const isKmSoon = lastPmsOdo > 0 && kmSincePms >= Math.round(kmInterval * 0.8) && !isKmOverdue;
+    const isDaySoon = lastPmsDate && daysElapsed >= (dayInterval - Math.min(14, Math.round(dayInterval * 0.2))) && !isDayOverdue;
+
+    if (isKmOverdue || isDayOverdue) {
+        return { code: 'overdue', priority: 1, label: 'PMS Overdue', note: `Last PMS: ${lastPmsDate || '—'}` };
+    }
+    if (isKmSoon || isDaySoon) {
+        return { code: 'soon', priority: 2, label: 'PMS Due Soon', note: `Last PMS: ${lastPmsDate || '—'}` };
+    }
+    return { code: 'ok', priority: 4, label: 'PMS Up to Date', note: `Last PMS: ${lastPmsDate || '—'}` };
+}
+
+function buildPmsBadge(pms) {
+    if (pms.code === 'overdue') return `<span class="fleet-meta-pill bg-danger text-white">🔴 PMS Overdue</span>`;
+    if (pms.code === 'soon') return `<span class="fleet-meta-pill bg-warning text-dark">⚠️ PMS Due Soon</span>`;
+    if (pms.code === 'ok') return `<span class="fleet-meta-pill bg-success bg-opacity-25 text-success border border-success border-opacity-50">✅ PMS OK</span>`;
+    return `<span class="fleet-meta-pill bg-secondary bg-opacity-25 text-secondary">No PMS Log</span>`;
+}
+
+async function loadVehicles() {
+    const rawVehicles = (await SimpleDB.get('cachedVehicles')) || [];
+    const summaryRows = (await SimpleDB.get('cachedSummary')) || [];
+    const maintRows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
+    await buildPlateLastOdoMap();
+
+    const now = new Date();
+    const curYear = now.getFullYear(), curMonth = now.getMonth();
+
+    // Index current-month remittance stats & maintenance by plate
+    const monthStats = {};
+    summaryRows.forEach(r => {
+        const pKey = String(r[COL.PLATE] || '').trim().toUpperCase();
+        if (!pKey) return;
+        const dt = new Date(r[COL.DATEREC]);
+        if (isNaN(dt.getTime()) || dt.getFullYear() !== curYear || dt.getMonth() !== curMonth) return;
+
+        const ts = String(r[COL.TRIPSLIP] || '').toUpperCase();
+        if (ts.includes('EXPENSE') || ts.includes('PAYMENT') || ts.includes('CASH IN') || ts.includes('CASH OUT') || ts.includes('SALARY')) return;
+
+        if (!monthStats[pKey]) monthStats[pKey] = { trips: 0, gross: 0, fuel: 0, net: 0 };
+        monthStats[pKey].trips++;
+        monthStats[pKey].gross += Number(r[COL.GROSS] || 0) + Number(r[COL.PAKYAW] || 0);
+        monthStats[pKey].fuel += Number(r[COL.FUEL] || 0);
+        monthStats[pKey].net += Number(r[COL.TOTALNET] || 0);
+    });
+
+    const maintByPlate = {};
+    maintRows.forEach(m => {
+        const pKey = String(m.plate || '').trim().toUpperCase();
+        if (!pKey) return;
+        if (!maintByPlate[pKey]) maintByPlate[pKey] = [];
+        maintByPlate[pKey].push(m);
+    });
+
+    enrichedVehicles = rawVehicles.map(v => {
+        const id = String(v[0] || '');
+        const plate = String(v[1] || '').trim();
+        const driver = String(v[2] || '').trim();
+        const type = String(v[3] || 'Unit').trim();
+        const dateAdded = String(v[4] || '').trim();
+        const pKey = plate.toUpperCase();
+
+        const odoObj = plateLastOdoMap[pKey] || { odo: 0, source: '' };
+        const mStat = monthStats[pKey] || { trips: 0, gross: 0, fuel: 0, net: 0 };
+        const unitMaint = maintByPlate[pKey] || [];
+        const pms = computePmsInfo(pKey, unitMaint, odoObj.odo);
+
+        return {
+            id, plate, driver, type, dateAdded,
+            odo: odoObj.odo, odoSource: odoObj.source,
+            monthTrips: mStat.trips, monthGross: mStat.gross, monthFuel: mStat.fuel, monthNet: mStat.net,
+            maintCount: unitMaint.length,
+            maintCost: unitMaint.reduce((sum, x) => sum + (Number(x.cost) || 0), 0),
+            pms
+        };
+    });
+
+    // Update KPI Cards from full fleet
+    document.getElementById('stat-total-vehicles').innerText = enrichedVehicles.length;
+    document.getElementById('stat-bus-count').innerText = enrichedVehicles.filter(v => v.type.toLowerCase() === 'bus').length;
+    document.getElementById('stat-van-count').innerText = enrichedVehicles.filter(v => v.type.toLowerCase() === 'van').length;
+    document.getElementById('stat-pms-due').innerText = enrichedVehicles.filter(v => v.pms.code === 'overdue' || v.pms.code === 'soon').length;
+
+    // Apply Search & Filters
+    const search = (document.getElementById('vehicleSearch')?.value || '').toLowerCase().trim();
+    const typeFilter = (document.getElementById('vehicleTypeFilter')?.value || '').toLowerCase();
+
+    let list = enrichedVehicles.filter(v => {
+        if (currentVehicleQuickFilter === 'bus' && v.type.toLowerCase() !== 'bus') return false;
+        if (currentVehicleQuickFilter === 'van' && v.type.toLowerCase() !== 'van') return false;
+        if (currentVehicleQuickFilter === 'pms_due' && v.pms.code !== 'overdue' && v.pms.code !== 'soon') return false;
+        if (typeFilter && v.type.toLowerCase() !== typeFilter) return false;
+        if (search) {
+            const hay = `${v.plate} ${v.driver} ${v.type}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+        }
+        return true;
+    });
+
+    const hasFilter = currentVehicleQuickFilter !== 'all' || !!search || !!typeFilter;
+    document.getElementById('btnResetVehicleFilters').classList.toggle('d-none', !hasFilter);
+    document.getElementById('vehicleResultCount').innerText = `${list.length} of ${enrichedVehicles.length} unit(s)`;
+
+    // Sort
+    list.sort((a, b) => {
+        let vA, vB;
+        switch (currentVehicleSortCol) {
+            case 'type': vA = a.type.toLowerCase(); vB = b.type.toLowerCase(); break;
+            case 'driver': vA = a.driver.toLowerCase(); vB = b.driver.toLowerCase(); break;
+            case 'odo': vA = a.odo; vB = b.odo; break;
+            case 'trips': vA = a.monthTrips; vB = b.monthTrips; break;
+            case 'net': vA = a.monthNet; vB = b.monthNet; break;
+            case 'pms': vA = a.pms.priority; vB = b.pms.priority; break;
+            case 'date': vA = a.dateAdded; vB = b.dateAdded; break;
+            default: vA = a.plate.toLowerCase(); vB = b.plate.toLowerCase(); break;
+        }
+        if (vA < vB) return currentVehicleSortOrder === 'asc' ? -1 : 1;
+        if (vA > vB) return currentVehicleSortOrder === 'asc' ? 1 : -1;
+        return 0;
+    });
+
+    renderVehicleCards(list, enrichedVehicles.length);
+    renderVehicleTable(list, enrichedVehicles.length);
+    updateVehicleHeaderIndicators();
+}
+
+function renderVehicleCards(list, totalCount) {
+    const container = document.getElementById('vehicleCardsContainer');
+    if (!container) return;
+
+    if (totalCount === 0) {
+        container.innerHTML = `<div class="col-12"><div class="card text-center py-5"><div class="card-body">
+            <div style="font-size:2.5rem;">🚌</div>
+            <h5 class="text-light mt-2">No Vehicles Registered Yet</h5>
+            <p class="text-secondary small mb-3">Register your fleet units to track remittances, trips, and maintenance schedules.</p>
+            <button class="btn btn-success rounded-pill px-4" onclick="openVehicleFormModal()">➕ Register Vehicle</button>
+        </div></div></div>`;
+        return;
+    }
+
+    if (list.length === 0) {
+        container.innerHTML = `<div class="col-12"><div class="card text-center py-4"><div class="card-body">
+            <h6 class="text-secondary mb-2">No vehicles match your search or filter.</h6>
+            <button class="btn btn-sm btn-outline-info rounded-pill" onclick="resetVehicleFilters()">Show All Units</button>
+        </div></div></div>`;
+        return;
+    }
+
+    container.innerHTML = list.map(v => {
+        const safeId = v.id.replace(/'/g, "\\'");
+        const odoText = v.odo > 0 ? `${v.odo.toLocaleString()} km` : 'No ODO';
+        return `<div class="col-md-6 col-xl-4">
+            <div class="vehicle-card p-3">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="vehicle-icon-badge">${getVehicleIcon(v.type)}</div>
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <h5 class="fw-bold text-light mb-0 text-truncate">${sanitizeHTML(v.plate)}</h5>
+                            <span class="badge bg-info text-dark">${sanitizeHTML(v.type)}</span>
+                        </div>
+                        <div class="small text-secondary mt-1 text-truncate">👤 ${sanitizeHTML(v.driver || 'Unassigned Driver')}</div>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <div class="mini-stat-box text-center">
+                            <div class="mini-stat-label">Latest ODO</div>
+                            <div class="mini-stat-val text-info text-truncate" title="${odoText}">${odoText}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-stat-box text-center">
+                            <div class="mini-stat-label">Mo. Trips</div>
+                            <div class="mini-stat-val">${v.monthTrips}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-stat-box text-center">
+                            <div class="mini-stat-label">Mo. Net</div>
+                            <div class="mini-stat-val text-success text-truncate" title="${fmtPeso(v.monthNet)}">${fmtPeso(v.monthNet)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    ${buildPmsBadge(v.pms)}
+                    <small class="text-secondary">Added: ${sanitizeHTML(v.dateAdded || '—')}</small>
+                </div>
+
+                <div class="mt-auto pt-2 border-top border-secondary d-flex gap-2">
+                    <button class="btn btn-sm btn-info text-dark fw-bold flex-grow-1" onclick="openVehicleDetails('${safeId}')">📊 View Details</button>
+                    <button class="btn btn-sm btn-outline-warning" onclick="openVehicleFormModal('${safeId}')" title="Edit Vehicle">✏️</button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteVehicleById('${safeId}')" title="Delete Vehicle">🗑️</button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderVehicleTable(list, totalCount) {
+    const body = document.getElementById('vehicleBody');
+    if (!body) return;
+
+    if (totalCount === 0) {
+        body.innerHTML = '<tr><td colspan="9" class="text-center text-secondary py-4">No vehicles registered yet.</td></tr>';
+        return;
+    }
+    if (list.length === 0) {
+        body.innerHTML = '<tr><td colspan="9" class="text-center text-secondary py-4">No vehicles match your filter.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = list.map(v => {
+        const safeId = v.id.replace(/'/g, "\\'");
+        return `<tr class="vehicle-row" ondblclick="openVehicleDetails('${safeId}')">
+            <td class="fw-bold align-middle">${getVehicleIcon(v.type)} ${sanitizeHTML(v.plate)}</td>
+            <td class="align-middle"><span class="badge bg-info text-dark">${sanitizeHTML(v.type)}</span></td>
+            <td class="align-middle">${sanitizeHTML(v.driver || 'Unassigned')}</td>
+            <td class="text-end text-info align-middle">${v.odo > 0 ? v.odo.toLocaleString() + ' km' : '—'}</td>
+            <td class="text-end align-middle">${v.monthTrips}</td>
+            <td class="text-end text-success fw-bold align-middle">${fmtPeso(v.monthNet)}</td>
+            <td class="text-center align-middle">${buildPmsBadge(v.pms)}</td>
+            <td class="text-secondary align-middle">${sanitizeHTML(v.dateAdded || '—')}</td>
+            <td class="text-center align-middle" style="white-space:nowrap;">
+                <button class="btn btn-sm btn-info text-dark fw-bold py-0 px-2 me-1" onclick="openVehicleDetails('${safeId}')">Details</button>
+                <button class="btn btn-sm btn-warning py-0 px-2 me-1" onclick="openVehicleFormModal('${safeId}')">Edit</button>
+                <button class="btn btn-sm btn-danger py-0 px-2" onclick="deleteVehicleById('${safeId}')">Del</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+// --- VEHICLE DETAILS MODAL ---
+async function openVehicleDetails(id) {
+    const v = enrichedVehicles.find(x => String(x.id) === String(id));
+    if (!v) return;
+
+    const pKey = v.plate.toUpperCase();
+    const monthName = new Date().toLocaleDateString('en-US', { month: 'short' });
+
+    document.getElementById('vv-icon').innerText = getVehicleIcon(v.type);
+    document.getElementById('vv-plate').innerText = v.plate;
+    document.getElementById('vv-type').innerText = v.type;
+    document.getElementById('vv-driver').innerText = `👤 ${v.driver || 'Unassigned'}`;
+    document.getElementById('vv-added').innerText = v.dateAdded ? `• Registered ${v.dateAdded}` : '';
+
+    document.getElementById('vv-odo').innerText = v.odo > 0 ? `${v.odo.toLocaleString()} km` : 'No ODO';
+    document.getElementById('vv-pms-note').innerText = `${v.pms.label}${v.odoSource ? ` • ODO via ${v.odoSource}` : ''}`;
+
+    document.getElementById('vv-month-trips-label').innerText = `${monthName} Trips`;
+    document.getElementById('vv-month-trips').innerText = v.monthTrips;
+    document.getElementById('vv-month-gross').innerText = `Gross: ${fmtPeso(v.monthGross)}`;
+
+    const fuelPct = v.monthGross > 0 ? (v.monthFuel / v.monthGross) * 100 : 0;
+    document.getElementById('vv-month-net').innerText = fmtPeso(v.monthNet);
+    document.getElementById('vv-month-fuel').innerText = `Fuel %: ${fuelPct.toFixed(1)}%`;
+
+    document.getElementById('vv-maint-total').innerText = fmtPeso(v.maintCost);
+    document.getElementById('vv-maint-count').innerText = `${v.maintCount} service record${v.maintCount === 1 ? '' : 's'}`;
+
+    document.getElementById('vv-log-maint-link').href = `maintenance.html?plate=${encodeURIComponent(v.plate)}&pms=1`;
+    document.getElementById('vv-edit-btn').onclick = () => {
+        forceModalCleanup();
+        setTimeout(() => openVehicleFormModal(v.id), 150);
+    };
+
+    // Recent 10 Trips
+    const summaryRows = (await SimpleDB.get('cachedSummary')) || [];
+    const unitTrips = summaryRows
+        .filter(r => String(r[COL.PLATE] || '').trim().toUpperCase() === pKey)
+        .sort((a, b) => new Date(b[COL.DATEREC]).getTime() - new Date(a[COL.DATEREC]).getTime())
+        .slice(0, 10);
+
+    document.getElementById('vv-trips-body').innerHTML = unitTrips.length ? unitTrips.map(r => {
+        let dStr = r[COL.DATEREC] || '';
+        try { if (dStr) dStr = new Date(dStr).toLocaleDateString(); } catch (e) {}
+        return `<tr>
+            <td>${sanitizeHTML(dStr)}</td>
+            <td>${sanitizeHTML(r[COL.TRIPSLIP] || '-')}</td>
+            <td>${sanitizeHTML(r[COL.DRIVER] || '-')}</td>
+            <td>${sanitizeHTML(r[COL.ROUTE] || '-')}</td>
+            <td class="text-end text-info">${Number(r[COL.ODO]) > 0 ? Number(r[COL.ODO]).toLocaleString() : '—'}</td>
+            <td class="text-end text-success">${fmtCurrency(r[COL.GROSS]) || '0.00'}</td>
+            <td class="text-end text-danger">${fmtCurrency(r[COL.FUEL]) || '0.00'}</td>
+            <td class="text-end text-primary fw-bold">${fmtCurrency(r[COL.TOTALNET]) || '0.00'}</td>
+        </tr>`;
+    }).join('') : '<tr><td colspan="8" class="text-center text-secondary py-3">No remittances recorded for this vehicle yet.</td></tr>';
+
+    // Recent 10 Maintenance Records
+    const maintRows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
+    const unitMaint = maintRows
+        .filter(m => String(m.plate || '').trim().toUpperCase() === pKey)
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+        .slice(0, 10);
+
+    document.getElementById('vv-maint-body').innerHTML = unitMaint.length ? unitMaint.map(m => `<tr>
+        <td>${sanitizeHTML(m.date || '-')}</td>
+        <td class="text-info">${m.odo > 0 ? m.odo.toLocaleString() : '—'}</td>
+        <td class="fw-bold">${sanitizeHTML(m.type || '-')}</td>
+        <td>${sanitizeHTML(m.replaced || '-')}</td>
+        <td class="text-success">${sanitizeHTML(m.orNo || '-')}</td>
+        <td>${sanitizeHTML(m.remarks || '-')}</td>
+        <td class="text-end text-danger fw-bold">${fmtPeso(m.cost)}</td>
+    </tr>`).join('') : '<tr><td colspan="7" class="text-center text-secondary py-3">No maintenance records for this vehicle yet.</td></tr>';
+
+    const tripsTabBtn = document.getElementById('vtab-trips-btn');
+    if (tripsTabBtn) bootstrap.Tab.getOrCreateInstance(tripsTabBtn).show();
+
+    const modalEl = document.getElementById('viewVehicleModal');
+    (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).show();
+}
+
+// --- UNIFIED ADD / EDIT MODAL ---
+async function rebuildLocalPlateMap(vehiclesArr) {
+    const map = {};
+    (vehiclesArr || []).forEach(r => {
+        if (r[1]) map[String(r[1]).trim()] = String(r[2] || '').trim();
+    });
+    await SimpleDB.set('cachedPlates', map);
+}
+
+function openVehicleFormModal(editId = '') {
+    const isEdit = !!editId;
+    document.getElementById('vf-id').value = '';
+    document.getElementById('vf-plate').value = '';
+    document.getElementById('vf-driver').value = '';
+    document.getElementById('vf-type').value = 'Bus';
+
+    const delBtn = document.getElementById('vf-delete-btn');
+    if (isEdit) {
+        const v = enrichedVehicles.find(x => String(x.id) === String(editId));
+        if (!v) return;
+        document.getElementById('vf-modal-title').innerText = '✏️ Edit Vehicle';
+        document.getElementById('vf-submit-label').innerText = '💾 Save Changes';
+        document.getElementById('vf-id').value = v.id;
+        document.getElementById('vf-plate').value = v.plate;
+        document.getElementById('vf-driver').value = v.driver;
+        document.getElementById('vf-type').value = v.type || 'Bus';
+        delBtn.classList.remove('d-none');
+    } else {
+        document.getElementById('vf-modal-title').innerText = '➕ Register New Vehicle';
+        document.getElementById('vf-submit-label').innerText = '💾 Save Vehicle';
+        delBtn.classList.add('d-none');
+    }
+
+    const modalEl = document.getElementById('vehicleFormModal');
+    (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).show();
+    setTimeout(() => document.getElementById('vf-plate')?.focus(), 180);
+}
+
+async function submitVehicleForm() {
+    const btn = document.getElementById('saveVehicleBtn');
+    const existingId = document.getElementById('vf-id').value;
+    const isEdit = !!existingId;
+    const plate = document.getElementById('vf-plate').value.trim().toUpperCase();
+    const driver = document.getElementById('vf-driver').value.trim();
+    const type = document.getElementById('vf-type').value;
+
+    if (!plate || !driver) {
+        showAlert("Please enter both Plate Number and Assigned Driver.");
+        return;
+    }
+
+    setButtonLoading(btn, true);
+    try {
+        let vehicles = (await SimpleDB.get('cachedVehicles')) || [];
+
+        if (isEdit) {
+            const d = { id: existingId, plate, driver, type };
+            const idx = vehicles.findIndex(r => String(r[0]) === String(existingId));
+            if (idx !== -1) {
+                vehicles[idx][1] = plate;
+                vehicles[idx][2] = driver;
+                vehicles[idx][3] = type;
+            }
+            await SimpleDB.set('cachedVehicles', vehicles);
+            await rebuildLocalPlateMap(vehicles);
+            forceModalCleanup();
+            await loadVehicles();
+            showToast("✅ Vehicle Updated (Syncing...)");
+
+            if (navigator.onLine) {
+                apiCall('updateVehicle', { data: d }).catch(() => saveOffline('updateVehicle', d));
+            } else {
+                await saveOffline('updateVehicle', d);
+            }
+        } else {
+            const dup = vehicles.some(r => String(r[1] || '').trim().toUpperCase() === plate);
+            if (dup) {
+                showAlert(`Plate "${plate}" is already registered.`);
+                return;
+            }
+            const d = { plate, driver, type };
+            const tempId = "V_TEMP_" + Date.now();
+            vehicles.unshift([tempId, plate, driver, type, new Date().toLocaleDateString('en-CA')]);
+            await SimpleDB.set('cachedVehicles', vehicles);
+            await rebuildLocalPlateMap(vehicles);
+            forceModalCleanup();
+            await loadVehicles();
+            showToast("✅ Vehicle Registered (Syncing...)");
+
+            if (navigator.onLine) {
+                apiCall('saveVehicle', { data: d }).then(() => syncVehicleData(true)).catch(() => saveOffline('saveVehicle', d));
+            } else {
+                await saveOffline('saveVehicle', d);
+            }
+        }
+    } finally {
+        setButtonLoading(btn, false);
+    }
+}
+
+function deleteVehicleFromModal() {
+    const id = document.getElementById('vf-id').value;
+    if (id) deleteVehicleById(id);
+}
+
+function deleteVehicleById(id) {
+    const target = enrichedVehicles.find(v => String(v.id) === String(id));
+    const label = target ? `"${target.plate}"` : 'this vehicle';
+    showConfirm(`Permanently delete ${label} from the registry?`, async () => {
+        let vehicles = (await SimpleDB.get('cachedVehicles')) || [];
+        vehicles = vehicles.filter(x => String(x[0]) !== String(id));
+        await SimpleDB.set('cachedVehicles', vehicles);
+        await rebuildLocalPlateMap(vehicles);
+
+        forceModalCleanup();
+        await loadVehicles();
+        showToast("✅ Vehicle Deleted (Syncing...)");
+
+        if (navigator.onLine) {
+            apiCall('deleteVehicle', { id }).then(res => {
+                if (res && !res.success && res.message && res.message.includes('Denied')) {
+                    showAlert("⛔ Admin privileges are required to delete vehicles on the server.");
+                    syncVehicleData(true);
+                }
+            }).catch(() => saveOffline('deleteVehicle', { id }));
+        } else {
+            await saveOffline('deleteVehicle', { id });
+        }
+    });
+}
+
+async function syncVehicleData(silent = false) {
+    if (!navigator.onLine) {
+        if (!silent) showAlert("You are offline. Showing saved local fleet records.");
+        return;
+    }
     const b = document.getElementById('reloadVehicleBtn');
-    if (b) setButtonLoading(b, true);
+    if (b && !silent) setButtonLoading(b, true);
     try {
         const r = await apiCall('getVehicles', { options: { page: 1, pageSize: 5000 } });
         if (r && r.rows) {
             await SimpleDB.set('cachedVehicles', r.rows);
+            await rebuildLocalPlateMap(r.rows);
             await loadVehicles();
-            showToast("✅ Vehicles Synchronized");
+            if (!silent) showToast("✅ Fleet Database Synchronized");
         }
-    } catch (e) { console.error(e); } finally { if (b) setButtonLoading(b, false); }
-}
-
-async function saveVehicle() {
-    const p = document.getElementById('v-plate');
-    const dr = document.getElementById('v-driver');
-    const ty = document.getElementById('v-type');
-    if (!p.value.trim() || !dr.value.trim()) { showAlert("Please fill in all fields"); return; }
-
-    const d = { plate: p.value.trim(), driver: dr.value.trim(), type: ty.value };
-    const n = ["V_TEMP_" + Date.now(), d.plate, d.driver, d.type, new Date().toLocaleDateString('en-CA')];
-
-    const v = (await SimpleDB.get('cachedVehicles')) || [];
-    v.unshift(n);
-    await SimpleDB.set('cachedVehicles', v);
-
-    p.value = ''; dr.value = '';
-    loadVehicles();
-    showToast("✅ Vehicle Saved (Syncing...)");
-
-    if (navigator.onLine) {
-        apiCall('saveVehicle', { data: d }).then(() => syncVehicleData()).catch(() => saveOffline('saveVehicle', d));
-    } else {
-        await saveOffline('saveVehicle', d);
+    } catch (e) {
+        console.error(e);
+        if (!silent) showToast("Sync failed. Check connection.", true);
+    } finally {
+        if (b && !silent) setButtonLoading(b, false);
     }
-}
-
-function editVehicle(i) {
-    const v = currentVehicleList.find(r => String(r[0]) === String(i));
-    if (v) {
-        document.getElementById('ev-id').value = v[0];
-        document.getElementById('ev-plate').value = v[1];
-        document.getElementById('ev-driver').value = v[2];
-        document.getElementById('ev-type').value = v[3];
-        const modal = document.getElementById('editVehicleModal');
-        (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
-    }
-}
-
-async function updateVehicleData() {
-    const d = {
-        id: document.getElementById('ev-id').value,
-        plate: document.getElementById('ev-plate').value.trim(),
-        driver: document.getElementById('ev-driver').value.trim(),
-        type: document.getElementById('ev-type').value
-    };
-    const v = (await SimpleDB.get('cachedVehicles')) || [];
-    const i = v.findIndex(r => String(r[0]) === String(d.id));
-    if (i !== -1) { v[i][1] = d.plate; v[i][2] = d.driver; v[i][3] = d.type; await SimpleDB.set('cachedVehicles', v); }
-
-    forceModalCleanup();
-    loadVehicles();
-    showToast("✅ Updated (Syncing...)");
-
-    if (navigator.onLine) apiCall('updateVehicle', { data: d }).catch(() => saveOffline('updateVehicle', d));
-    else await saveOffline('updateVehicle', d);
-}
-
-function deleteVehicle() {
-    const id = document.getElementById('ev-id').value;
-    if (!id) return;
-    showConfirm("Permanently delete this vehicle?", async () => {
-        let v = (await SimpleDB.get('cachedVehicles')) || [];
-        v = v.filter(x => String(x[0]) !== String(id));
-        await SimpleDB.set('cachedVehicles', v);
-
-        forceModalCleanup();
-        loadVehicles();
-        showToast("✅ Vehicle deleted (Syncing...)");
-
-        if (navigator.onLine) apiCall('deleteVehicle', { id }).catch(() => saveOffline('deleteVehicle', { id }));
-        else await saveOffline('deleteVehicle', { id });
-    });
 }
 
 window.onDataUpdated = loadVehicles;
-initCorePage('vehicles', loadVehicles);
+
+initCorePage('vehicles', async () => {
+    setVehicleView(currentVehicleView);
+    await populateDriverSuggestions();
+    await loadVehicles();
+});
 </script>
 </body>
 </html>
