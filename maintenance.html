@@ -7,153 +7,412 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <link href="css/style.css" rel="stylesheet"/>
+<style>
+/* --- FRIENDLY MAINTENANCE WORKSPACE STYLES --- */
+.maint-hero {
+    background: linear-gradient(135deg, #1e293b 0%, #0c4a6e 100%);
+    border: 1px solid #38bdf844;
+    border-radius: 12px;
+}
+.kpi-filter-card {
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    border: 2px solid transparent !important;
+}
+.kpi-filter-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.4);
+}
+.kpi-filter-card.active-filter {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+}
+.maint-card {
+    background: var(--content-bg);
+    border: 1px solid var(--group-border);
+    border-radius: 12px;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.maint-card:hover {
+    transform: translateY(-3px);
+    border-color: #38bdf8;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+}
+.maint-meta-pill {
+    font-size: 0.76rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.preset-chip {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #38bdf8;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.preset-chip:hover {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+}
+.section-step-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #38bdf8;
+    border-bottom: 1px solid var(--group-border);
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+}
+.photo-drop-box {
+    border: 1px dashed var(--group-border);
+    border-radius: 10px;
+    padding: 10px;
+    background: rgba(15, 23, 42, 0.45);
+}
+.maint-row { cursor: pointer; }
+.maint-row:hover td { background-color: #334155 !important; color: #38bdf8 !important; }
+.date-preset-btn.active {
+    background-color: #0284c7 !important;
+    border-color: #0284c7 !important;
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+/* Light Mode Refinements */
+[data-bs-theme="light"] .maint-hero {
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    border-color: #38bdf8;
+}
+[data-bs-theme="light"] .section-step-title { color: #0284c7; }
+[data-bs-theme="light"] .photo-drop-box { background: #f8fafc; }
+[data-bs-theme="light"] .preset-chip {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #7dd3fc;
+}
+[data-bs-theme="light"] .preset-chip:hover {
+    background: #0284c7;
+    color: #ffffff;
+}
+[data-bs-theme="light"] .maint-row:hover td {
+    background-color: #e2e8f0 !important;
+    color: #0284c7 !important;
+}
+</style>
 </head>
 <body>
 <div class="container-fluid page-content">
 
 <div id="maintenancePage" class="mt-3 pb-4">
-    <div class="row g-3">
-        <div class="col-lg-12">
-            <div class="card">
-                <div class="card-body">
-                    <h4 class="text-info">Maintenance Report Entry</h4>
-                    <div id="m-offline-warning" class="alert alert-warning border-warning py-2 small d-none" style="background:#422006; color:#fde047;">
-                        <strong>⚠️ Device Storage Safe:</strong> Photo sizes are optimized using system memory. Ready for off-network entries.
-                    </div>
+    <!-- Datalists shared with js/core.js -->
+    <datalist id="m-plateList"></datalist>
+    <datalist id="repairTypes">
+        <option value="PMS"><option value="Change Oil"><option value="Engine Repair">
+        <option value="Aircon Maintenance"><option value="Electrical"><option value="Underchassis / Suspension">
+        <option value="Brake Service"><option value="Tire Service"><option value="Body / Painting">
+    </datalist>
+    <datalist id="partsList">
+        <option value="Engine Oil & Filter"><option value="Tire/s"><option value="Brake Pads">
+        <option value="Battery"><option value="Fan Belt"><option value="Alternator">
+        <option value="Air Filter"><option value="Fuel Filter"><option value="Clutch Lining">
+    </datalist>
 
-                    <div class="row mb-2 g-2">
-                        <div class="col-md-2 col-sm-6">
-                            <label class="small text-secondary fw-bold">Date *</label>
-                            <input id="m-date" type="date" class="form-control bg-dark text-light border-info"/>
-                        </div>
-                        <div class="col-md-2 col-sm-6">
-                            <label class="small text-secondary fw-bold">Plate No. *</label>
-                            <input id="m-plate" class="form-control bg-dark text-light border-info" list="m-plateList" placeholder="Select Plate" onchange="checkLastOdo()"/>
-                            <datalist id="m-plateList"></datalist>
-                        </div>
-                        <div class="col-md-2 col-sm-6">
-                            <label class="small text-secondary">ODO Reading</label>
-                            <input id="m-odo" type="number" class="form-control bg-dark text-light border-secondary" placeholder="e.g. 150000"/>
-                            <small id="odo-hint" class="text-info fw-bold" style="font-size: 0.75em;"></small>
-                        </div>
-                        <div class="col-md-2 col-sm-6">
-                            <label class="small text-secondary">Kind of Repair</label>
-                            <input id="m-type" class="form-control bg-dark text-light border-secondary" list="repairTypes" placeholder="e.g. PMS"/>
-                            <datalist id="repairTypes">
-                                <option value="PMS"><option value="Change Oil"><option value="Engine Repair">
-                                <option value="Aircon Maintenance"><option value="Electrical"><option value="Underchassis / Suspension">
-                            </datalist>
-                        </div>
-                        <div class="col-md-2 col-sm-6">
-                            <label class="small text-secondary">Part Replaced</label>
-                            <input id="m-replaced" class="form-control bg-dark text-light border-secondary" list="partsList" placeholder="e.g. Oil, Tires"/>
-                            <datalist id="partsList">
-                                <option value="Engine Oil & Filter"><option value="Tire/s"><option value="Brake Pads">
-                                <option value="Battery"><option value="Fan Belt"><option value="Alternator">
-                            </datalist>
-                        </div>
-                        <div class="col-md-2 col-sm-6">
-                            <label class="small text-secondary">Cost (₱)</label>
-                            <input id="m-cost" type="number" class="form-control bg-dark text-light border-danger" placeholder="0.00" step="0.01"/>
-                        </div>
+    <!-- Hero Header -->
+    <div class="maint-hero p-3 p-md-4 mb-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h4 class="mb-1 fw-bold text-light">🔧 Fleet Maintenance &amp; Service Logs</h4>
+            <p class="mb-0 small text-secondary">Log PMS, repairs, parts, and receipts with automatic ODO checks and per-unit cost summaries.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-success fw-bold px-3 rounded-pill shadow-sm" onclick="openMaintFormModal()">➕ Log Maintenance</button>
+            <button id="syncMaintBtn" class="btn btn-outline-info rounded-pill px-3" onclick="syncMaintenanceData(false)"><span class="spinner-border spinner-border-sm d-none"></span> 🔄 Sync Logs</button>
+        </div>
+    </div>
 
-                        <div class="col-md-3 col-sm-6 mt-2">
-                            <label class="small fw-bold text-success">O.R. No. / Receipt #</label>
-                            <input id="m-or-no" type="text" class="form-control bg-dark text-light border-success" placeholder="Enter OR No."/>
-                        </div>
-                        <div class="col-md-4 col-sm-6 mt-2">
-                            <label class="small text-secondary fw-bold">📸 Upload Part Photo (Optional)</label>
-                            <input id="m-part-photo" type="file" accept="image/*" class="form-control bg-dark text-light border-secondary m-photo-input"/>
-                        </div>
-                        <div class="col-md-5 col-sm-12 mt-2">
-                            <label class="small text-secondary fw-bold">🧾 Upload Receipt Photo (Optional)</label>
-                            <input id="m-receipt-photo" type="file" accept="image/*" class="form-control bg-dark text-light border-secondary m-photo-input"/>
-                        </div>
+    <!-- Offline Storage Banner (Managed by js/core.js) -->
+    <div id="m-offline-warning" class="alert alert-warning border-warning py-2 small d-none mb-3" style="background:#422006; color:#fde047;">
+        <strong>⚠️ Offline Mode Active:</strong> Photos are automatically compressed and saved locally. Records will sync when internet returns.
+    </div>
 
-                        <div class="col-md-12 mt-2">
-                            <label class="small text-secondary">Remarks / Shop / Warranty Info</label>
-                            <input id="m-remarks" class="form-control bg-dark text-light border-secondary" placeholder="Enter notes..."/>
-                        </div>
+    <!-- 4 Clickable Summary KPI Cards -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-filter-card stat-card-expense h-100 active-filter" id="mKpiAll" onclick="setMaintQuickFilter('all')">
+                <div class="card-body py-3 d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold text-uppercase small mb-1" style="color: #f87171;">Total Spent</h6>
+                        <h3 id="m-total-spent" class="fw-bold text-light mb-0">₱ 0.00</h3>
+                        <small id="m-total-count" class="text-light opacity-75">0 records in range</small>
                     </div>
-                    <div class="d-flex gap-2 mt-3">
-                        <button id="saveMaintBtn" class="btn btn-success" onclick="saveMaintenance()">
-                            <span class="spinner-border spinner-border-sm d-none"></span> Save Maintenance Record
-                        </button>
-                        <button class="btn btn-outline-secondary" onclick="clearMaintenanceForm()">Clear</button>
-                    </div>
+                    <div class="dash-kpi-icon">💸</div>
                 </div>
             </div>
         </div>
-
-        <div class="col-lg-12">
-            <div class="card">
-                <div class="card-body" style="background-color: var(--admin-blue);">
-                    <h5 class="fw-bold mb-3 text-info">Maintenance Statistics</h5>
-                    <div class="row text-center">
-                        <div class="col-md-6">
-                            <div class="alert border-0 stat-card-expense shadow-sm">
-                                <h6 style="color: #f87171;">Total Maintenance Spent</h6>
-                                <h3 id="m-total-spent" class="fw-bold mb-0 text-light">₱ 0.00</h3>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="alert border-0 stat-card-margin shadow-sm">
-                                <h6 style="color: #fbbf24;">Most Frequently Replaced Part</h6>
-                                <h3 id="m-freq-part" class="fw-bold mb-0 text-light">N/A</h3>
-                            </div>
-                        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-filter-card stat-card-net h-100" id="mKpiPms" onclick="setMaintQuickFilter('pms')">
+                <div class="card-body py-3 d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold text-uppercase small mb-1" style="color: #38bdf8;">PMS &amp; Oil Change</h6>
+                        <h3 id="m-pms-count" class="fw-bold text-light mb-0">0</h3>
+                        <small id="m-pms-cost" class="text-light opacity-75">₱ 0.00 spent</small>
                     </div>
+                    <div class="dash-kpi-icon">🛢️</div>
                 </div>
             </div>
         </div>
-
-        <div class="col-lg-12 mb-3">
-            <div class="card shadow-sm border-0">
-                <div class="card-body" style="background-color: var(--admin-blue);">
-                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
-                        <h5 class="fw-bold mb-0 text-light">Maintenance Summary by Plate</h5>
-                        <div class="d-flex gap-2 align-items-center mt-2 mt-md-0">
-                            <label class="small text-secondary fw-bold mb-0">From:</label>
-                            <input type="date" id="m-filter-start" class="form-control form-control-sm bg-dark text-light border-secondary" onchange="loadMaintenance()">
-                            <label class="small text-secondary fw-bold mb-0">To:</label>
-                            <input type="date" id="m-filter-end" class="form-control form-control-sm bg-dark text-light border-secondary" onchange="loadMaintenance()">
-                            <button class="btn btn-sm btn-info text-dark" onclick="syncMaintenanceData()">Sync</button>
-                        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-filter-card stat-card-income h-100" id="mKpiRepairs" onclick="setMaintQuickFilter('repairs')">
+                <div class="card-body py-3 d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold text-uppercase small mb-1" style="color: #34d399;">Repairs &amp; Parts</h6>
+                        <h3 id="m-repair-count" class="fw-bold text-light mb-0">0</h3>
+                        <small id="m-repair-cost" class="text-light opacity-75">₱ 0.00 spent</small>
                     </div>
-                    <div class="table-area" style="max-height: 250px;">
-                        <table class="table table-bordered table-dark table-striped table-sm mb-0">
-                            <thead class="sticky-header">
-                                <tr><th>Plate No.</th><th class="text-end">Latest ODO</th><th class="text-end">Total Repair Cost</th></tr>
-                            </thead>
-                            <tbody id="maintenanceSummaryBody"></tbody>
-                        </table>
-                    </div>
+                    <div class="dash-kpi-icon">🛠️</div>
                 </div>
             </div>
         </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-filter-card stat-card-margin h-100" id="mKpiTopPart" onclick="filterByTopPart()">
+                <div class="card-body py-3 d-flex justify-content-between align-items-start">
+                    <div class="overflow-hidden">
+                        <h6 class="fw-bold text-uppercase small mb-1" style="color: #fbbf24;">Most Replaced Part</h6>
+                        <h5 id="m-freq-part" class="fw-bold text-light mb-0 text-truncate" title="N/A">N/A</h5>
+                        <small id="m-freq-sub" class="text-light opacity-75">Click to filter</small>
+                    </div>
+                    <div class="dash-kpi-icon">⚙️</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        <div class="col-lg-12">
-            <div class="card">
-                <div class="card-body p-0">
-                    <div class="card-header border-bottom border-secondary fw-bold text-info">ODO Maintenance Report</div>
-                    <div class="table-area" style="max-height: 400px;">
-                        <table class="table table-bordered table-dark table-striped table-sm mb-0">
-                            <thead class="sticky-header">
-                                <tr>
-                                    <th>Date</th><th>Plate No.</th><th>Odo Reading</th><th>Kind of Repair</th><th>Part Replaced</th>
-                                    <th class="text-success">OR No.</th><th>Remarks</th><th>Photos</th><th class="text-end">Cost</th><th class="text-center">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="maintenanceBody"></tbody>
-                        </table>
+    <!-- Search, Date Presets, Plate Filter & View Switcher -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body py-2 px-3">
+            <div class="row g-2 align-items-center mb-2">
+                <div class="col-lg-4">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-secondary text-light border-secondary">🔍</span>
+                        <input id="maintSearch" class="form-control bg-dark text-light border-secondary" placeholder="Search plate, repair, part, OR #, remarks..." oninput="debouncedLoadMaintenance()"/>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <select id="maintPlateFilter" class="form-select form-select-sm bg-dark text-light border-secondary" onchange="loadMaintenance()">
+                        <option value="">All Plates</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-6 d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
+                    <div class="input-group input-group-sm" style="width: auto;">
+                        <span class="input-group-text bg-secondary text-light border-secondary">From</span>
+                        <input type="date" id="m-filter-start" class="form-control bg-dark text-light border-secondary" style="width:128px;" onchange="onManualDateChange()">
+                        <span class="input-group-text bg-secondary text-light border-secondary">To</span>
+                        <input type="date" id="m-filter-end" class="form-control bg-dark text-light border-secondary" style="width:128px;" onchange="onManualDateChange()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top border-secondary">
+                <div class="d-flex flex-wrap align-items-center gap-1">
+                    <span class="small text-secondary me-1">Period:</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 date-preset-btn active" id="dp-month" onclick="applyDatePreset('month')">This Month</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 date-preset-btn" id="dp-30d" onclick="applyDatePreset('30d')">Last 30 Days</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 date-preset-btn" id="dp-year" onclick="applyDatePreset('year')">This Year</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 date-preset-btn" id="dp-all" onclick="applyDatePreset('all')">All Time</button>
+                    <button type="button" id="btnResetMaintFilters" class="btn btn-sm btn-outline-warning py-0 px-2 ms-1 d-none" onclick="resetMaintFilters()">Reset Filters</button>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span id="maintResultCount" class="small text-secondary">0 records</span>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Switch View">
+                        <button type="button" id="btnMaintCards" class="btn btn-info text-dark fw-bold" onclick="setMaintView('cards')">🗂️ Cards</button>
+                        <button type="button" id="btnMaintTable" class="btn btn-outline-secondary" onclick="setMaintView('table')">📋 Table</button>
+                        <button type="button" id="btnMaintPlate" class="btn btn-outline-secondary" onclick="setMaintView('plate')">🚌 By Plate</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- VIEW 1: VISUAL SERVICE CARDS (Default) -->
+    <div id="maintCardsContainer" class="row g-3"></div>
+
+    <!-- VIEW 2: COMPACT SORTABLE TABLE -->
+    <div id="maintTableContainer" class="card shadow-sm d-none">
+        <div class="card-body p-0">
+            <div class="table-area" style="max-height: 62vh;">
+                <table class="table table-bordered table-dark table-hover table-sm mb-0" id="maintTable">
+                    <thead class="sticky-header" style="cursor: pointer;">
+                        <tr>
+                            <th class="sortable-th" onclick="sortMaint('date')">Date ↕</th>
+                            <th class="sortable-th" onclick="sortMaint('plate')">Plate No. ↕</th>
+                            <th class="text-end sortable-th" onclick="sortMaint('odo')">ODO ↕</th>
+                            <th class="sortable-th" onclick="sortMaint('type')">Repair Type ↕</th>
+                            <th class="sortable-th" onclick="sortMaint('replaced')">Part Replaced ↕</th>
+                            <th class="text-success">OR No.</th>
+                            <th>Remarks</th>
+                            <th>Photos</th>
+                            <th class="text-end sortable-th" onclick="sortMaint('cost')">Cost ↕</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="maintenanceBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 3: SUMMARY BY PLATE -->
+    <div id="maintPlateContainer" class="card shadow-sm d-none">
+        <div class="card-header border-bottom border-secondary d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-info">🚌 Maintenance Cost &amp; Mileage Summary by Plate</span>
+            <small class="text-secondary">Based on active date range &amp; filters</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-area" style="max-height: 62vh;">
+                <table class="table table-bordered table-dark table-hover table-sm mb-0">
+                    <thead class="sticky-header">
+                        <tr>
+                            <th>Plate No.</th>
+                            <th class="text-center">Records</th>
+                            <th>Last Service</th>
+                            <th class="text-end">Latest ODO</th>
+                            <th class="text-end">Total Spend</th>
+                            <th class="text-center">Quick Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="maintenanceSummaryBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 
-<!-- Maintenance Photo Preview Modal -->
+<!-- UNIFIED LOG / EDIT MAINTENANCE MODAL -->
+<div class="modal fade" id="maintFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <div>
+                    <h5 class="modal-title text-info fw-bold mb-0" id="mf-modal-title">➕ Log Maintenance Record</h5>
+                    <small class="text-secondary">Fields marked with <span class="text-info fw-bold">*</span> are required.</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="mf-id"/>
+                <input type="hidden" id="mf-existing-part"/>
+                <input type="hidden" id="mf-existing-receipt"/>
+
+                <!-- Quick Presets (Shown for new logs) -->
+                <div id="mf-presets-wrap" class="mb-3">
+                    <div class="small text-secondary mb-1">Quick Fill Common Service:</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="preset-chip" onclick="applyMaintPreset('PMS', 'Engine Oil & Filter')">🛢️ PMS / Oil Change</button>
+                        <button type="button" class="preset-chip" onclick="applyMaintPreset('Tire Service', 'Tire/s')">🛞 Tire Replacement</button>
+                        <button type="button" class="preset-chip" onclick="applyMaintPreset('Brake Service', 'Brake Pads')">🛑 Brake Pads</button>
+                        <button type="button" class="preset-chip" onclick="applyMaintPreset('Electrical', 'Battery')">🔋 Battery</button>
+                        <button type="button" class="preset-chip" onclick="applyMaintPreset('Aircon Maintenance', 'Aircon Freon / Cleaning')">❄️ Aircon</button>
+                    </div>
+                </div>
+
+                <!-- Step 1: Vehicle & ODO -->
+                <div class="section-step-title">1. Vehicle &amp; Odometer</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label class="small text-info fw-bold">Service Date *</label>
+                        <input id="mf-date" type="date" class="form-control bg-dark text-light border-info"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small text-info fw-bold">Plate No. *</label>
+                        <input id="mf-plate" class="form-control bg-dark text-light border-info text-uppercase" list="m-plateList" placeholder="Select or type Plate" oninput="checkFormLastOdo()"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small text-secondary fw-bold">ODO Reading (km)</label>
+                        <input id="mf-odo" type="number" min="0" class="form-control bg-dark text-light border-secondary" placeholder="e.g. 150000" oninput="validateFormOdo()"/>
+                        <small id="odo-hint" class="text-info fw-bold d-block mt-1" style="font-size: 0.76em;"></small>
+                    </div>
+                </div>
+
+                <!-- Step 2: Repair & Cost -->
+                <div class="section-step-title">2. Service &amp; Cost Details</div>
+                <div class="row g-2 mb-2">
+                    <div class="col-md-4">
+                        <label class="small text-secondary fw-bold">Kind of Repair</label>
+                        <input id="mf-type" class="form-control bg-dark text-light border-secondary" list="repairTypes" placeholder="e.g. PMS, Change Oil"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small text-secondary fw-bold">Part Replaced</label>
+                        <input id="mf-replaced" class="form-control bg-dark text-light border-secondary" list="partsList" placeholder="e.g. Engine Oil & Filter"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small text-danger fw-bold">Total Cost (₱)</label>
+                        <input id="mf-cost" type="number" step="0.01" min="0" class="form-control bg-dark text-light border-danger" placeholder="0.00"/>
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label class="small text-success fw-bold">O.R. No. / Receipt #</label>
+                        <input id="mf-or-no" type="text" class="form-control bg-dark text-light border-success" placeholder="Enter OR / Invoice #"/>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="small text-secondary fw-bold">Remarks / Shop / Warranty</label>
+                        <input id="mf-remarks" type="text" class="form-control bg-dark text-light border-secondary" placeholder="e.g. Ormoc Auto Supply, 6-month warranty..."/>
+                    </div>
+                </div>
+
+                <!-- Step 3: Photos -->
+                <div class="section-step-title">3. Photos &amp; Receipt (Optional)</div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="photo-drop-box h-100">
+                            <label class="small text-info fw-bold d-block mb-1">📸 Part / Repair Photo</label>
+                            <input id="mf-part-photo" type="file" accept="image/*" class="form-control form-control-sm bg-dark text-light border-secondary mb-2" onchange="previewMaintFormFile(this, 'part')"/>
+                            <div id="mf-part-preview-wrap" class="d-none border border-secondary rounded p-2 d-flex align-items-center justify-content-between gap-2">
+                                <img id="mf-part-preview" src="" alt="Part preview" style="height:56px; width:56px; object-fit:cover;" class="rounded border border-info"/>
+                                <span id="mf-part-status" class="small text-secondary flex-grow-1">Selected</span>
+                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="clearMaintFormPhoto('part')">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="photo-drop-box h-100">
+                            <label class="small text-success fw-bold d-block mb-1">🧾 Official Receipt Photo</label>
+                            <input id="mf-receipt-photo" type="file" accept="image/*" class="form-control form-control-sm bg-dark text-light border-secondary mb-2" onchange="previewMaintFormFile(this, 'receipt')"/>
+                            <div id="mf-receipt-preview-wrap" class="d-none border border-secondary rounded p-2 d-flex align-items-center justify-content-between gap-2">
+                                <img id="mf-receipt-preview" src="" alt="Receipt preview" style="height:56px; width:56px; object-fit:cover;" class="rounded border border-success"/>
+                                <span id="mf-receipt-status" class="small text-secondary flex-grow-1">Selected</span>
+                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="clearMaintFormPhoto('receipt')">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" id="mf-delete-btn" class="btn btn-outline-danger me-auto d-none" onclick="deleteMaintFromModal()">🗑️ Delete</button>
+                <button type="button" class="btn btn-outline-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="saveMaintBtn" class="btn btn-success fw-bold px-4" onclick="submitMaintenanceForm()">
+                    <span class="spinner-border spinner-border-sm d-none"></span> <span id="mf-submit-label">💾 Save Record</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAINTENANCE PHOTO PREVIEW LIGHTBOX -->
 <div class="modal fade" id="maintPhotoModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content bg-dark text-light border-secondary">
@@ -183,147 +442,597 @@
     </div>
 </div>
 
-<!-- Edit Maintenance Modal -->
-<div class="modal fade" id="editMaintModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content bg-dark text-light border-secondary">
-            <div class="modal-header border-secondary">
-                <h5 class="modal-title text-info">✏️ Edit Maintenance Record</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="em-id"/>
-                <input type="hidden" id="em-existing-part"/>
-                <input type="hidden" id="em-existing-receipt"/>
-
-                <div class="row g-2 mb-2">
-                    <div class="col-md-4"><label class="small text-secondary fw-bold">Date *</label><input id="em-date" type="date" class="form-control bg-dark text-light border-info"/></div>
-                    <div class="col-md-4"><label class="small text-secondary fw-bold">Plate No. *</label><input id="em-plate" class="form-control bg-dark text-light border-info" list="m-plateList" placeholder="Select Plate"/></div>
-                    <div class="col-md-4"><label class="small text-secondary">ODO Reading</label><input id="em-odo" type="number" class="form-control bg-dark text-light border-secondary" placeholder="e.g. 150000"/></div>
-                </div>
-
-                <div class="row g-2 mb-2">
-                    <div class="col-md-4"><label class="small text-secondary">Kind of Repair</label><input id="em-type" class="form-control bg-dark text-light border-secondary" list="repairTypes" placeholder="e.g. PMS"/></div>
-                    <div class="col-md-4"><label class="small text-secondary">Part Replaced</label><input id="em-replaced" class="form-control bg-dark text-light border-secondary" list="partsList" placeholder="e.g. Oil, Tires"/></div>
-                    <div class="col-md-4"><label class="small text-secondary">Cost (₱)</label><input id="em-cost" type="number" step="0.01" class="form-control bg-dark text-light border-danger" placeholder="0.00"/></div>
-                </div>
-
-                <div class="row g-2 mb-3">
-                    <div class="col-md-4"><label class="small fw-bold text-success">O.R. No. / Receipt #</label><input id="em-or-no" type="text" class="form-control bg-dark text-light border-success" placeholder="Enter OR No."/></div>
-                    <div class="col-md-8"><label class="small text-secondary">Remarks / Shop / Warranty Info</label><input id="em-remarks" type="text" class="form-control bg-dark text-light border-secondary" placeholder="Enter notes..."/></div>
-                </div>
-
-                <hr class="border-secondary my-2"/>
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="small text-info fw-bold">📸 Replace Part Photo</label>
-                        <input id="em-part-photo" type="file" accept="image/*" class="form-control form-control-sm bg-dark text-light border-secondary mb-2" onchange="previewEditMaintFile(this, 'part')"/>
-                        <div id="em-part-preview-wrap" class="d-none border border-secondary rounded p-2 d-flex align-items-center justify-content-between gap-2">
-                            <img id="em-part-preview" src="" alt="Part preview" style="height:56px; width:56px; object-fit:cover;" class="rounded border border-info"/>
-                            <span id="em-part-status" class="small text-secondary flex-grow-1">Current photo</span>
-                            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="clearEditMaintPhoto('part')">Remove</button>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="small text-success fw-bold">🧾 Replace Receipt Photo</label>
-                        <input id="em-receipt-photo" type="file" accept="image/*" class="form-control form-control-sm bg-dark text-light border-secondary mb-2" onchange="previewEditMaintFile(this, 'receipt')"/>
-                        <div id="em-receipt-preview-wrap" class="d-none border border-secondary rounded p-2 d-flex align-items-center justify-content-between gap-2">
-                            <img id="em-receipt-preview" src="" alt="Receipt preview" style="height:56px; width:56px; object-fit:cover;" class="rounded border border-success"/>
-                            <span id="em-receipt-status" class="small text-secondary flex-grow-1">Current photo</span>
-                            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="clearEditMaintPhoto('receipt')">Remove</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer border-secondary">
-                <button type="button" class="btn btn-outline-secondary text-light me-auto" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" id="updateMaintBtn" class="btn btn-primary" onclick="updateMaintenance()"><span class="spinner-border spinner-border-sm d-none"></span> 💾 Save Changes</button>
-            </div>
-        </div>
-    </div>
-</div>
 </div>
 
 <script src="js/core.js"></script>
 <script>
+const PMS_REGEX = /pms|change\s*oil|oil\s*(&|and)?\s*filter|engine\s*oil|preventive/i;
+
 let maintRecordMap = {};
+let currentMaintView = localStorage.getItem('itc_maint_view') || 'cards';
+let currentMaintQuickFilter = 'all';
+let currentTopPartName = '';
+let currentMaintSortCol = 'date';
+let currentMaintSortOrder = 'desc';
+let currentPlateMaxOdo = 0;
+let maintDebounce = null;
 
-function initMaintenanceDates() {
-    const now = new Date();
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    document.getElementById('m-filter-start').value = fmt(firstDay);
-    document.getElementById('m-filter-end').value = fmt(lastDay);
+function isPmsRecord(r) {
+    return PMS_REGEX.test(`${r.type || ''} ${r.replaced || ''} ${r.remarks || ''}`);
 }
 
-function clearMaintenanceForm() {
-    ['m-date','m-plate','m-odo','m-type','m-replaced','m-cost','m-or-no','m-part-photo','m-receipt-photo','m-remarks'].forEach(id => {
+function setMaintView(mode) {
+    currentMaintView = ['cards', 'table', 'plate'].includes(mode) ? mode : 'cards';
+    localStorage.setItem('itc_maint_view', currentMaintView);
+
+    document.getElementById('maintCardsContainer').classList.toggle('d-none', currentMaintView !== 'cards');
+    document.getElementById('maintTableContainer').classList.toggle('d-none', currentMaintView !== 'table');
+    document.getElementById('maintPlateContainer').classList.toggle('d-none', currentMaintView !== 'plate');
+
+    const btnMap = { cards: 'btnMaintCards', table: 'btnMaintTable', plate: 'btnMaintPlate' };
+    Object.entries(btnMap).forEach(([k, id]) => {
         const el = document.getElementById(id);
-        if (el) el.value = '';
+        if (el) el.className = k === currentMaintView ? 'btn btn-info text-dark fw-bold' : 'btn btn-outline-secondary';
     });
-    const hint = document.getElementById('odo-hint');
-    if (hint) hint.innerText = '';
 }
 
-async function checkLastOdo() {
-    const plate = (document.getElementById('m-plate').value || '').trim().toUpperCase();
-    const hint = document.getElementById('odo-hint');
-    if (!hint) return;
-    if (!plate) { hint.innerText = ''; return; }
+function setMaintQuickFilter(key) {
+    currentMaintQuickFilter = key;
+    const map = { all: 'mKpiAll', pms: 'mKpiPms', repairs: 'mKpiRepairs', top_part: 'mKpiTopPart' };
+    Object.values(map).forEach(id => document.getElementById(id)?.classList.remove('active-filter'));
+    document.getElementById(map[key])?.classList.add('active-filter');
+    loadMaintenance();
+}
 
+function filterByTopPart() {
+    if (!currentTopPartName) return;
+    setMaintQuickFilter(currentMaintQuickFilter === 'top_part' ? 'all' : 'top_part');
+}
+
+function fmtDateInput(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function applyDatePreset(preset) {
+    const now = new Date();
+    const startEl = document.getElementById('m-filter-start');
+    const endEl = document.getElementById('m-filter-end');
+
+    document.querySelectorAll('.date-preset-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`dp-${preset}`)?.classList.add('active');
+
+    if (preset === 'month') {
+        startEl.value = fmtDateInput(new Date(now.getFullYear(), now.getMonth(), 1));
+        endEl.value = fmtDateInput(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+    } else if (preset === '30d') {
+        const past = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+        startEl.value = fmtDateInput(past);
+        endEl.value = fmtDateInput(now);
+    } else if (preset === 'year') {
+        startEl.value = `${now.getFullYear()}-01-01`;
+        endEl.value = `${now.getFullYear()}-12-31`;
+    } else {
+        startEl.value = '';
+        endEl.value = '';
+    }
+    loadMaintenance();
+}
+
+function onManualDateChange() {
+    document.querySelectorAll('.date-preset-btn').forEach(b => b.classList.remove('active'));
+    loadMaintenance();
+}
+
+function resetMaintFilters() {
+    document.getElementById('maintSearch').value = '';
+    document.getElementById('maintPlateFilter').value = '';
+    setMaintQuickFilter('all');
+}
+
+function debouncedLoadMaintenance() {
+    if (maintDebounce) clearTimeout(maintDebounce);
+    maintDebounce = setTimeout(() => loadMaintenance(), 200);
+}
+
+function sortMaint(col) {
+    if (currentMaintSortCol === col) {
+        currentMaintSortOrder = currentMaintSortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+        currentMaintSortCol = col;
+        currentMaintSortOrder = col === 'date' || col === 'cost' || col === 'odo' ? 'desc' : 'asc';
+    }
+    loadMaintenance();
+}
+
+function updateMaintSortIndicators() {
+    document.querySelectorAll('#maintTable th.sortable-th').forEach(th => {
+        const text = th.innerText.replace(/ [↑↓↕]/g, '');
+        const onclickVal = th.getAttribute('onclick');
+        if (onclickVal && onclickVal.includes(`'${currentMaintSortCol}'`)) {
+            th.innerText = text + (currentMaintSortOrder === 'asc' ? ' ↑' : ' ↓');
+            th.style.color = '#38bdf8';
+        } else {
+            th.innerText = text + ' ↕';
+            th.style.color = '';
+        }
+    });
+}
+
+function populateMaintPlateFilter(allRows) {
+    const sel = document.getElementById('maintPlateFilter');
+    if (!sel) return;
+    const prev = sel.value;
+    const plates = Array.from(new Set(allRows.map(r => (r.plate || '').trim()).filter(Boolean))).sort();
+    sel.innerHTML = '<option value="">All Plates</option>' +
+        plates.map(p => `<option value="${sanitizeHTML(p)}">${sanitizeHTML(p)}</option>`).join('');
+    if (plates.includes(prev)) sel.value = prev;
+}
+
+async function loadMaintenance() {
+    const allRows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
+    populateMaintPlateFilter(allRows);
+
+    maintRecordMap = {};
+    allRows.forEach(r => { if (r && r.id) maintRecordMap[String(r.id)] = r; });
+
+    const startVal = document.getElementById('m-filter-start')?.value || '';
+    const endVal = document.getElementById('m-filter-end')?.value || '';
+    const plateVal = (document.getElementById('maintPlateFilter')?.value || '').trim().toUpperCase();
+    const searchVal = (document.getElementById('maintSearch')?.value || '').toLowerCase().trim();
+
+    // Step 1: Date + Plate + Search filter (for KPI totals)
+    const baseFiltered = allRows.filter(r => {
+        const d = r.date || '';
+        if (startVal && d < startVal) return false;
+        if (endVal && d > endVal) return false;
+        if (plateVal && (r.plate || '').trim().toUpperCase() !== plateVal) return false;
+        if (searchVal) {
+            const hay = `${r.plate} ${r.type} ${r.replaced} ${r.orNo} ${r.remarks} ${r.date}`.toLowerCase();
+            if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+    });
+
+    // Compute KPIs
+    let totalSpent = 0, pmsCount = 0, pmsCost = 0, repairCount = 0, repairCost = 0;
+    const partFreq = {};
+
+    baseFiltered.forEach(r => {
+        const cost = Number(r.cost) || 0;
+        totalSpent += cost;
+        if (isPmsRecord(r)) { pmsCount++; pmsCost += cost; }
+        else { repairCount++; repairCost += cost; }
+        const partName = (r.replaced || '').trim();
+        if (partName) partFreq[partName] = (partFreq[partName] || 0) + 1;
+    });
+
+    const topPart = Object.entries(partFreq).sort((a, b) => b[1] - a[1])[0];
+    currentTopPartName = topPart ? topPart[0] : '';
+
+    document.getElementById('m-total-spent').innerText = fmtPeso(totalSpent);
+    document.getElementById('m-total-count').innerText = `${baseFiltered.length} record${baseFiltered.length === 1 ? '' : 's'} in range`;
+    document.getElementById('m-pms-count').innerText = pmsCount;
+    document.getElementById('m-pms-cost').innerText = `${fmtPeso(pmsCost)} spent`;
+    document.getElementById('m-repair-count').innerText = repairCount;
+    document.getElementById('m-repair-cost').innerText = `${fmtPeso(repairCost)} spent`;
+
+    const elFreq = document.getElementById('m-freq-part');
+    const elFreqSub = document.getElementById('m-freq-sub');
+    elFreq.innerText = topPart ? topPart[0] : 'N/A';
+    elFreq.title = topPart ? `${topPart[0]} (${topPart[1]} times)` : 'N/A';
+    elFreqSub.innerText = topPart ? `${topPart[1]} time${topPart[1] > 1 ? 's' : ''} • Click to filter` : 'No parts logged';
+
+    // Step 2: Apply KPI Quick Filter
+    let list = baseFiltered.filter(r => {
+        if (currentMaintQuickFilter === 'pms') return isPmsRecord(r);
+        if (currentMaintQuickFilter === 'repairs') return !isPmsRecord(r);
+        if (currentMaintQuickFilter === 'top_part' && currentTopPartName) {
+            return (r.replaced || '').trim().toLowerCase() === currentTopPartName.toLowerCase();
+        }
+        return true;
+    });
+
+    // Sort
+    list.sort((a, b) => {
+        let vA, vB;
+        switch (currentMaintSortCol) {
+            case 'plate': vA = (a.plate || '').toLowerCase(); vB = (b.plate || '').toLowerCase(); break;
+            case 'odo': vA = Number(a.odo) || 0; vB = Number(b.odo) || 0; break;
+            case 'type': vA = (a.type || '').toLowerCase(); vB = (b.type || '').toLowerCase(); break;
+            case 'replaced': vA = (a.replaced || '').toLowerCase(); vB = (b.replaced || '').toLowerCase(); break;
+            case 'cost': vA = Number(a.cost) || 0; vB = Number(b.cost) || 0; break;
+            default: vA = a.date || ''; vB = b.date || ''; break;
+        }
+        if (vA < vB) return currentMaintSortOrder === 'asc' ? -1 : 1;
+        if (vA > vB) return currentMaintSortOrder === 'asc' ? 1 : -1;
+        return 0;
+    });
+
+    const hasFilters = !!searchVal || !!plateVal || currentMaintQuickFilter !== 'all';
+    document.getElementById('btnResetMaintFilters').classList.toggle('d-none', !hasFilters);
+    document.getElementById('maintResultCount').innerText = `${list.length} record${list.length === 1 ? '' : 's'}`;
+
+    renderMaintCards(list, allRows.length);
+    renderMaintTable(list, allRows.length);
+    renderMaintByPlate(list);
+    updateMaintSortIndicators();
+}
+
+function buildPhotoButtons(r, compact = false) {
+    const safeId = String(r.id || '').replace(/'/g, "\\'");
+    const hasPart = !!resolveMaintPhotoSrc(r.partPhoto);
+    const hasReceipt = !!resolveMaintPhotoSrc(r.receiptPhoto);
+    const hasErr = String(r.partPhoto || '').startsWith('Upload Error') || String(r.receiptPhoto || '').startsWith('Upload Error');
+    const pad = compact ? 'py-0 px-1' : 'py-1 px-2';
+
+    let html = '';
+    if (hasPart) html += `<button type="button" class="btn btn-sm btn-outline-info ${pad} me-1" onclick="event.stopPropagation(); openMaintPhotoPreview('${safeId}', 'part')">📸 Part</button>`;
+    if (hasReceipt) html += `<button type="button" class="btn btn-sm btn-outline-success ${pad}" onclick="event.stopPropagation(); openMaintPhotoPreview('${safeId}', 'receipt')">🧾 Receipt</button>`;
+    if (!html && hasErr) html = `<span class="badge bg-danger">⚠️ Upload Error</span>`;
+    if (!html) html = compact ? `<span class="text-secondary">—</span>` : `<span class="small text-secondary">No photos</span>`;
+    return html;
+}
+
+function renderMaintCards(list, totalAll) {
+    const container = document.getElementById('maintCardsContainer');
+    if (!container) return;
+
+    if (totalAll === 0) {
+        container.innerHTML = `<div class="col-12"><div class="card text-center py-5"><div class="card-body">
+            <div style="font-size:2.5rem;">🔧</div>
+            <h5 class="text-light mt-2">No Maintenance Records Yet</h5>
+            <p class="text-secondary small mb-3">Log your first oil change, PMS, or repair to start tracking fleet upkeep and costs.</p>
+            <button class="btn btn-success rounded-pill px-4" onclick="openMaintFormModal()">➕ Log Maintenance</button>
+        </div></div></div>`;
+        return;
+    }
+
+    if (list.length === 0) {
+        container.innerHTML = `<div class="col-12"><div class="card text-center py-4"><div class="card-body">
+            <h6 class="text-secondary mb-2">No maintenance records match this date range or filter.</h6>
+            <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-sm btn-outline-info rounded-pill" onclick="applyDatePreset('all')">Show All Time</button>
+                <button class="btn btn-sm btn-outline-warning rounded-pill" onclick="resetMaintFilters()">Reset Filters</button>
+            </div>
+        </div></div></div>`;
+        return;
+    }
+
+    container.innerHTML = list.map(r => {
+        const safeId = String(r.id || '').replace(/'/g, "\\'");
+        const pms = isPmsRecord(r);
+        const typeBadge = pms
+            ? `<span class="maint-meta-pill bg-info text-dark">🛢️ ${sanitizeHTML(r.type || 'PMS')}</span>`
+            : `<span class="maint-meta-pill bg-secondary bg-opacity-50 text-light">🛠️ ${sanitizeHTML(r.type || 'Repair')}</span>`;
+
+        return `<div class="col-md-6 col-xl-4">
+            <div class="maint-card p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge bg-primary fs-6">${sanitizeHTML(r.plate || 'Unknown')}</span>
+                            <small class="text-secondary fw-semibold">📅 ${sanitizeHTML(r.date || '—')}</small>
+                        </div>
+                        <div class="mt-2 d-flex flex-wrap gap-1">
+                            ${typeBadge}
+                            ${r.odo > 0 ? `<span class="maint-meta-pill bg-dark border border-secondary text-info">🛣️ ${Number(r.odo).toLocaleString()} km</span>` : ''}
+                            ${r.orNo ? `<span class="maint-meta-pill bg-success bg-opacity-25 text-success border border-success border-opacity-50">OR #${sanitizeHTML(r.orNo)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold text-danger fs-5">${fmtPeso(r.cost)}</div>
+                    </div>
+                </div>
+
+                <div class="small mb-2">
+                    <div class="text-light"><strong>Part:</strong> ${sanitizeHTML(r.replaced || 'Not specified')}</div>
+                    ${r.remarks ? `<div class="text-secondary mt-1">📝 ${sanitizeHTML(r.remarks)}</div>` : ''}
+                </div>
+
+                <div class="mt-auto pt-2 border-top border-secondary d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                    <div>${buildPhotoButtons(r, false)}</div>
+                    <div class="d-flex gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-warning" onclick="openMaintFormModal('${safeId}')" title="Edit Record">✏️ Edit</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteMaintenance('${safeId}')" title="Delete Record">🗑️</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderMaintTable(list, totalAll) {
+    const body = document.getElementById('maintenanceBody');
+    if (!body) return;
+
+    if (totalAll === 0) {
+        body.innerHTML = '<tr><td colspan="10" class="text-center text-secondary py-4">No maintenance records found.</td></tr>';
+        return;
+    }
+    if (list.length === 0) {
+        body.innerHTML = '<tr><td colspan="10" class="text-center text-secondary py-4">No records match your filters.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = list.map(r => {
+        const safeId = String(r.id || '').replace(/'/g, "\\'");
+        return `<tr class="maint-row" ondblclick="openMaintFormModal('${safeId}')">
+            <td class="align-middle">${sanitizeHTML(r.date || '')}</td>
+            <td class="fw-bold align-middle">${sanitizeHTML(r.plate || '')}</td>
+            <td class="text-end text-info align-middle">${r.odo ? Number(r.odo).toLocaleString() : '—'}</td>
+            <td class="align-middle">${sanitizeHTML(r.type || '')}</td>
+            <td class="align-middle">${sanitizeHTML(r.replaced || '')}</td>
+            <td class="text-success align-middle">${sanitizeHTML(r.orNo || '')}</td>
+            <td class="align-middle">${sanitizeHTML(r.remarks || '')}</td>
+            <td class="align-middle" style="white-space:nowrap;">${buildPhotoButtons(r, true)}</td>
+            <td class="text-end text-danger fw-bold align-middle">${fmtPeso(r.cost)}</td>
+            <td class="text-center align-middle" style="white-space:nowrap;">
+                <button type="button" class="btn btn-sm btn-warning py-0 px-2 me-1" onclick="event.stopPropagation(); openMaintFormModal('${safeId}')">Edit</button>
+                <button type="button" class="btn btn-sm btn-danger py-0 px-2" onclick="event.stopPropagation(); deleteMaintenance('${safeId}')">Del</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function renderMaintByPlate(list) {
+    const body = document.getElementById('maintenanceSummaryBody');
+    if (!body) return;
+
+    const plateSummary = {};
+    list.forEach(r => {
+        const p = (r.plate || 'Unknown').trim();
+        if (!plateSummary[p]) plateSummary[p] = { count: 0, odo: 0, cost: 0, lastDate: '', lastType: '' };
+        plateSummary[p].count++;
+        plateSummary[p].cost += Number(r.cost) || 0;
+        if (Number(r.odo) > plateSummary[p].odo) plateSummary[p].odo = Number(r.odo);
+        if (r.date && (!plateSummary[p].lastDate || r.date > plateSummary[p].lastDate)) {
+            plateSummary[p].lastDate = r.date;
+            plateSummary[p].lastType = r.type || r.replaced || '';
+        }
+    });
+
+    const entries = Object.entries(plateSummary).sort((a, b) => b[1].cost - a[1].cost);
+    body.innerHTML = entries.length ? entries.map(([plate, s]) => {
+        const safePlate = plate.replace(/'/g, "\\'");
+        return `<tr>
+            <td class="fw-bold align-middle">${sanitizeHTML(plate)}</td>
+            <td class="text-center align-middle"><span class="badge bg-secondary">${s.count}</span></td>
+            <td class="align-middle">${sanitizeHTML(s.lastDate || '—')} <small class="text-secondary">${s.lastType ? `(${sanitizeHTML(s.lastType)})` : ''}</small></td>
+            <td class="text-end text-info align-middle">${s.odo ? s.odo.toLocaleString() + ' km' : '—'}</td>
+            <td class="text-end text-danger fw-bold align-middle">${fmtPeso(s.cost)}</td>
+            <td class="text-center align-middle">
+                <button type="button" class="btn btn-sm btn-outline-success py-0 px-2" onclick="openMaintFormModal('', '${safePlate}')">➕ Log</button>
+            </td>
+        </tr>`;
+    }).join('') : '<tr><td colspan="6" class="text-center text-secondary py-3">No maintenance records in range.</td></tr>';
+}
+
+// --- UNIFIED ADD / EDIT MODAL ---
+function applyMaintPreset(type, replaced) {
+    document.getElementById('mf-type').value = type;
+    document.getElementById('mf-replaced').value = replaced;
+    document.getElementById('mf-cost').focus();
+}
+
+function setMaintFormPreview(type, src, label) {
+    const wrap = document.getElementById(`mf-${type}-preview-wrap`);
+    const img = document.getElementById(`mf-${type}-preview`);
+    const status = document.getElementById(`mf-${type}-status`);
+    if (src) {
+        img.src = src;
+        if (status) status.innerText = label || 'Selected';
+        wrap.classList.remove('d-none');
+    } else {
+        img.src = '';
+        wrap.classList.add('d-none');
+    }
+}
+
+function previewMaintFormFile(input, type) {
+    const file = input.files && input.files[0];
+    if (!file) {
+        const existing = document.getElementById(`mf-existing-${type}`).value;
+        setMaintFormPreview(type, resolveMaintPhotoSrc(existing), 'Current photo');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => setMaintFormPreview(type, e.target.result, 'New photo ready');
+    reader.readAsDataURL(file);
+}
+
+function clearMaintFormPhoto(type) {
+    document.getElementById(`mf-existing-${type}`).value = '';
+    document.getElementById(`mf-${type}-photo`).value = '';
+    setMaintFormPreview(type, '', '');
+}
+
+async function checkFormLastOdo() {
+    const plate = (document.getElementById('mf-plate').value || '').trim().toUpperCase();
+    const hint = document.getElementById('odo-hint');
+    currentPlateMaxOdo = 0;
+
+    if (!plate) {
+        if (hint) hint.innerText = '';
+        validateFormOdo();
+        return;
+    }
+
+    const editingId = document.getElementById('mf-id').value;
     const maintRows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
     const summaryRows = (await SimpleDB.get('cachedSummary')) || [];
     let maxOdo = 0, source = '';
 
-    maintRows.forEach(r => { if (r.plate.trim().toUpperCase() === plate && r.odo > maxOdo) { maxOdo = r.odo; source = 'Maint'; } });
-    summaryRows.forEach(r => { const odo = Number(r[COL.ODO]) || 0; if (String(r[COL.PLATE] || '').trim().toUpperCase() === plate && odo > maxOdo) { maxOdo = odo; source = 'Trip'; } });
-    offlineQueue.forEach(t => {
+    maintRows.forEach(r => {
+        if (editingId && String(r.id) === String(editingId)) return;
+        if (r.plate.trim().toUpperCase() === plate && r.odo > maxOdo) { maxOdo = r.odo; source = 'Maint'; }
+    });
+    summaryRows.forEach(r => {
+        const odo = Number(r[COL.ODO]) || 0;
+        if (String(r[COL.PLATE] || '').trim().toUpperCase() === plate && odo > maxOdo) { maxOdo = odo; source = 'Trip'; }
+    });
+    (offlineQueue || []).forEach(t => {
         if (t.action === 'saveRemittance' && t.data) {
             const odo = Number(t.data.odo) || 0;
-            if (String(t.data.plate || '').trim().toUpperCase() === plate && odo > maxOdo) { maxOdo = odo; source = 'Trip (Queued)'; }
+            if (String(t.data.plate || '').trim().toUpperCase() === plate && odo > maxOdo) { maxOdo = odo; source = 'Queued Trip'; }
         }
     });
 
-    hint.innerText = maxOdo > 0 ? `Last ODO: ${maxOdo.toLocaleString()} km (${source})` : 'No prior ODO';
+    currentPlateMaxOdo = maxOdo;
+    if (hint) {
+        hint.innerText = maxOdo > 0 ? `Last ODO: ${maxOdo.toLocaleString()} km (${source})` : 'No prior ODO recorded';
+    }
+    validateFormOdo();
 }
 
-async function saveMaintenance() {
+function validateFormOdo() {
+    const odoEl = document.getElementById('mf-odo');
+    if (!odoEl) return;
+    const val = Number(odoEl.value) || 0;
+    const isLower = currentPlateMaxOdo > 0 && val > 0 && val < currentPlateMaxOdo;
+    odoEl.classList.toggle('odo-warning', isLower);
+    odoEl.title = isLower ? `Entered ODO (${val.toLocaleString()} km) is lower than last recorded ${currentPlateMaxOdo.toLocaleString()} km.` : '';
+}
+
+async function openMaintFormModal(editId = '', prefillPlate = '', isPmsPrefill = false) {
+    const isEdit = !!editId;
+    document.getElementById('mf-id').value = '';
+    document.getElementById('mf-existing-part').value = '';
+    document.getElementById('mf-existing-receipt').value = '';
+    document.getElementById('mf-part-photo').value = '';
+    document.getElementById('mf-receipt-photo').value = '';
+    setMaintFormPreview('part', '', '');
+    setMaintFormPreview('receipt', '', '');
+
+    ['mf-plate','mf-odo','mf-type','mf-replaced','mf-cost','mf-or-no','mf-remarks'].forEach(id => {
+        document.getElementById(id).value = '';
+    });
+    document.getElementById('mf-date').value = new Date().toLocaleDateString('en-CA');
+    document.getElementById('odo-hint').innerText = '';
+    document.getElementById('mf-odo').classList.remove('odo-warning');
+
+    const delBtn = document.getElementById('mf-delete-btn');
+    const presetsWrap = document.getElementById('mf-presets-wrap');
+
+    if (isEdit) {
+        let rec = maintRecordMap[String(editId)];
+        if (!rec) {
+            const rows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
+            rec = rows.find(r => String(r.id) === String(editId));
+        }
+        if (!rec) return;
+
+        document.getElementById('mf-modal-title').innerText = '✏️ Edit Maintenance Record';
+        document.getElementById('mf-submit-label').innerText = '💾 Save Changes';
+        delBtn.classList.remove('d-none');
+        presetsWrap.classList.add('d-none');
+
+        document.getElementById('mf-id').value = rec.id || '';
+        document.getElementById('mf-date').value = rec.date || '';
+        document.getElementById('mf-plate').value = rec.plate || '';
+        document.getElementById('mf-odo').value = rec.odo || '';
+        document.getElementById('mf-type').value = rec.type || '';
+        document.getElementById('mf-replaced').value = rec.replaced || '';
+        document.getElementById('mf-cost').value = rec.cost || '';
+        document.getElementById('mf-or-no').value = rec.orNo || '';
+        document.getElementById('mf-remarks').value = rec.remarks || '';
+        document.getElementById('mf-existing-part').value = rec.partPhoto || '';
+        document.getElementById('mf-existing-receipt').value = rec.receiptPhoto || '';
+
+        setMaintFormPreview('part', resolveMaintPhotoSrc(rec.partPhoto), 'Current part photo');
+        setMaintFormPreview('receipt', resolveMaintPhotoSrc(rec.receiptPhoto), 'Current receipt photo');
+    } else {
+        document.getElementById('mf-modal-title').innerText = '➕ Log Maintenance Record';
+        document.getElementById('mf-submit-label').innerText = '💾 Save Record';
+        delBtn.classList.add('d-none');
+        presetsWrap.classList.remove('d-none');
+
+        if (prefillPlate) document.getElementById('mf-plate').value = prefillPlate;
+        if (isPmsPrefill) {
+            document.getElementById('mf-type').value = 'PMS';
+            document.getElementById('mf-replaced').value = 'Engine Oil & Filter';
+        }
+    }
+
+    await checkFormLastOdo();
+
+    const modalEl = document.getElementById('maintFormModal');
+    (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).show();
+    setTimeout(() => {
+        if (prefillPlate) document.getElementById('mf-odo')?.focus();
+        else if (!isEdit) document.getElementById('mf-plate')?.focus();
+    }, 180);
+}
+
+async function submitMaintenanceForm() {
+    const date = document.getElementById('mf-date').value;
+    const plate = document.getElementById('mf-plate').value.trim().toUpperCase();
+    if (!date || !plate) {
+        showAlert("Please enter both Service Date and Plate Number.");
+        return;
+    }
+
+    const odoVal = Number(document.getElementById('mf-odo').value) || 0;
+    if (currentPlateMaxOdo > 0 && odoVal > 0 && odoVal < currentPlateMaxOdo) {
+        showConfirm(`⚠️ Entered ODO (${odoVal.toLocaleString()} km) is lower than the last recorded ${currentPlateMaxOdo.toLocaleString()} km.\n\nSave this record anyway?`, () => executeSaveMaintenance(date, plate));
+        return;
+    }
+    await executeSaveMaintenance(date, plate);
+}
+
+async function executeSaveMaintenance(date, plate) {
     const btn = document.getElementById('saveMaintBtn');
-    const date = document.getElementById('m-date').value;
-    const plate = document.getElementById('m-plate').value.trim();
-    if (!date || !plate) { showAlert("Date and Plate No. are required."); return; }
+    const existingId = document.getElementById('mf-id').value;
+    const isEdit = !!existingId;
 
     setButtonLoading(btn, true);
     try {
-        const partFile = document.getElementById('m-part-photo').files[0];
-        const receiptFile = document.getElementById('m-receipt-photo').files[0];
-        const d = {
-            id: 'MNT_' + Date.now(), date, plate,
-            odo: Number(document.getElementById('m-odo').value) || 0,
-            type: document.getElementById('m-type').value.trim(),
-            replaced: document.getElementById('m-replaced').value.trim(),
-            cost: Number(document.getElementById('m-cost').value) || 0,
-            orNo: document.getElementById('m-or-no').value.trim(),
-            remarks: document.getElementById('m-remarks').value.trim(),
-            partPhoto: partFile ? await compressImage(partFile) : '',
-            receiptPhoto: receiptFile ? await compressImage(receiptFile) : ''
+        const partFile = document.getElementById('mf-part-photo').files[0];
+        const receiptFile = document.getElementById('mf-receipt-photo').files[0];
+        const existingPart = document.getElementById('mf-existing-part').value;
+        const existingReceipt = document.getElementById('mf-existing-receipt').value;
+
+        const newPartB64 = partFile ? await compressImage(partFile) : '';
+        const newReceiptB64 = receiptFile ? await compressImage(receiptFile) : '';
+
+        const id = isEdit ? existingId : ('MNT_' + Date.now());
+        const localRec = {
+            id,
+            date,
+            plate,
+            odo: Number(document.getElementById('mf-odo').value) || 0,
+            type: document.getElementById('mf-type').value.trim(),
+            replaced: document.getElementById('mf-replaced').value.trim(),
+            cost: Number(document.getElementById('mf-cost').value) || 0,
+            orNo: document.getElementById('mf-or-no').value.trim(),
+            remarks: document.getElementById('mf-remarks').value.trim(),
+            partPhoto: newPartB64 || existingPart,
+            receiptPhoto: newReceiptB64 || existingReceipt
         };
 
-        const list = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
-        list.unshift(d);
-        await SimpleDB.set('cachedMaintenance', list);
+        const syncPayload = {
+            ...localRec,
+            existingPartPhoto: newPartB64 ? '' : (existingPart.startsWith('http') ? existingPart : ''),
+            existingReceiptPhoto: newReceiptB64 ? '' : (existingReceipt.startsWith('http') ? existingReceipt : ''),
+            partPhotoBase64: newPartB64 || (!existingPart.startsWith('http') ? existingPart : ''),
+            receiptPhotoBase64: newReceiptB64 || (!existingReceipt.startsWith('http') ? existingReceipt : '')
+        };
 
-        clearMaintenanceForm();
-        loadMaintenance();
-        showToast("✅ Maintenance Saved (Syncing...)");
+        const rows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
+        const idx = rows.findIndex(r => String(r.id) === String(id));
+        if (idx !== -1) rows[idx] = { ...rows[idx], ...localRec };
+        else rows.unshift(localRec);
+        await SimpleDB.set('cachedMaintenance', rows);
+
+        forceModalCleanup();
+        await loadMaintenance();
+        showToast(isEdit ? "✅ Maintenance Updated (Syncing...)" : "✅ Maintenance Logged (Syncing...)");
 
         if (navigator.onLine) {
             try {
-                const res = await apiCall('saveMaintenance', { data: d });
+                const res = await apiCall('saveMaintenance', { data: syncPayload });
                 if (res && res.success) {
                     const fresh = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
-                    const fIdx = fresh.findIndex(r => String(r.id) === String(d.id));
+                    const fIdx = fresh.findIndex(r => String(r.id) === String(id));
                     if (fIdx !== -1) {
                         if (res.partPhoto !== undefined) fresh[fIdx].partPhoto = res.partPhoto;
                         if (res.receiptPhoto !== undefined) fresh[fIdx].receiptPhoto = res.receiptPhoto;
@@ -331,81 +1040,47 @@ async function saveMaintenance() {
                         loadMaintenance();
                     }
                 } else {
-                    await saveOffline('saveMaintenance', d);
+                    await saveOffline('saveMaintenance', syncPayload);
                 }
-            } catch (e) { await saveOffline('saveMaintenance', d); }
+            } catch (e) {
+                await saveOffline('saveMaintenance', syncPayload);
+            }
         } else {
-            await saveOffline('saveMaintenance', d);
+            await saveOffline('saveMaintenance', syncPayload);
         }
     } finally {
         setButtonLoading(btn, false);
     }
 }
 
-async function loadMaintenance() {
-    const rows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
-    const startVal = document.getElementById('m-filter-start')?.value || '';
-    const endVal = document.getElementById('m-filter-end')?.value || '';
-
-    maintRecordMap = {};
-    rows.forEach(r => { if (r && r.id) maintRecordMap[String(r.id)] = r; });
-
-    const filtered = rows.filter(r => (!startVal || (r.date || '') >= startVal) && (!endVal || (r.date || '') <= endVal));
-
-    let totalSpent = 0;
-    const partFreq = {}, plateSummary = {};
-
-    filtered.forEach(r => {
-        const cost = Number(r.cost) || 0;
-        totalSpent += cost;
-        if (r.replaced) partFreq[r.replaced] = (partFreq[r.replaced] || 0) + 1;
-        const p = r.plate || 'Unknown';
-        if (!plateSummary[p]) plateSummary[p] = { odo: 0, cost: 0 };
-        plateSummary[p].cost += cost;
-        if (Number(r.odo) > plateSummary[p].odo) plateSummary[p].odo = Number(r.odo);
-    });
-
-    document.getElementById('m-total-spent').innerText = fmtPeso(totalSpent);
-    const topPart = Object.entries(partFreq).sort((a, b) => b[1] - a[1])[0];
-    document.getElementById('m-freq-part').innerText = topPart ? `${topPart[0]} (${topPart[1]}x)` : 'N/A';
-
-    const keys = Object.keys(plateSummary).sort();
-    document.getElementById('maintenanceSummaryBody').innerHTML = keys.length ? keys.map(p => `<tr>
-        <td class="fw-bold">${sanitizeHTML(p)}</td>
-        <td class="text-end">${plateSummary[p].odo ? plateSummary[p].odo.toLocaleString() : '-'}</td>
-        <td class="text-end text-danger fw-bold">${fmtPeso(plateSummary[p].cost)}</td>
-    </tr>`).join('') : '<tr><td colspan="3" class="text-center text-secondary py-2">No maintenance records in range.</td></tr>';
-
-    document.getElementById('maintenanceBody').innerHTML = filtered.length ? filtered.map(r => {
-        const safeId = String(r.id || '').replace(/'/g, "\\'");
-        const hasPart = !!resolveMaintPhotoSrc(r.partPhoto);
-        const hasReceipt = !!resolveMaintPhotoSrc(r.receiptPhoto);
-        const hasErr = String(r.partPhoto || '').startsWith('Upload Error') || String(r.receiptPhoto || '').startsWith('Upload Error');
-
-        let photoBtns = '';
-        if (hasPart) photoBtns += `<button type="button" class="btn btn-sm btn-outline-info py-0 px-1 me-1" onclick="openMaintPhotoPreview('${safeId}', 'part')">📸 Part</button>`;
-        if (hasReceipt) photoBtns += `<button type="button" class="btn btn-sm btn-outline-success py-0 px-1" onclick="openMaintPhotoPreview('${safeId}', 'receipt')">🧾 Receipt</button>`;
-        if (!photoBtns && hasErr) photoBtns = `<span class="badge bg-danger">⚠️ Error</span>`;
-        if (!photoBtns) photoBtns = `<span class="text-secondary">-</span>`;
-
-        return `<tr>
-            <td>${sanitizeHTML(r.date || '')}</td>
-            <td class="fw-bold">${sanitizeHTML(r.plate || '')}</td>
-            <td>${r.odo ? Number(r.odo).toLocaleString() : '-'}</td>
-            <td>${sanitizeHTML(r.type || '')}</td>
-            <td>${sanitizeHTML(r.replaced || '')}</td>
-            <td class="text-success">${sanitizeHTML(r.orNo || '')}</td>
-            <td>${sanitizeHTML(r.remarks || '')}</td>
-            <td style="white-space:nowrap;">${photoBtns}</td>
-            <td class="text-end text-danger fw-bold">${fmtPeso(r.cost)}</td>
-            <td class="text-center" style="white-space:nowrap;">
-                <button type="button" class="btn btn-sm btn-warning py-0 px-2 me-1" onclick="openEditMaintenance('${safeId}')">Edit</button>
-                <button type="button" class="btn btn-sm btn-danger py-0 px-2" onclick="deleteMaintenance('${safeId}')">Del</button>
-            </td>
-        </tr>`;
-    }).join('') : '<tr><td colspan="10" class="text-center text-secondary py-3">No maintenance records found.</td></tr>';
+function deleteMaintFromModal() {
+    const id = document.getElementById('mf-id').value;
+    if (id) deleteMaintenance(id);
 }
 
+function deleteMaintenance(id) {
+    showConfirm("Delete this maintenance record permanently?", async () => {
+        let rows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
+        rows = rows.filter(r => String(r.id) !== String(id));
+        await SimpleDB.set('cachedMaintenance', rows);
+        forceModalCleanup();
+        await loadMaintenance();
+        showToast("✅ Maintenance Deleted");
+
+        if (navigator.onLine) {
+            apiCall('deleteMaintenance', { id }).then(res => {
+                if (res && !res.success && res.message && res.message.includes('Denied')) {
+                    showAlert("⛔ Admin privileges are required to delete maintenance records on the server.");
+                    syncMaintenanceData(true);
+                }
+            }).catch(() => saveOffline('deleteMaintenance', { id }));
+        } else {
+            await saveOffline('deleteMaintenance', { id });
+        }
+    });
+}
+
+// --- PHOTO LIGHTBOX ---
 async function openMaintPhotoPreview(id, type = 'part') {
     let rec = maintRecordMap[String(id)];
     if (!rec) {
@@ -430,8 +1105,12 @@ async function openMaintPhotoPreview(id, type = 'part') {
 
     const openLink = document.getElementById('mp-open-link');
     const rawOriginal = activeType === 'receipt' ? rec.receiptPhoto : rec.partPhoto;
-    if (String(rawOriginal || '').startsWith('http')) { openLink.href = rawOriginal; openLink.classList.remove('d-none'); }
-    else openLink.classList.add('d-none');
+    if (String(rawOriginal || '').startsWith('http')) {
+        openLink.href = rawOriginal;
+        openLink.classList.remove('d-none');
+    } else {
+        openLink.classList.add('d-none');
+    }
 
     const dlLink = document.getElementById('mp-download-link');
     dlLink.href = src;
@@ -454,170 +1133,43 @@ async function openMaintPhotoPreview(id, type = 'part') {
     (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
 }
 
-function setEditMaintPreview(type, src, label) {
-    const wrap = document.getElementById(`em-${type}-preview-wrap`);
-    const img = document.getElementById(`em-${type}-preview`);
-    const status = document.getElementById(`em-${type}-status`);
-    if (src) { img.src = src; if (status) status.innerText = label || 'Current photo'; wrap.classList.remove('d-none'); }
-    else { img.src = ''; wrap.classList.add('d-none'); }
-}
-
-function previewEditMaintFile(input, type) {
-    const file = input.files && input.files[0];
-    if (!file) { setEditMaintPreview(type, resolveMaintPhotoSrc(document.getElementById(`em-existing-${type}`).value), 'Current photo'); return; }
-    const reader = new FileReader();
-    reader.onload = (e) => setEditMaintPreview(type, e.target.result, 'New photo selected');
-    reader.readAsDataURL(file);
-}
-
-function clearEditMaintPhoto(type) {
-    document.getElementById(`em-existing-${type}`).value = '';
-    document.getElementById(`em-${type}-photo`).value = '';
-    setEditMaintPreview(type, '', '');
-}
-
-async function openEditMaintenance(id) {
-    let rec = maintRecordMap[String(id)];
-    if (!rec) {
-        const rows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
-        rec = rows.find(r => String(r.id) === String(id));
+async function syncMaintenanceData(silent = true) {
+    if (!navigator.onLine) {
+        if (!silent) showAlert("You are offline. Showing saved local maintenance records.");
+        return;
     }
-    if (!rec) return;
-
-    document.getElementById('em-id').value = rec.id || '';
-    document.getElementById('em-date').value = rec.date || '';
-    document.getElementById('em-plate').value = rec.plate || '';
-    document.getElementById('em-odo').value = rec.odo || '';
-    document.getElementById('em-type').value = rec.type || '';
-    document.getElementById('em-replaced').value = rec.replaced || '';
-    document.getElementById('em-cost').value = rec.cost || '';
-    document.getElementById('em-or-no').value = rec.orNo || '';
-    document.getElementById('em-remarks').value = rec.remarks || '';
-    document.getElementById('em-existing-part').value = rec.partPhoto || '';
-    document.getElementById('em-existing-receipt').value = rec.receiptPhoto || '';
-    document.getElementById('em-part-photo').value = '';
-    document.getElementById('em-receipt-photo').value = '';
-
-    setEditMaintPreview('part', resolveMaintPhotoSrc(rec.partPhoto), 'Current part photo');
-    setEditMaintPreview('receipt', resolveMaintPhotoSrc(rec.receiptPhoto), 'Current receipt photo');
-
-    const modal = document.getElementById('editMaintModal');
-    (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
-}
-
-async function updateMaintenance() {
-    const btn = document.getElementById('updateMaintBtn');
-    const id = document.getElementById('em-id').value;
-    const date = document.getElementById('em-date').value;
-    const plate = document.getElementById('em-plate').value.trim();
-    if (!id || !date || !plate) { showAlert("Date and Plate No. are required."); return; }
-
-    setButtonLoading(btn, true);
-    try {
-        const partFile = document.getElementById('em-part-photo').files[0];
-        const receiptFile = document.getElementById('em-receipt-photo').files[0];
-        const existingPart = document.getElementById('em-existing-part').value;
-        const existingReceipt = document.getElementById('em-existing-receipt').value;
-        const newPartBase64 = partFile ? await compressImage(partFile) : '';
-        const newReceiptBase64 = receiptFile ? await compressImage(receiptFile) : '';
-
-        const updatedLocal = {
-            id, date, plate,
-            odo: Number(document.getElementById('em-odo').value) || 0,
-            type: document.getElementById('em-type').value.trim(),
-            replaced: document.getElementById('em-replaced').value.trim(),
-            cost: Number(document.getElementById('em-cost').value) || 0,
-            orNo: document.getElementById('em-or-no').value.trim(),
-            remarks: document.getElementById('em-remarks').value.trim(),
-            partPhoto: newPartBase64 || existingPart,
-            receiptPhoto: newReceiptBase64 || existingReceipt
-        };
-
-        const syncPayload = {
-            ...updatedLocal,
-            existingPartPhoto: newPartBase64 ? '' : (existingPart.startsWith('http') ? existingPart : ''),
-            existingReceiptPhoto: newReceiptBase64 ? '' : (existingReceipt.startsWith('http') ? existingReceipt : ''),
-            partPhotoBase64: newPartBase64 || (!existingPart.startsWith('http') ? existingPart : ''),
-            receiptPhotoBase64: newReceiptBase64 || (!existingReceipt.startsWith('http') ? existingReceipt : '')
-        };
-
-        const rows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
-        const idx = rows.findIndex(r => String(r.id) === String(id));
-        if (idx !== -1) rows[idx] = { ...rows[idx], ...updatedLocal };
-        else rows.unshift(updatedLocal);
-        await SimpleDB.set('cachedMaintenance', rows);
-
-        forceModalCleanup();
-        loadMaintenance();
-        showToast("✅ Maintenance Updated (Syncing...)");
-
-        if (navigator.onLine) {
-            try {
-                const res = await apiCall('saveMaintenance', { data: syncPayload });
-                if (res && res.success) {
-                    const fresh = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
-                    const fIdx = fresh.findIndex(r => String(r.id) === String(id));
-                    if (fIdx !== -1) {
-                        if (res.partPhoto !== undefined) fresh[fIdx].partPhoto = res.partPhoto;
-                        if (res.receiptPhoto !== undefined) fresh[fIdx].receiptPhoto = res.receiptPhoto;
-                        await SimpleDB.set('cachedMaintenance', fresh);
-                        loadMaintenance();
-                    }
-                } else {
-                    await saveOffline('saveMaintenance', syncPayload);
-                }
-            } catch (e) { await saveOffline('saveMaintenance', syncPayload); }
-        } else {
-            await saveOffline('saveMaintenance', syncPayload);
-        }
-    } finally {
-        setButtonLoading(btn, false);
-    }
-}
-
-function deleteMaintenance(id) {
-    showConfirm("Delete this maintenance record?", async () => {
-        let rows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
-        rows = rows.filter(r => String(r.id) !== String(id));
-        await SimpleDB.set('cachedMaintenance', rows);
-        loadMaintenance();
-        showToast("✅ Maintenance deleted");
-        if (navigator.onLine) apiCall('deleteMaintenance', { id }).catch(() => saveOffline('deleteMaintenance', { id }));
-        else await saveOffline('deleteMaintenance', { id });
-    });
-}
-
-async function syncMaintenanceData() {
-    if (!navigator.onLine) return;
+    const btn = document.getElementById('syncMaintBtn');
+    if (btn && !silent) setButtonLoading(btn, true);
     try {
         const res = await apiCall('getMaintenance', {});
         if (res && res.rows) {
             await SimpleDB.set('cachedMaintenance', res.rows);
-            loadMaintenance();
+            await loadMaintenance();
+            if (!silent) showToast("✅ Maintenance Logs Synchronized");
         }
-    } catch (e) { console.warn("Maintenance sync skipped", e); }
+    } catch (e) {
+        console.warn("Maintenance sync skipped", e);
+        if (!silent) showToast("Sync failed. Check connection.", true);
+    } finally {
+        if (btn && !silent) setButtonLoading(btn, false);
+    }
 }
 
 window.onDataUpdated = loadMaintenance;
 
 initCorePage('maintenance', async () => {
-    initMaintenanceDates();
+    setupDateConstraints(['mf-date']);
+    if (!navigator.onLine) document.getElementById('m-offline-warning')?.classList.remove('d-none');
+    setMaintView(currentMaintView);
+    applyDatePreset('month');
     await loadPlates();
-    await loadMaintenance();
-    syncMaintenanceData();
+    syncMaintenanceData(true);
 
-    // Handle 1-click "Log PMS" deep link from Dashboard
+    // Handle 1-click "Log PMS" / "Log Maintenance" deep links from Dashboard & Vehicles
     const params = new URLSearchParams(window.location.search);
     const qPlate = params.get('plate');
     if (qPlate) {
-        document.getElementById('m-date').value = new Date().toLocaleDateString('en-CA');
-        document.getElementById('m-plate').value = qPlate;
-        if (params.get('pms') === '1') {
-            document.getElementById('m-type').value = 'PMS';
-            document.getElementById('m-replaced').value = 'Engine Oil & Filter';
-        }
-        await checkLastOdo();
-        document.getElementById('m-odo').focus();
+        openMaintFormModal('', qPlate.toUpperCase(), params.get('pms') === '1');
     }
 });
 </script>
