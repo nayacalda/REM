@@ -450,21 +450,29 @@ ${isLogin ? '' : `
 }
 
 // --- API & Auth ---
-async function apiCall(a, p = {}) {
+async function apiCall(a, p = {}, retries = 2) {
     if (!API_URL || API_URL.includes("PASTE_")) throw new Error("API URL not configured.");
     if (!navigator.onLine) throw new Error("Offline");
     p.token = localStorage.getItem('token');
+
     const r = await fetch(`${API_URL}?action=${a}`, {
         method: "POST",
         body: JSON.stringify(p),
         headers: { "Content-Type": "text/plain;charset=utf-8" }
     });
     const text = await r.text();
+    let json;
     try {
-        return JSON.parse(text);
+        json = JSON.parse(text);
     } catch (parseErr) {
         throw new Error("Invalid JSON response from server");
     }
+
+    if (json && json.busy && retries > 0) {
+        await new Promise(res => setTimeout(res, 1200));
+        return apiCall(a, p, retries - 1);
+    }
+    return json;
 }
 
 function logout() {
