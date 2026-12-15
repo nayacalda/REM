@@ -7,7 +7,7 @@
 const SUPABASE_URL = "https://caaglkhlojpkullwkefo.supabase.co";
 // Paste your Supabase Publishable key (sb_publishable_...) OR legacy anon key (eyJ...) below.
 // NEVER paste your service_role / secret key here!
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNhYWdsa2hsb2pwa3VsbHdrZWZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTA1MjMsImV4cCI6MjExMjg4NjUyM30._TtRcMsWry01h-8LYx5jxV6h0Qlc1P8bvLjxGBePLkg";
+const SUPABASE_KEY = "sb_publishable_wEWsFUgITK-vOw5Nej-D8w_iXCQIQ_x";
 const SUPABASE_MEDIA_BUCKET = "itc-media";
 
 const COL = {
