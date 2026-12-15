@@ -502,10 +502,10 @@ async function sbGetAll(pathBase) {
     const all = [];
     const step = 1000;
     let offset = 0;
+    const sep = pathBase.includes('?') ? '&' : '?';
     while (true) {
-        const batch = await sbFetch(pathBase, {
-            method: 'GET',
-            headers: { Range: `${offset}-${offset + step - 1}` }
+        const batch = await sbFetch(`${pathBase}${sep}limit=${step}&offset=${offset}`, {
+            method: 'GET'
         });
         if (!Array.isArray(batch) || batch.length === 0) break;
         all.push(...batch);
@@ -692,20 +692,16 @@ async function apiCall(a, p = {}) {
             const opt = p.options || {};
             const page = Math.max(1, parseInt(opt.page) || 1);
             const pageSize = Math.min(1000, parseInt(opt.pageSize) || 1000);
-            const start = (page - 1) * pageSize;
-            const end = start + pageSize - 1;
+            const offset = (page - 1) * pageSize;
 
-            let q = '/rest/v1/remittances?select=*&order=timestamp.desc';
+            let q = `/rest/v1/remittances?select=*&order=timestamp.desc,id.asc&limit=${pageSize}&offset=${offset}`;
             if (opt.lastSync) {
                 const syncDt = new Date(opt.lastSync);
                 if (!isNaN(syncDt.getTime())) {
                     q += `&timestamp=gt.${encodeURIComponent(syncDt.toISOString())}`;
                 }
             }
-            const rows = await sbFetch(q, {
-                method: 'GET',
-                headers: { Range: `${start}-${end}` }
-            });
+            const rows = await sbFetch(q, { method: 'GET' });
             const formatted = (Array.isArray(rows) ? rows : []).map(mapRemitDbToArray);
             return { rows: formatted, total: formatted.length };
         }
@@ -1033,7 +1029,14 @@ async function prefetchAllData(m = false) {
     const navBar = document.getElementById('navSyncBar');
     const navText = document.getElementById('navSyncText');
 
-    const k = async (y) => m || !(await SimpleDB.get(y));
+    const k = async (y) => {
+        if (m) return true;
+        const val = await SimpleDB.get(y);
+        if (!val) return true;
+        if (Array.isArray(val) && val.length === 0) return true;
+        if (typeof val === 'object' && !Array.isArray(val) && Object.keys(val).length === 0) return true;
+        return false;
+    };
 
     if (m && b) { b.disabled = true; b.innerText = "Downloading..."; }
     if (i && !m) i.classList.remove('hidden');
@@ -1050,85 +1053,122 @@ async function prefetchAllData(m = false) {
         if (navText) navText.innerText = msg;
     };
 
+    const errors = [];
+    const runStep = async (label, fn) => {
+        try {
+            await fn();
+        } catch (err) {
+            console.error(`[Sync Error - ${label}]:`, err);
+            errors.push(`${label}: ${err.message || err}`);
+        }
+    };
+
     try {
         if (await k('cachedStaffProfiles')) {
-            u(5, "Fetching Staff...");
-            const dData = await apiCall('getStaffProfiles', {});
-            if (dData && dData.rows) {
-                await safeCache('cachedStaffProfiles', dData.rows);
-                loadRemittanceDriversForDatalist();
-            }
-        }
-        if (await k('cachedVehicles')) {
-            u(12, "Fetching Vehicles...");
-            const v = await apiCall('getVehicles', {});
-            if (v && v.rows) await safeCache('cachedVehicles', v.rows);
-        }
-        if (await k('cachedMaintenance')) {
-            u(20, "Fetching Maintenance...");
-            const mData = await apiCall('getMaintenance', {});
-            if (mData && mData.rows) await safeCache('cachedMaintenance', mData.rows);
-        }
-        if (await k('cachedSummary')) {
-            u(30, "Syncing Remittances...");
-            let cache = (await SimpleDB.get('cachedSummary')) || [];
-            let lastSync = null;
-
-            if (m) {
-                cache = [];
-                lastSync = null;
-            } else if (cache.length > 0) {
-                let maxMs = 0;
-                cache.forEach(row => {
-                    const ms = new Date(row[COL.TIMESTAMP]).getTime();
-                    if (!isNaN(ms) && ms > maxMs) maxMs = ms;
-                });
-                if (maxMs > 0) lastSync = new Date(maxMs).toISOString();
-            }
-
-            let rMap = new Map(cache.map(x => [x[COL.ID], x]));
-            let page = 1, fetching = true;
-            const CHUNK = 1000;
-
-            while (fetching) {
-                u(35 + Math.min(45, (rMap.size / 130)), "Syncing Updates...");
-                const r = await apiCall('getSummary', {
-                    options: { page: page, pageSize: CHUNK, lastSync: lastSync }
-                });
-                if (r.rows && r.rows.length > 0) {
-                    r.rows.forEach(x => rMap.set(x[COL.ID], x));
-                    if (r.rows.length < CHUNK) fetching = false;
-                    else page++;
-                } else {
-                    fetching = false;
+            u(8, "Fetching Staff...");
+            await runStep('Staff', async () => {
+                const dData = await apiCall('getStaffProfiles', {});
+                if (dData && dData.rows) {
+                    await safeCache('cachedStaffProfiles', dData.rows);
+                    loadRemittanceDriversForDatalist();
                 }
-            }
+            });
+        }
 
-            let finalCache = Array.from(rMap.values());
-            finalCache.sort((a, b) => new Date(b[COL.TIMESTAMP]).getTime() - new Date(a[COL.TIMESTAMP]).getTime());
-            await safeCache('cachedSummary', finalCache);
+        if (await k('cachedVehicles')) {
+            u(16, "Fetching Vehicles...");
+            await runStep('Vehicles', async () => {
+                const v = await apiCall('getVehicles', {});
+                if (v && v.rows) await safeCache('cachedVehicles', v.rows);
+            });
+        }
+
+        if (await k('cachedMaintenance')) {
+            u(24, "Fetching Maintenance...");
+            await runStep('Maintenance', async () => {
+                const mData = await apiCall('getMaintenance', {});
+                if (mData && mData.rows) await safeCache('cachedMaintenance', mData.rows);
+            });
+        }
+
+        if (await k('cachedSummary')) {
+            u(32, "Syncing Remittances...");
+            await runStep('Remittances', async () => {
+                let cache = (await SimpleDB.get('cachedSummary')) || [];
+                let lastSync = null;
+
+                if (m) {
+                    cache = [];
+                    lastSync = null;
+                } else if (cache.length > 0) {
+                    let maxMs = 0;
+                    cache.forEach(row => {
+                        const ms = new Date(row[COL.TIMESTAMP]).getTime();
+                        if (!isNaN(ms) && ms > maxMs) maxMs = ms;
+                    });
+                    if (maxMs > 0) lastSync = new Date(maxMs).toISOString();
+                }
+
+                let rMap = new Map(cache.map(x => [x[COL.ID], x]));
+                let page = 1, fetching = true;
+                const CHUNK = 1000;
+
+                while (fetching) {
+                    u(35 + Math.min(45, page * 8), `Syncing Remittances (${rMap.size})...`);
+                    const r = await apiCall('getSummary', {
+                        options: { page: page, pageSize: CHUNK, lastSync: lastSync }
+                    });
+                    if (r && r.rows && r.rows.length > 0) {
+                        r.rows.forEach(x => rMap.set(x[COL.ID], x));
+                        if (r.rows.length < CHUNK) fetching = false;
+                        else page++;
+                    } else {
+                        fetching = false;
+                    }
+                }
+
+                let finalCache = Array.from(rMap.values());
+                finalCache.sort((a, b) => new Date(b[COL.TIMESTAMP]).getTime() - new Date(a[COL.TIMESTAMP]).getTime());
+                await safeCache('cachedSummary', finalCache);
+            });
         }
 
         if (await k('cachedPlates')) {
             u(85, "Fetching Plates...");
-            const pMap = await apiCall('getPlateMap', {});
-            if (pMap) await safeCache('cachedPlates', pMap);
+            await runStep('Plates', async () => {
+                const pMap = await apiCall('getPlateMap', {});
+                if (pMap) await safeCache('cachedPlates', pMap);
+            });
         }
 
         if (currentUser && currentUser.role === 'admin') {
-            if (await k('cachedUsers')) await safeCache('cachedUsers', await apiCall('getUsers', {}));
-            if (await k('cachedHistory')) await safeCache('cachedHistory', await apiCall('getLoginHistory', {}));
+            if (await k('cachedUsers')) {
+                await runStep('Users', async () => {
+                    const users = await apiCall('getUsers', {});
+                    if (Array.isArray(users)) await safeCache('cachedUsers', users);
+                });
+            }
+            if (await k('cachedHistory')) {
+                await runStep('LoginHistory', async () => {
+                    const hist = await apiCall('getLoginHistory', {});
+                    if (Array.isArray(hist)) await safeCache('cachedHistory', hist);
+                });
+            }
         }
 
-        u(100, "Done!");
-        if (s) s.innerText = m ? "Updated: " + new Date().toLocaleTimeString() : "Ready";
         await buildPlateLastOdoMap();
         if (typeof window.onDataUpdated === 'function') {
             window.onDataUpdated();
         }
-    } catch (e) {
-        console.error(e);
-        if (s) s.innerText = "Update failed";
+
+        if (errors.length > 0) {
+            u(100, "Partial sync");
+            if (s) s.innerText = "Partial sync — check console";
+            showToast(`⚠️ Sync issue: ${errors[0]}`, true);
+        } else {
+            u(100, "Done!");
+            if (s) s.innerText = m ? "Updated: " + new Date().toLocaleTimeString() : "Ready";
+        }
     } finally {
         if (m && b) { b.disabled = false; b.innerText = "⬇️ Refresh Data"; }
         if (i) i.classList.add('hidden');
@@ -1617,14 +1657,14 @@ function initCorePage(pageName, onReady) {
 
         if (typeof onReady === 'function') await onReady();
 
-        // Background session verification & auto-prefetch if cache is missing
+        // Background session verification & auto-prefetch if cache is missing or empty
         if (navigator.onLine) {
             apiCall('checkSession', { token: t }).then(async (s) => {
                 if (!s || !s.success) {
                     logout();
                 } else {
                     const hasSummary = await SimpleDB.get('cachedSummary');
-                    if (!hasSummary) {
+                    if (!hasSummary || (Array.isArray(hasSummary) && hasSummary.length === 0)) {
                         prefetchAllData(false);
                     }
                 }
