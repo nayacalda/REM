@@ -27,10 +27,10 @@
     </div>
 </div>
 <div class="row g-3 mb-4 text-center">
-    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-income"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #34d399;">Total Income</h6><h4 id="reportTotalGross" class="fw-bold mb-1">₱ 0.00</h4><div id="momGross"></div></div></div></div>
-    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-expense"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #f87171;">Total Expenses</h6><h4 id="reportTotalExpenses" class="fw-bold mb-1">₱ 0.00</h4><div id="momExp"></div></div></div></div>
-    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-net"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #38bdf8;">Net Remittance</h6><h4 id="reportTotalNet" class="fw-bold mb-1">₱ 0.00</h4><div id="momNet"></div></div></div></div>
-    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-margin"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #fbbf24;">Profit Margin</h6><h4 id="reportTotalMargin" class="fw-bold mb-1">0.0%</h4><div id="momMargin"></div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-income"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #86efac;">Total Income</h6><h4 id="reportTotalGross" class="fw-bold mb-1">₱ 0.00</h4><div id="momGross"></div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-expense"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #fda4af;">Total Expenses</h6><h4 id="reportTotalExpenses" class="fw-bold mb-1">₱ 0.00</h4><div id="momExp"></div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-net"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #7dd3fc;">Net Remittance</h6><h4 id="reportTotalNet" class="fw-bold mb-1">₱ 0.00</h4><div id="momNet"></div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-margin"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #86efac;">Profit Margin</h6><h4 id="reportTotalMargin" class="fw-bold mb-1">0.0%</h4><div id="momMargin"></div></div></div></div>
 </div>
 <div class="row g-3 mb-4">
     <div class="col-lg-8"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-info">Daily Revenue Trend</div><div class="card-body"><div style="height: 300px; position: relative;"><canvas id="revenueChart"></canvas></div></div></div></div>
@@ -50,7 +50,7 @@
         <span class="text-info">Detailed Report per Plate (Financial &amp; Fuel)</span>
         <div><small class="text-secondary">Tip: High "Fuel %" may indicate inefficiency.</small></div>
     </div>
-    <div class="card-body p-0"><div class="table-area" style="max-height: 500px;"><table class="table table-bordered table-dark table-striped table-sm mb-0"><thead class="sticky-header"><tr><th>Plate No.</th><th class="text-end">Trips</th><th class="text-end">Gross Income</th><th class="text-end text-success">Pakyaw</th><th class="text-end text-info">Avg Net/Trip</th><th class="text-end text-warning">Avg Fuel/Trip</th><th class="text-end text-danger">Fuel Cost</th><th class="text-end" style="background:#1e293b;">Fuel % (Gross+Pakyaw)</th><th class="text-end text-primary fw-bold">Net Remittance</th></tr></thead><tbody id="vehicleReportTableBody"></tbody><tfoot id="vehicleReportTableFooter" class="fw-bold bg-dark"></tfoot></table></div></div>
+    <div class="card-body p-0"><div class="table-area" style="max-height: 500px;"><table class="table table-bordered table-dark table-striped table-sm mb-0"><thead class="sticky-header"><tr><th>Plate No.</th><th class="text-end">Trips</th><th class="text-end">Gross Income</th><th class="text-end text-success">Pakyaw</th><th class="text-end text-info">Avg Net/Trip</th><th class="text-end text-warning">Avg Fuel/Trip</th><th class="text-end text-danger">Fuel Cost</th><th class="text-end">Fuel % (Gross+Pakyaw)</th><th class="text-end text-info fw-bold">Net Remittance</th></tr></thead><tbody id="vehicleReportTableBody"></tbody><tfoot id="vehicleReportTableFooter" class="fw-bold bg-dark"></tfoot></table></div></div>
 </div>
 </div></div>
 </div>
@@ -66,6 +66,37 @@
 <script>
 let currentReportRows = [];
 let revenueChartInstance = null, expenseChartInstance = null, vehiclePerformanceChartInstance = null, fuelChartInstance = null;
+
+function getTriToneReportPalette() {
+    const isLight = document.documentElement.getAttribute('data-bs-theme') === 'light';
+    return isLight ? {
+        incomeLine: '#059669',
+        incomeFill: 'rgba(110, 231, 183, 0.72)',
+        incomeBorder: '#059669',
+        netLine: '#0284c7',
+        netFill: 'rgba(125, 211, 252, 0.75)',
+        expenseLine: '#e11d48',
+        fuelFill: 'rgba(253, 164, 175, 0.78)',
+        fuelBorder: '#e11d48',
+        doughnutSlices: ['#60a5fa', '#34d399', '#fb7185', '#38bdf8', '#f43f5e', '#6ee7b7'],
+        doughnutBorder: '#ffffff',
+        gridColor: 'rgba(148, 163, 184, 0.25)',
+        tickColor: '#475569'
+    } : {
+        incomeLine: '#86efac',
+        incomeFill: 'rgba(134, 239, 172, 0.72)',
+        incomeBorder: '#86efac',
+        netLine: '#7dd3fc',
+        netFill: 'rgba(125, 211, 252, 0.76)',
+        expenseLine: '#fda4af',
+        fuelFill: 'rgba(253, 164, 175, 0.74)',
+        fuelBorder: '#fda4af',
+        doughnutSlices: ['#93c5fd', '#6ee7b7', '#fda4af', '#7dd3fc', '#fb7185', '#a7f3d0'],
+        doughnutBorder: '#172536',
+        gridColor: 'rgba(148, 163, 184, 0.14)',
+        tickColor: '#cbd5e1'
+    };
+}
 
 function initReportYearFilter() {
     const c = new Date().getFullYear();
@@ -162,6 +193,8 @@ async function loadReportData() {
 
     [revenueChartInstance, expenseChartInstance, vehiclePerformanceChartInstance, fuelChartInstance].forEach(ch => { if (ch) ch.destroy(); });
 
+    const pal = getTriToneReportPalette();
+
     let l, g, n, e;
     if (m === "") {
         l = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -176,22 +209,42 @@ async function loadReportData() {
 
     revenueChartInstance = new Chart(document.getElementById('revenueChart'), {
         type: 'line',
-        data: { labels: l, datasets: [
-            { label: 'Total Income', data: g, borderColor: '#34d399', tension: 0.3, fill: false },
-            { label: 'Net Income', data: n, borderColor: '#38bdf8', tension: 0.3, fill: false },
-            { label: 'Expenses', data: e, borderColor: '#f87171', tension: 0.3, fill: false }
-        ]},
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        data: {
+            labels: l,
+            datasets: [
+                { label: 'Total Income', data: g, borderColor: pal.incomeLine, backgroundColor: pal.incomeLine, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3, fill: false },
+                { label: 'Net Income', data: n, borderColor: pal.netLine, backgroundColor: pal.netLine, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3, fill: false },
+                { label: 'Expenses', data: e, borderColor: pal.expenseLine, backgroundColor: pal.expenseLine, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3, fill: false }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: pal.tickColor, usePointStyle: true, boxWidth: 8 } } },
+            scales: {
+                x: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+                y: { beginAtZero: true, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } }
+            }
+        }
     });
 
     expenseChartInstance = new Chart(document.getElementById('expenseChart'), {
         type: 'doughnut',
-        data: { labels: ['Disc.', 'Terminal', 'Fuel', 'Meals', 'Repair', 'Others'], datasets: [{
-            data: [tot.disc, tot.terminal, tot.fuel, tot.meals, tot.repair, tot.othersexp],
-            backgroundColor: ['#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#eab308', '#64748b'],
-            borderColor: '#1e293b', borderWidth: 2
-        }]},
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, onClick: (ev, el) => { if (el.length) showExpenseBreakdown(el[0].index); } }
+        data: {
+            labels: ['Disc.', 'Terminal', 'Fuel', 'Meals', 'Repair', 'Others'],
+            datasets: [{
+                data: [tot.disc, tot.terminal, tot.fuel, tot.meals, tot.repair, tot.othersexp],
+                backgroundColor: pal.doughnutSlices,
+                borderColor: pal.doughnutBorder,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { color: pal.tickColor, usePointStyle: true, boxWidth: 10 } } },
+            onClick: (ev, el) => { if (el.length) showExpenseBreakdown(el[0].index); }
+        }
     });
 
     const drvArr = Object.entries(ds).map(([k, v]) => ({ name: k, ...v })).sort((a, b) => b.net - a.net);
@@ -207,13 +260,13 @@ async function loadReportData() {
     vb.innerHTML = "";
     const sp = Object.keys(ps).sort();
     let vt = 0, vgr = 0, vpky = 0, vfl = 0, vnt = 0;
-    const chl = [], chi = [], chf = [];
+    const chl = [], chi = [], chn = [], chf = [];
 
     sp.forEach(p => {
         if (!vp.has(p)) return;
         const s = ps[p];
         vt += s.trips; vgr += s.gross; vpky += s.pakyaw; vfl += s.fuel; vnt += s.net;
-        chl.push(p); chi.push(s.gross + s.pakyaw); chf.push(s.fuel);
+        chl.push(p); chi.push(s.gross + s.pakyaw); chn.push(s.net); chf.push(s.fuel);
 
         const totalIncome = s.gross + s.pakyaw;
         const fe = totalIncome > 0 ? (s.fuel / totalIncome) * 100 : 0;
@@ -228,7 +281,7 @@ async function loadReportData() {
             <td class="text-end text-warning">${fmtCurrency(s.trips > 0 ? s.fuel / s.trips : 0)}</td>
             <td class="text-end text-danger fw-bold">${fmtCurrency(s.fuel)}</td>
             <td class="text-end"><span class="${bc}">${fe.toFixed(1)}%</span></td>
-            <td class="text-end fw-bold text-primary">${fmtCurrency(s.net)}</td>
+            <td class="text-end fw-bold text-info">${fmtCurrency(s.net)}</td>
         </tr>`;
     });
 
@@ -237,16 +290,66 @@ async function loadReportData() {
         <td class="text-end text-success">${fmtCurrency(vgr)}</td><td class="text-end text-success">${fmtCurrency(vpky)}</td>
         <td class="text-end text-info">${fmtCurrency(vt > 0 ? vnt / vt : 0)}</td><td class="text-end text-warning">${fmtCurrency(vt > 0 ? vfl / vt : 0)}</td>
         <td class="text-end text-danger">${fmtCurrency(vfl)}</td><td class="text-end">-</td>
-        <td class="text-end text-primary">${fmtCurrency(vnt)}</td>
+        <td class="text-end text-info">${fmtCurrency(vnt)}</td>
     </tr>`;
 
     vehiclePerformanceChartInstance = new Chart(document.getElementById('vehiclePerformanceChart'), {
-        type: 'bar', data: { labels: chl, datasets: [{ label: 'Income (Gross + Pakyaw)', data: chi, backgroundColor: '#10b981' }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+        type: 'bar',
+        data: {
+            labels: chl,
+            datasets: [
+                {
+                    label: 'Income (Gross + Pakyaw)',
+                    data: chi,
+                    backgroundColor: pal.incomeFill,
+                    borderColor: pal.incomeBorder,
+                    borderWidth: 1.5,
+                    borderRadius: 5
+                },
+                {
+                    label: 'Net Remittance',
+                    data: chn,
+                    backgroundColor: pal.netFill,
+                    borderColor: pal.netLine,
+                    borderWidth: 1.5,
+                    borderRadius: 5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { color: pal.tickColor, usePointStyle: true, boxWidth: 8 } } },
+            scales: {
+                x: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+                y: { beginAtZero: true, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } }
+            }
+        }
     });
+
     fuelChartInstance = new Chart(document.getElementById('fuelChart'), {
-        type: 'bar', indexAxis: 'y', data: { labels: chl, datasets: [{ label: 'Fuel Cost (₱)', data: chf, backgroundColor: '#f59e0b' }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+        type: 'bar',
+        indexAxis: 'y',
+        data: {
+            labels: chl,
+            datasets: [{
+                label: 'Fuel Cost (₱)',
+                data: chf,
+                backgroundColor: pal.fuelFill,
+                borderColor: pal.fuelBorder,
+                borderWidth: 1.5,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { beginAtZero: true, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+                y: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } }
+            }
+        }
     });
 }
 
