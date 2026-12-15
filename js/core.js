@@ -1,10 +1,14 @@
 /* ============================================================================
  * Isabel Transport Cooperative — Shared Core Engine (js/core.js)
- * Used across all multi-page HTML views on GitHub Pages.
+ * Supabase Edition — Drop-in replacement requiring ZERO HTML edits.
  * ============================================================================ */
 
-// --- API & Column Configuration ---
-const API_URL = "https://script.google.com/macros/s/AKfycbyDqlHii2B8J8az_IkiiEQRz5wn2-zt7a0kmu0_qoB6FD46tJnn8QgZbwd3Ckw2G0EUmg/exec";
+// --- Supabase Configuration ---
+const SUPABASE_URL = "https://caaglkhlojpkullwkefo.supabase.co";
+// Paste your Supabase Publishable key (sb_publishable_...) OR legacy anon key (eyJ...) below.
+// NEVER paste your service_role / secret key here!
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNhYWdsa2hsb2pwa3VsbHdrZWZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTA1MjMsImV4cCI6MjExMjg4NjUyM30._TtRcMsWry01h-8LYx5jxV6h0Qlc1P8bvLjxGBePLkg";
+const SUPABASE_MEDIA_BUCKET = "itc-media";
 
 const COL = {
     ID: 0, TIMESTAMP: 1, DATEREC: 2, PLATE: 3, ORNO: 4, TRIPSLIP: 5, DRIVER: 6, ROUTE: 7, REMARK: 8,
@@ -231,6 +235,12 @@ function fmtPeso(n) {
     return '₱ ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function toNumSafe(v) {
+    if (v === null || v === undefined || v === '') return 0;
+    const n = Number(v);
+    return isNaN(n) ? 0 : n;
+}
+
 function normalizeMaintRow(r) {
     if (Array.isArray(r)) {
         return {
@@ -449,30 +459,534 @@ ${isLogin ? '' : `
     document.body.insertAdjacentHTML('beforeend', modalsHtml);
 }
 
-// --- API & Auth ---
-async function apiCall(a, p = {}, retries = 2) {
-    if (!API_URL || API_URL.includes("PASTE_")) throw new Error("API URL not configured.");
-    if (!navigator.onLine) throw new Error("Offline");
-    p.token = localStorage.getItem('token');
+// ============================================================================
+// SUPABASE REST, RPC & STORAGE ADAPTER
+// Translates every existing apiCall(action, payload) to Supabase natively.
+// ============================================================================
 
-    const r = await fetch(`${API_URL}?action=${a}`, {
-        method: "POST",
-        body: JSON.stringify(p),
-        headers: { "Content-Type": "text/plain;charset=utf-8" }
-    });
-    const text = await r.text();
-    let json;
-    try {
-        json = JSON.parse(text);
-    } catch (parseErr) {
-        throw new Error("Invalid JSON response from server");
+function sbHeaders(extra = {}) {
+    const h = { apikey: SUPABASE_KEY, ...extra };
+    // Attach Authorization Bearer only for legacy JWT anon keys (eyJ...)
+    if (SUPABASE_KEY && SUPABASE_KEY.startsWith('eyJ')) {
+        h.Authorization = `Bearer ${SUPABASE_KEY}`;
     }
+    return h;
+}
 
-    if (json && json.busy && retries > 0) {
-        await new Promise(res => setTimeout(res, 1200));
-        return apiCall(a, p, retries - 1);
+async function sbFetch(path, options = {}) {
+    const res = await fetch(`${SUPABASE_URL}${path}`, {
+        ...options,
+        headers: sbHeaders(options.headers || {})
+    });
+    const text = await res.text();
+    let json = null;
+    if (text) {
+        try { json = JSON.parse(text); } catch (e) { json = text; }
+    }
+    if (!res.ok) {
+        const msg = (json && typeof json === 'object') ? (json.message || json.error || text) : (text || `HTTP ${res.status}`);
+        throw new Error(msg);
     }
     return json;
+}
+
+async function sbRpc(fnName, params = {}) {
+    return sbFetch(`/rest/v1/rpc/${fnName}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params)
+    });
+}
+
+async function sbGetAll(pathBase) {
+    const all = [];
+    const step = 1000;
+    let offset = 0;
+    while (true) {
+        const batch = await sbFetch(pathBase, {
+            method: 'GET',
+            headers: { Range: `${offset}-${offset + step - 1}` }
+        });
+        if (!Array.isArray(batch) || batch.length === 0) break;
+        all.push(...batch);
+        if (batch.length < step) break;
+        offset += step;
+    }
+    return all;
+}
+
+async function uploadBase64ToSupabase(base64Str, folder, filename) {
+    if (!base64Str) return '';
+    const str = String(base64Str).trim();
+    if (!str || str.startsWith('http://') || str.startsWith('https://') || str.startsWith('Upload Error') || str === 'Syncing...') {
+        return str;
+    }
+    try {
+        const cleanB64 = str.replace(/^data:image\/\w+;base64,/, '');
+        const byteChars = atob(cleanB64);
+        const byteArray = new Uint8Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) {
+            byteArray[i] = byteChars.charCodeAt(i);
+        }
+        const blob = new Blob([byteArray], { type: 'image/jpeg' });
+        const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${folder}/${safeName}`;
+
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_MEDIA_BUCKET}/${path}`, {
+            method: 'POST',
+            headers: sbHeaders({ 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }),
+            body: blob
+        });
+        if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`Storage HTTP ${res.status}: ${errTxt}`);
+        }
+        return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_MEDIA_BUCKET}/${path}`;
+    } catch (e) {
+        console.error("Supabase Photo Upload Error:", e);
+        return "Upload Error: " + (e.message || e);
+    }
+}
+
+async function sbCheckDuplicateSlip(tripSlip, excludeId = null) {
+    const s = String(tripSlip || '').trim().toLowerCase();
+    if (!s || s.includes('expense') || s.includes('payment') || s.includes('cash in') || s.includes('cash out') || s.includes('salary')) {
+        return false;
+    }
+    const rows = await sbFetch(`/rest/v1/remittances?select=id,trip_slip&trip_slip=ilike.${encodeURIComponent(String(tripSlip).trim())}&limit=20`, { method: 'GET' });
+    if (!Array.isArray(rows)) return false;
+    return rows.some(r =>
+        String(r.trip_slip || '').trim().toLowerCase() === s &&
+        String(r.id) !== String(excludeId || '')
+    );
+}
+
+function mapRemitDbToArray(r) {
+    return [
+        String(r.id || ''),
+        r.timestamp || '',
+        r.date_rec || '',
+        r.plate || '',
+        r.or_no || '',
+        r.trip_slip || '',
+        r.driver || '',
+        r.route || '',
+        r.remark || '',
+        toNumSafe(r.gross),
+        toNumSafe(r.disc),
+        toNumSafe(r.terminal),
+        toNumSafe(r.fuel),
+        toNumSafe(r.meals),
+        toNumSafe(r.repair),
+        toNumSafe(r.othersexp),
+        toNumSafe(r.sub_total),
+        toNumSafe(r.pakyaw),
+        toNumSafe(r.mgtfee),
+        toNumSafe(r.cbu),
+        toNumSafe(r.tire),
+        toNumSafe(r.loan),
+        toNumSafe(r.others),
+        toNumSafe(r.total_net),
+        r.encoder || '',
+        r.odo ? toNumSafe(r.odo) : ''
+    ];
+}
+
+function mapStaffDbToObj(r) {
+    return {
+        id: String(r.id || ''),
+        firstName: String(r.first_name || ''),
+        middleName: String(r.middle_name || ''),
+        lastName: String(r.last_name || ''),
+        suffix: String(r.suffix || ''),
+        provCity: String(r.prov_city || ''),
+        brgy: String(r.brgy || ''),
+        contact: String(r.contact || ''),
+        bdate: String(r.bdate || ''),
+        age: String(r.age || ''),
+        sex: String(r.sex || 'Male'),
+        position: String(r.position || ''),
+        license: String(r.license || ''),
+        dateHired: String(r.date_hired || ''),
+        sss: String(r.sss || ''),
+        pagibig: String(r.pagibig || ''),
+        philhealth: String(r.philhealth || ''),
+        tin: String(r.tin || ''),
+        photo: String(r.photo || ''),
+        silRequests: Array.isArray(r.sil_requests) ? r.sil_requests : [],
+        violations: Array.isArray(r.violations) ? r.violations : []
+    };
+}
+
+function mapMaintDbToObj(r) {
+    return {
+        id: String(r.id || ''),
+        date: String(r.date || ''),
+        plate: String(r.plate || ''),
+        odo: toNumSafe(r.odo),
+        type: String(r.type || ''),
+        replaced: String(r.replaced || ''),
+        cost: toNumSafe(r.cost),
+        encoder: String(r.encoder || ''),
+        timestamp: String(r.created_at || ''),
+        remarks: String(r.remarks || ''),
+        orNo: String(r.or_no || ''),
+        partPhoto: String(r.part_photo || ''),
+        receiptPhoto: String(r.receipt_photo || '')
+    };
+}
+
+async function sbVerifyAdmin(token) {
+    const ok = await sbRpc('itc_is_admin', { p_token: token || '' });
+    return ok === true;
+}
+
+async function apiCall(a, p = {}) {
+    if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_KEY.includes("PASTE_")) {
+        return { success: false, message: "Supabase Publishable/Anon key is not configured in js/core.js." };
+    }
+    if (!navigator.onLine) throw new Error("Offline");
+
+    const token = p.token || localStorage.getItem('token') || '';
+    const d = p.data || {};
+    const targetId = p.id || d.id;
+    const encoderName = (currentUser && currentUser.username) ? currentUser.username : 'Encoder';
+
+    switch (a) {
+        // --- AUTH & ADMIN RPCs ---
+        case 'login':
+            return sbRpc('itc_login', {
+                p_username: p.username || '',
+                p_password: p.password || '',
+                p_device: p.device || navigator.userAgent || ''
+            });
+
+        case 'checkSession':
+            return sbRpc('itc_check_session', { p_token: token });
+
+        case 'getUsers':
+            return sbRpc('itc_get_users', { p_token: token });
+
+        case 'addUser':
+            return sbRpc('itc_add_user', {
+                p_token: token,
+                p_full_name: d.fullName || '',
+                p_username: d.username || '',
+                p_password: d.password || '',
+                p_role: d.role || 'user'
+            });
+
+        case 'deleteUser':
+            return sbRpc('itc_delete_user', {
+                p_token: token,
+                p_target_username: p.username || ''
+            });
+
+        case 'getLoginHistory': {
+            const rows = await sbFetch('/rest/v1/login_history?select=event_time,username,event,token,device&order=event_time.desc&limit=500', { method: 'GET' });
+            return (rows || []).map(r => [r.event_time, r.username, r.event, r.token || '', r.device || '']);
+        }
+
+        // --- REMITTANCES ---
+        case 'getSummary': {
+            const opt = p.options || {};
+            const page = Math.max(1, parseInt(opt.page) || 1);
+            const pageSize = Math.min(1000, parseInt(opt.pageSize) || 1000);
+            const start = (page - 1) * pageSize;
+            const end = start + pageSize - 1;
+
+            let q = '/rest/v1/remittances?select=*&order=timestamp.desc';
+            if (opt.lastSync) {
+                const syncDt = new Date(opt.lastSync);
+                if (!isNaN(syncDt.getTime())) {
+                    q += `&timestamp=gt.${encodeURIComponent(syncDt.toISOString())}`;
+                }
+            }
+            const rows = await sbFetch(q, {
+                method: 'GET',
+                headers: { Range: `${start}-${end}` }
+            });
+            const formatted = (Array.isArray(rows) ? rows : []).map(mapRemitDbToArray);
+            return { rows: formatted, total: formatted.length };
+        }
+
+        case 'saveRemittance': {
+            if (d.tripSlip && await sbCheckDuplicateSlip(d.tripSlip, d.id)) {
+                return { success: false, message: "Duplicate Trip Slip!" };
+            }
+            const id = d.id || generateSafeUUID();
+            const net = toNumSafe(d.subTotal) + toNumSafe(d.pakyaw) + toNumSafe(d.mgtfee) +
+                        toNumSafe(d.cbu) + toNumSafe(d.tire) + toNumSafe(d.loan) + toNumSafe(d.others);
+            const odoNum = toNumSafe(d.odo);
+
+            await sbFetch('/rest/v1/remittances', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+                body: JSON.stringify({
+                    id,
+                    timestamp: new Date().toISOString(),
+                    date_rec: d.dateRec || new Date().toLocaleDateString('en-CA'),
+                    plate: String(d.plate || '').trim(),
+                    or_no: String(d.orNo || '').trim(),
+                    trip_slip: String(d.tripSlip || '').trim(),
+                    driver: String(d.driver || '').trim(),
+                    route: String(d.route || '').trim(),
+                    remark: String(d.remark || '').trim(),
+                    gross: toNumSafe(d.gross),
+                    disc: toNumSafe(d.disc),
+                    terminal: toNumSafe(d.terminal),
+                    fuel: toNumSafe(d.fuel),
+                    meals: toNumSafe(d.meals),
+                    repair: toNumSafe(d.repair),
+                    othersexp: toNumSafe(d.othersexp),
+                    sub_total: toNumSafe(d.subTotal),
+                    pakyaw: toNumSafe(d.pakyaw),
+                    mgtfee: toNumSafe(d.mgtfee),
+                    cbu: toNumSafe(d.cbu),
+                    tire: toNumSafe(d.tire),
+                    loan: toNumSafe(d.loan),
+                    others: toNumSafe(d.others),
+                    total_net: net,
+                    encoder: encoderName,
+                    odo: odoNum > 0 ? odoNum : null
+                })
+            });
+            return { success: true, message: "Saved!", id };
+        }
+
+        case 'saveRemittanceUpdate': {
+            if (!d.id) return { success: false, message: "Invalid ID" };
+            if (d.tripSlip && await sbCheckDuplicateSlip(d.tripSlip, d.id)) {
+                return { success: false, message: "Duplicate Trip Slip!" };
+            }
+            const net = toNumSafe(d.subTotal) + toNumSafe(d.pakyaw) + toNumSafe(d.mgtfee) +
+                        toNumSafe(d.cbu) + toNumSafe(d.tire) + toNumSafe(d.loan) + toNumSafe(d.others);
+            const odoNum = toNumSafe(d.odo);
+
+            await sbFetch(`/rest/v1/remittances?id=eq.${encodeURIComponent(d.id)}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+                body: JSON.stringify({
+                    timestamp: new Date().toISOString(),
+                    date_rec: d.dateRec || new Date().toLocaleDateString('en-CA'),
+                    plate: String(d.plate || '').trim(),
+                    or_no: String(d.orNo || '').trim(),
+                    trip_slip: String(d.tripSlip || '').trim(),
+                    driver: String(d.driver || '').trim(),
+                    route: String(d.route || '').trim(),
+                    remark: String(d.remark || '').trim(),
+                    gross: toNumSafe(d.gross),
+                    disc: toNumSafe(d.disc),
+                    terminal: toNumSafe(d.terminal),
+                    fuel: toNumSafe(d.fuel),
+                    meals: toNumSafe(d.meals),
+                    repair: toNumSafe(d.repair),
+                    othersexp: toNumSafe(d.othersexp),
+                    sub_total: toNumSafe(d.subTotal),
+                    pakyaw: toNumSafe(d.pakyaw),
+                    mgtfee: toNumSafe(d.mgtfee),
+                    cbu: toNumSafe(d.cbu),
+                    tire: toNumSafe(d.tire),
+                    loan: toNumSafe(d.loan),
+                    others: toNumSafe(d.others),
+                    total_net: net,
+                    encoder: `U-${encoderName}`,
+                    odo: odoNum > 0 ? odoNum : null
+                })
+            });
+            return { success: true, message: "Updated!" };
+        }
+
+        case 'deleteRemittance': {
+            if (!(await sbVerifyAdmin(token))) return { success: false, message: "Denied: Admins only." };
+            await sbFetch(`/rest/v1/remittances?id=eq.${encodeURIComponent(targetId)}`, {
+                method: 'DELETE',
+                headers: { Prefer: 'return=minimal' }
+            });
+            return { success: true, message: "Deleted" };
+        }
+
+        // --- VEHICLES ---
+        case 'getVehicles': {
+            const rows = await sbGetAll('/rest/v1/vehicles?select=*&order=plate.asc');
+            const formatted = rows.map(r => [
+                String(r.id || ''),
+                String(r.plate || '').trim(),
+                String(r.driver || '').trim(),
+                String(r.type || 'Bus').trim(),
+                String(r.date_added || '')
+            ]);
+            return { rows: formatted, total: formatted.length };
+        }
+
+        case 'getPlateMap': {
+            const rows = await sbGetAll('/rest/v1/vehicles?select=plate,driver');
+            const map = {};
+            rows.forEach(r => {
+                if (r.plate) map[String(r.plate).trim()] = String(r.driver || '').trim();
+            });
+            return map;
+        }
+
+        case 'saveVehicle': {
+            const id = d.id || generateSafeUUID();
+            await sbFetch('/rest/v1/vehicles', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+                body: JSON.stringify({
+                    id,
+                    plate: String(d.plate || '').trim(),
+                    driver: String(d.driver || '').trim(),
+                    type: String(d.type || 'Bus').trim(),
+                    date_added: new Date().toLocaleDateString('en-CA'),
+                    updated_at: new Date().toISOString()
+                })
+            });
+            return { success: true, id };
+        }
+
+        case 'updateVehicle': {
+            await sbFetch(`/rest/v1/vehicles?id=eq.${encodeURIComponent(d.id)}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+                body: JSON.stringify({
+                    plate: String(d.plate || '').trim(),
+                    driver: String(d.driver || '').trim(),
+                    type: String(d.type || 'Bus').trim(),
+                    updated_at: new Date().toISOString()
+                })
+            });
+            return { success: true, message: "Updated" };
+        }
+
+        case 'deleteVehicle': {
+            if (!(await sbVerifyAdmin(token))) return { success: false, message: "Denied: Admins only." };
+            await sbFetch(`/rest/v1/vehicles?id=eq.${encodeURIComponent(targetId)}`, {
+                method: 'DELETE',
+                headers: { Prefer: 'return=minimal' }
+            });
+            return { success: true, message: "Deleted" };
+        }
+
+        // --- STAFF ---
+        case 'getStaffProfiles':
+        case 'getDriverProfiles': {
+            const rows = await sbGetAll('/rest/v1/staff?select=*&order=last_name.asc');
+            return { rows: rows.map(mapStaffDbToObj) };
+        }
+
+        case 'saveStaffProfile':
+        case 'saveDriverProfile':
+        case 'updateStaffProfile':
+        case 'updateDriverProfile': {
+            const id = d.id || ('STF_' + Date.now());
+            let photoUrl = String(d.photo || '');
+            if (photoUrl && !photoUrl.startsWith('http') && !photoUrl.startsWith('Upload Error') && photoUrl !== 'Syncing...') {
+                photoUrl = await uploadBase64ToSupabase(
+                    photoUrl,
+                    'staff',
+                    `${id}_${d.lastName || 'staff'}_${Date.now()}.jpg`
+                );
+            }
+
+            await sbFetch('/rest/v1/staff', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+                body: JSON.stringify({
+                    id,
+                    updated_at: new Date().toISOString(),
+                    first_name: String(d.firstName || ''),
+                    middle_name: String(d.middleName || ''),
+                    last_name: String(d.lastName || ''),
+                    suffix: String(d.suffix || ''),
+                    prov_city: String(d.provCity || ''),
+                    brgy: String(d.brgy || ''),
+                    contact: String(d.contact || ''),
+                    bdate: String(d.bdate || ''),
+                    age: String(d.age || ''),
+                    sex: String(d.sex || 'Male'),
+                    position: String(d.position || ''),
+                    license: String(d.license || ''),
+                    date_hired: String(d.dateHired || ''),
+                    sss: String(d.sss || ''),
+                    pagibig: String(d.pagibig || ''),
+                    philhealth: String(d.philhealth || ''),
+                    tin: String(d.tin || ''),
+                    photo: photoUrl,
+                    sil_requests: Array.isArray(d.silRequests) ? d.silRequests : [],
+                    violations: Array.isArray(d.violations) ? d.violations : []
+                })
+            });
+            return { success: true, id, photo: photoUrl };
+        }
+
+        case 'deleteStaffProfile':
+        case 'deleteDriverProfile': {
+            if (!(await sbVerifyAdmin(token))) return { success: false, message: "Denied: Admins only." };
+            await sbFetch(`/rest/v1/staff?id=eq.${encodeURIComponent(targetId)}`, {
+                method: 'DELETE',
+                headers: { Prefer: 'return=minimal' }
+            });
+            return { success: true };
+        }
+
+        // --- MAINTENANCE ---
+        case 'getMaintenance': {
+            const rows = await sbGetAll('/rest/v1/maintenance?select=*&order=date.desc');
+            return { rows: rows.map(mapMaintDbToObj) };
+        }
+
+        case 'saveMaintenance': {
+            const id = d.id || ('MNT_' + Date.now());
+            const md = d.date || new Date().toLocaleDateString('en-CA');
+            const plate = String(d.plate || '').trim();
+
+            const rawPart = String(d.partPhotoBase64 || d.partPhoto || '');
+            const rawReceipt = String(d.receiptPhotoBase64 || d.receiptPhoto || '');
+
+            let partPhotoUrl = d.existingPartPhoto || (rawPart.startsWith('http') ? rawPart : '');
+            let receiptPhotoUrl = d.existingReceiptPhoto || (rawReceipt.startsWith('http') ? rawReceipt : '');
+
+            if (rawPart && !rawPart.startsWith('http') && !rawPart.startsWith('Upload Error')) {
+                partPhotoUrl = await uploadBase64ToSupabase(rawPart, 'maintenance', `${plate}_${md}_Part_${Date.now()}.jpg`);
+            }
+            if (rawReceipt && !rawReceipt.startsWith('http') && !rawReceipt.startsWith('Upload Error')) {
+                receiptPhotoUrl = await uploadBase64ToSupabase(rawReceipt, 'maintenance', `${plate}_${md}_Receipt_${Date.now()}.jpg`);
+            }
+
+            await sbFetch('/rest/v1/maintenance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+                body: JSON.stringify({
+                    id,
+                    date: md,
+                    plate,
+                    odo: toNumSafe(d.odo),
+                    type: String(d.type || ''),
+                    replaced: String(d.replaced || ''),
+                    cost: toNumSafe(d.cost),
+                    encoder: encoderName,
+                    remarks: String(d.remarks || ''),
+                    or_no: String(d.orNo || ''),
+                    part_photo: partPhotoUrl,
+                    receipt_photo: receiptPhotoUrl
+                })
+            });
+            return { success: true, message: "Saved", id, partPhoto: partPhotoUrl, receiptPhoto: receiptPhotoUrl };
+        }
+
+        case 'deleteMaintenance': {
+            if (!(await sbVerifyAdmin(token))) return { success: false, message: "Denied: Admins only." };
+            await sbFetch(`/rest/v1/maintenance?id=eq.${encodeURIComponent(targetId)}`, {
+                method: 'DELETE',
+                headers: { Prefer: 'return=minimal' }
+            });
+            return { success: true };
+        }
+
+        default:
+            return { success: false, message: "Unknown Action: " + a };
+    }
 }
 
 function logout() {
@@ -547,7 +1061,7 @@ async function prefetchAllData(m = false) {
         }
         if (await k('cachedVehicles')) {
             u(12, "Fetching Vehicles...");
-            const v = await apiCall('getVehicles', { options: { page: 1, pageSize: 3000 } });
+            const v = await apiCall('getVehicles', {});
             if (v && v.rows) await safeCache('cachedVehicles', v.rows);
         }
         if (await k('cachedMaintenance')) {
@@ -564,12 +1078,17 @@ async function prefetchAllData(m = false) {
                 cache = [];
                 lastSync = null;
             } else if (cache.length > 0) {
-                lastSync = cache.reduce((max, row) => (row[COL.TIMESTAMP] > max ? row[COL.TIMESTAMP] : max), "1970-01-01");
+                let maxMs = 0;
+                cache.forEach(row => {
+                    const ms = new Date(row[COL.TIMESTAMP]).getTime();
+                    if (!isNaN(ms) && ms > maxMs) maxMs = ms;
+                });
+                if (maxMs > 0) lastSync = new Date(maxMs).toISOString();
             }
 
             let rMap = new Map(cache.map(x => [x[COL.ID], x]));
             let page = 1, fetching = true;
-            const CHUNK = 5000;
+            const CHUNK = 1000;
 
             while (fetching) {
                 u(35 + Math.min(45, (rMap.size / 130)), "Syncing Updates...");
@@ -1007,6 +1526,13 @@ async function deleteQueueItem(i) {
 // --- Page Bootstrapper ---
 function initCorePage(pageName, onReady) {
     document.addEventListener('DOMContentLoaded', async () => {
+        // Clear any leftover Google Apps Script session once when switching to Supabase
+        if (localStorage.getItem('itc_backend_mode') !== 'supabase') {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userData');
+            localStorage.setItem('itc_backend_mode', 'supabase');
+        }
+
         injectSharedChrome(pageName);
         applySavedTheme();
 
@@ -1094,7 +1620,7 @@ function initCorePage(pageName, onReady) {
         // Background session verification & auto-prefetch if cache is missing
         if (navigator.onLine) {
             apiCall('checkSession', { token: t }).then(async (s) => {
-                if (!s.success) {
+                if (!s || !s.success) {
                     logout();
                 } else {
                     const hasSummary = await SimpleDB.get('cachedSummary');
