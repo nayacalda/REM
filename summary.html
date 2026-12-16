@@ -201,6 +201,7 @@
 [data-bs-theme="light"] #summaryTable tbody tr.selected-row > td { background-color: #bae6fd !important; color: #0c4a6e !important; }
 [data-bs-theme="light"] #plateFilterBtn { background-color: #f8fafc !important; color: #0f172a !important; }
 [data-bs-theme="light"] #selectionToolbar { color: #0f172a !important; border-color: #93c5fd !important; }
+[data-bs-theme="light"] #exportMetaPreview { background: #f8fbfe !important; border-color: #cbd5e1 !important; }
 </style>
 </head>
 <body>
@@ -359,19 +360,77 @@
 </div>
 
 <!-- Export / Print Modal -->
-<div class="modal fade" id="exportOptionsModal" tabindex="-1"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content bg-dark text-light border-secondary">
+<div class="modal fade" id="exportOptionsModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content bg-dark text-light border-secondary">
 <div class="modal-header border-secondary">
     <div>
-        <h5 class="modal-title mb-0">Export / Print</h5>
-        <small id="exportActiveTabNote" class="text-info">Active Tab: All (Grouped)</small>
+        <h5 class="modal-title mb-0 text-info fw-bold">📄 Export &amp; Print Report</h5>
+        <small id="exportActiveTabNote" class="text-secondary">Active Tab: All (Grouped)</small>
     </div>
     <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
 </div>
 <div class="modal-body">
-<div class="d-flex gap-2 mb-3"><button class="btn btn-sm btn-outline-info" onclick="toggleExportColumns(true)">Select All</button><button class="btn btn-sm btn-outline-secondary" onclick="toggleExportColumns(false)">Unselect All</button></div>
-<div id="exportColumnsContainer"></div>
+    <!-- Live Report Metadata Preview -->
+    <div id="exportMetaPreview" class="p-2 mb-3 rounded border border-secondary small" style="background: rgba(15,25,36,0.45);"></div>
+
+    <!-- Print & Export Options -->
+    <div class="export-group mb-3">
+        <h6>Print &amp; File Options</h6>
+        <div class="row g-2 align-items-center mb-2">
+            <div class="col-md-6">
+                <label class="small text-secondary mb-1">Paper Size (Print)</label>
+                <select id="exportPaperSize" class="form-select form-select-sm bg-dark text-light border-secondary">
+                    <option value="A4 landscape" selected>A4 — Landscape</option>
+                    <option value="13in 8.5in">Long Bond / Folio (8.5×13") — Landscape</option>
+                    <option value="letter landscape">Letter (8.5×11") — Landscape</option>
+                    <option value="A4 portrait">A4 — Portrait</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="small text-secondary mb-1">Optional Report Subtitle / Note</label>
+                <input id="exportCustomNote" type="text" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="e.g. Monthly Board Audit / Cutoff #1"/>
+            </div>
+        </div>
+        <div class="row g-2 small">
+            <div class="col-sm-6">
+                <div class="form-check">
+                    <input class="form-check-input bg-dark border-secondary" type="checkbox" id="optHideEmptyCols" checked>
+                    <label class="form-check-label text-light" for="optHideEmptyCols">Auto-hide empty numeric columns (Print)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input bg-dark border-secondary" type="checkbox" id="optIncludeSummaryBox" checked>
+                    <label class="form-check-label text-light" for="optIncludeSummaryBox">Include KPI summary strip (Print)</label>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="form-check">
+                    <input class="form-check-input bg-dark border-secondary" type="checkbox" id="optIncludeSignatories" checked>
+                    <label class="form-check-label text-light" for="optIncludeSignatories">Include signatory lines (Prepared / Checked / Approved)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input bg-dark border-secondary" type="checkbox" id="optCsvIncludeMeta" checked>
+                    <label class="form-check-label text-light" for="optCsvIncludeMeta">Include report header &amp; date range in CSV</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1-Click Column Presets -->
+    <div class="d-flex flex-wrap gap-1 mb-2 align-items-center">
+        <span class="small text-secondary me-1">Presets:</span>
+        <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" onclick="applyExportPreset('all')">All Columns</button>
+        <button type="button" class="btn btn-sm btn-outline-success py-0 px-2" onclick="applyExportPreset('financial')">Financial Summary</button>
+        <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2" onclick="applyExportPreset('audit')">Accounting / Audit</button>
+        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="applyExportPreset('fuel')">Fuel Check</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-auto" onclick="toggleExportColumns(false)">Clear All</button>
+    </div>
+
+    <div id="exportColumnsContainer"></div>
 </div>
-<div class="modal-footer border-secondary"><button class="btn btn-secondary" onclick="printSummaryData()">Print</button><button class="btn btn-success" id="confirmExportBtn" onclick="exportSummaryData()">Download CSV</button></div>
+<div class="modal-footer border-secondary">
+    <button class="btn btn-outline-secondary text-light me-auto" data-bs-dismiss="modal">Close</button>
+    <button class="btn btn-info text-dark fw-bold" onclick="printSummaryData()">🖨️ Print / Save PDF</button>
+    <button class="btn btn-success fw-bold" id="confirmExportBtn" onclick="exportSummaryData()">⬇️ Download CSV</button>
+</div>
 </div></div></div>
 
 <!-- Edit Remittance Modal -->
@@ -403,6 +462,9 @@
 
 <script src="js/core.js"></script>
 <script>
+const ITC_LOGO_URL = 'https://i.imghippo.com/files/wqL8436kA.png';
+const ITC_ADDRESS = 'Pingag 2, Brgy. Matlang, Isabel, Leyte';
+
 const CATEGORY_META = [
     { key: 'trips', label: '🚐 TRIP SLIPS (REGULAR REMITTANCES)', shortLabel: 'Trip Slips' },
     { key: 'cash_in', label: '💵 CASH IN', shortLabel: 'Cash In' },
@@ -1004,14 +1066,139 @@ function highlightSelected(c) {
     exitSelectionMode();
 }
 
+/* ============================================================================
+ * EXPORT & PRINT SYSTEM (WITH ITC LOGO, ADDRESS, DATE RANGE & SIGNATORIES)
+ * ============================================================================ */
+
+function formatPrettyDate(ymd) {
+    if (!ymd) return '';
+    const d = new Date(ymd + 'T00:00:00');
+    if (isNaN(d.getTime())) return ymd;
+    return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+}
+
+function getExportMetadata() {
+    const fFrom = document.getElementById('filterDateFrom')?.value || '';
+    const fTo = document.getElementById('filterDateTo')?.value || '';
+    const fCol = document.getElementById('filterMonthColumn')?.value || 'daterec';
+    const dateBasis = fCol === 'timestamp' ? 'By Timestamp' : 'By Date Rec';
+
+    let dateRangeLabel = 'All Time';
+    let fileDateSlug = 'All_Time';
+    if (fFrom && fTo) {
+        dateRangeLabel = `${formatPrettyDate(fFrom)} to ${formatPrettyDate(fTo)}`;
+        fileDateSlug = `${fFrom}_to_${fTo}`;
+    } else if (fFrom) {
+        dateRangeLabel = `From ${formatPrettyDate(fFrom)} onwards`;
+        fileDateSlug = `from_${fFrom}`;
+    } else if (fTo) {
+        dateRangeLabel = `Up to ${formatPrettyDate(fTo)}`;
+        fileDateSlug = `until_${fTo}`;
+    }
+
+    const vType = document.getElementById('filterVehicleType')?.value || '';
+    const drv = document.getElementById('filterDriverSearch')?.value.trim() || '';
+    const slip = document.getElementById('filterTripSlip')?.value.trim() || '';
+    const customNote = document.getElementById('exportCustomNote')?.value.trim() || '';
+
+    const activeFilters = [];
+    if (vType) activeFilters.push(`Type: ${vType}`);
+    if (selectedFilterPlates.size > 0) {
+        const list = Array.from(selectedFilterPlates);
+        activeFilters.push(`Plates: ${list.length <= 5 ? list.join(', ') : `${list.length} selected`}`);
+    }
+    if (drv) activeFilters.push(`Operator/Driver: "${drv}"`);
+    if (slip) activeFilters.push(`Trip Slip: "${slip}"`);
+    if (isGroupedByPlate) activeFilters.push('Mode: Summarized by Plate');
+
+    const preparedBy = (currentUser && (currentUser.fullName || currentUser.username)) || 'Staff';
+
+    return {
+        tabLabel: getTabLabel(currentSummaryTab),
+        dateFrom: fFrom || '—',
+        dateTo: fTo || '—',
+        dateRangeLabel,
+        dateBasis,
+        fileDateSlug,
+        filtersText: activeFilters.length ? activeFilters.join(' | ') : 'None (All Matching Units)',
+        customNote,
+        preparedBy,
+        generatedAt: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+    };
+}
+
 function openExportModal() {
+    const meta = getExportMetadata();
     const note = document.getElementById('exportActiveTabNote');
-    if (note) note.innerText = `Active Tab: ${getTabLabel(currentSummaryTab)}`;
+    if (note) note.innerText = `Tab: ${meta.tabLabel} • ${meta.dateRangeLabel}`;
+
+    const preview = document.getElementById('exportMetaPreview');
+    if (preview) {
+        preview.innerHTML = `
+            <div class="row g-1">
+                <div class="col-md-6"><strong class="text-info">Period Covered:</strong> ${sanitizeHTML(meta.dateRangeLabel)} <span class="text-secondary">(${sanitizeHTML(meta.dateBasis)})</span></div>
+                <div class="col-md-6"><strong class="text-info">Category Tab:</strong> ${sanitizeHTML(meta.tabLabel)}</div>
+                <div class="col-md-6"><strong class="text-info">Filters:</strong> ${sanitizeHTML(meta.filtersText)}</div>
+                <div class="col-md-6"><strong class="text-info">Prepared By:</strong> ${sanitizeHTML(meta.preparedBy)}</div>
+            </div>`;
+    }
+
     const modal = document.getElementById('exportOptionsModal');
     (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
 }
 
-function toggleExportColumns(c) { document.querySelectorAll('.export-col-check').forEach(e => e.checked = c); }
+function toggleExportColumns(c) {
+    document.querySelectorAll('.export-col-check').forEach(e => e.checked = c);
+}
+
+function applyExportPreset(preset) {
+    if (preset === 'all') { toggleExportColumns(true); return; }
+    const presetIndices = {
+        financial: new Set([COL.DATEREC, COL.PLATE, COL.TRIPSLIP, COL.DRIVER, COL.GROSS, COL.FUEL, COL.SUBTOTAL, COL.PAKYAW, COL.TOTALNET]),
+        audit: new Set([COL.DATEREC, COL.PLATE, COL.ORNO, COL.TRIPSLIP, COL.DRIVER, COL.REMARK, COL.GROSS, COL.SUBTOTAL, COL.PAKYAW, COL.MGTFEE, COL.CBU, COL.TIRE, COL.LOAN, COL.OTHERS, COL.TOTALNET]),
+        fuel: new Set([COL.DATEREC, COL.PLATE, COL.TRIPSLIP, COL.DRIVER, COL.ROUTE, COL.GROSS, COL.FUEL, COL.TOTALNET])
+    };
+    const allowed = presetIndices[preset] || new Set();
+    document.querySelectorAll('.export-col-check').forEach(cb => {
+        const colDef = EXPORT_COLUMNS[Number(cb.value)];
+        cb.checked = !!(colDef && allowed.has(colDef.idx));
+    });
+}
+
+function formatExportCellValue(colDef, rawVal, forCsv = false) {
+    if (rawVal === null || rawVal === undefined || rawVal === '') return '';
+    if (colDef.idx === COL.DATEREC) {
+        const dt = new Date(rawVal);
+        return isNaN(dt.getTime()) ? String(rawVal) : fmtDateYMD(dt);
+    }
+    if (colDef.idx === COL.TIMESTAMP) {
+        const dt = new Date(rawVal);
+        return isNaN(dt.getTime()) ? String(rawVal) : dt.toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+    if (colDef.key) {
+        const num = Number(rawVal) || 0;
+        if (forCsv) return num === 0 ? '' : num.toFixed(2);
+        return num === 0 ? '' : num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    return String(rawVal);
+}
+
+function buildExportSections(rows) {
+    const sections = [];
+    if (currentSummaryTab === 'all') {
+        CATEGORY_META.forEach(meta => {
+            const catRows = rows.filter(r => classifyTripSlip(r) === meta.key);
+            if (catRows.length > 0) {
+                const ordered = sortRowArray(isGroupedByPlate ? summarizeByPlate(catRows) : [...catRows]);
+                sections.push({ title: meta.shortLabel, rawCount: catRows.length, rows: ordered });
+            }
+        });
+    } else {
+        const ordered = sortRowArray(isGroupedByPlate ? summarizeByPlate(rows) : [...rows]);
+        sections.push({ title: '', rawCount: rows.length, rows: ordered });
+    }
+    return sections;
+}
 
 async function exportSummaryData() {
     const d = await getFilteredDataForExport();
@@ -1019,37 +1206,78 @@ async function exportSummaryData() {
 
     const idx = [];
     document.querySelectorAll('.export-col-check:checked').forEach(e => idx.push(Number(e.value)));
-    if (idx.length === 0) { showAlert("Select column"); return; }
+    if (idx.length === 0) { showAlert("Please select at least one column."); return; }
 
     const activeCols = EXPORT_COLUMNS.filter(c => !isGroupedByPlate || !c.hideInGroup);
     const finalIdx = idx.filter(i => activeCols.some(ac => ac.idx === EXPORT_COLUMNS[i].idx));
-    const h = finalIdx.map(i => EXPORT_COLUMNS[i].label);
+    const meta = getExportMetadata();
+    const includeMeta = document.getElementById('optCsvIncludeMeta')?.checked !== false;
+    const sections = buildExportSections(d);
 
-    let dataToExport = isGroupedByPlate ? summarizeByPlate(d) : d;
-    if (currentSummaryTab === 'all' && !isGroupedByPlate) {
-        const ordered = [];
-        CATEGORY_META.forEach(meta => {
-            ordered.push(...dataToExport.filter(r => classifyTripSlip(r) === meta.key));
-        });
-        dataToExport = ordered;
+    const escCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const lines = [];
+
+    if (includeMeta) {
+        lines.push([escCsv("ISABEL TRANSPORT COOPERATIVE — REMITTANCE SUMMARY")].join(","));
+        lines.push([escCsv("Address"), escCsv(ITC_ADDRESS)].join(","));
+        lines.push([escCsv("Category Tab"), escCsv(meta.tabLabel), escCsv("Date Range"), escCsv(`${meta.dateRangeLabel} (${meta.dateBasis})`)].join(","));
+        lines.push([escCsv("Date From"), escCsv(meta.dateFrom), escCsv("Date To"), escCsv(meta.dateTo)].join(","));
+        lines.push([escCsv("Filters"), escCsv(meta.filtersText), escCsv("Total Records"), escCsv(d.length)].join(","));
+        lines.push([escCsv("Prepared By"), escCsv(meta.preparedBy), escCsv("Generated On"), escCsv(meta.generatedAt)].join(","));
+        if (meta.customNote) lines.push([escCsv("Note"), escCsv(meta.customNote)].join(","));
+        lines.push("");
     }
 
-    const r = dataToExport.map(x => finalIdx.map(i => `"${String(x[EXPORT_COLUMNS[i].idx] || "").replace(/"/g, '""')}"`));
-    const g = {};
-    finalIdx.forEach(i => g[i] = 0);
-    dataToExport.forEach(x => finalIdx.forEach(i => { const c = EXPORT_COLUMNS[i]; if (c.key) g[i] += Number(x[c.idx] || 0); }));
-    const tr = finalIdx.map((i, n) => n === 0 ? '"TOTAL"' : (EXPORT_COLUMNS[i].key ? `"${g[i]}"` : '""'));
+    lines.push(finalIdx.map(i => escCsv(EXPORT_COLUMNS[i].label)).join(","));
 
-    let csv = h.join(",") + "\r\n";
-    r.forEach(x => csv += x.join(",") + "\r\n");
-    csv += tr.join(",") + "\r\n";
+    const grandSums = {};
+    finalIdx.forEach(i => grandSums[i] = 0);
 
-    const slug = currentSummaryTab.replace(/[^a-z0-9_]/gi, '_');
-    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+    sections.forEach(sec => {
+        if (sec.title && includeMeta) {
+            lines.push(escCsv(`--- ${sec.title.toUpperCase()} (${sec.rawCount}) ---`));
+        }
+        const secSums = {};
+        finalIdx.forEach(i => secSums[i] = 0);
+
+        sec.rows.forEach(r => {
+            const cells = finalIdx.map(i => {
+                const c = EXPORT_COLUMNS[i];
+                if (c.key) {
+                    const num = Number(r[c.idx]) || 0;
+                    grandSums[i] += num;
+                    secSums[i] += num;
+                }
+                return escCsv(formatExportCellValue(c, r[c.idx], true));
+            });
+            lines.push(cells.join(","));
+        });
+
+        if (sec.title && includeMeta) {
+            const subLine = finalIdx.map((i, n) => {
+                const c = EXPORT_COLUMNS[i];
+                if (n === 0) return escCsv(`${sec.title} Subtotal`);
+                return c.key ? escCsv(secSums[i].toFixed(2)) : '""';
+            });
+            lines.push(subLine.join(","));
+        }
+    });
+
+    const totalLine = finalIdx.map((i, n) => {
+        const c = EXPORT_COLUMNS[i];
+        if (n === 0) return escCsv("GRAND TOTAL");
+        return c.key ? escCsv(grandSums[i].toFixed(2)) : '""';
+    });
+    lines.push(totalLine.join(","));
+
+    const tabSlug = meta.tabLabel.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+    const filename = `ITC_Summary_${tabSlug}_${meta.fileDateSlug}.csv`;
+
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const l = document.createElement("a");
     l.setAttribute("href", url);
-    l.setAttribute("download", `remittance_${slug}_export.csv`);
+    l.setAttribute("download", filename);
     document.body.appendChild(l);
     l.click();
     document.body.removeChild(l);
@@ -1063,33 +1291,111 @@ async function printSummaryData() {
 
     const idx = [];
     document.querySelectorAll('.export-col-check:checked').forEach(e => idx.push(Number(e.value)));
-    if (idx.length === 0) { showAlert("Select column"); return; }
+    if (idx.length === 0) { showAlert("Please select at least one column."); return; }
 
     const activeCols = EXPORT_COLUMNS.filter(c => !isGroupedByPlate || !c.hideInGroup);
-    const finalIdx = idx.filter(i => activeCols.some(ac => ac.idx === EXPORT_COLUMNS[i].idx));
+    let finalIdx = idx.filter(i => activeCols.some(ac => ac.idx === EXPORT_COLUMNS[i].idx));
 
-    const sections = [];
-    if (currentSummaryTab === 'all') {
-        CATEGORY_META.forEach(meta => {
-            const catRows = d.filter(r => classifyTripSlip(r) === meta.key);
-            if (catRows.length > 0) {
-                sections.push({ title: meta.shortLabel, rows: isGroupedByPlate ? summarizeByPlate(catRows) : catRows });
+    const hideEmpty = document.getElementById('optHideEmptyCols')?.checked === true;
+    const showKpiBox = document.getElementById('optIncludeSummaryBox')?.checked !== false;
+    const showSignatories = document.getElementById('optIncludeSignatories')?.checked !== false;
+    const paperSize = document.getElementById('exportPaperSize')?.value || 'A4 landscape';
+    const meta = getExportMetadata();
+    const sections = buildExportSections(d);
+
+    // Auto-hide numeric columns whose total across all rows is 0 (always keep Gross & Total Net)
+    if (hideEmpty) {
+        const colHasNonZero = {};
+        finalIdx.forEach(i => {
+            const c = EXPORT_COLUMNS[i];
+            if (!c.key || c.idx === COL.GROSS || c.idx === COL.TOTALNET) {
+                colHasNonZero[i] = true;
+            } else {
+                colHasNonZero[i] = d.some(r => Math.abs(Number(r[c.idx]) || 0) > 0.001);
             }
         });
-    } else {
-        sections.push({ title: '', rows: isGroupedByPlate ? summarizeByPlate(d) : d });
+        const pruned = finalIdx.filter(i => colHasNonZero[i]);
+        if (pruned.length > 0) finalIdx = pruned;
     }
 
-    let h = `<html><head><title>Print Report</title><style>@page{size:landscape;margin:5mm;}body{font-family:sans-serif;font-size:10px;color:#000;background:#fff;}table{width:auto;border-collapse:collapse;margin:0 auto;}th,td{border:1px solid #000;padding:4px 6px;white-space:nowrap;}th{background:#e2effa;color:#000;}.sec-hdr td{background:#dbeafe;font-weight:bold;text-align:left;}.sub-row td{background:#f1f5f9;font-weight:bold;}.text-end{text-align:right}h3,p{margin:5px 0;text-align:center;}</style></head><body>`;
-    h += `<h3>ISABEL TRANSPORT COOPERATIVE — Remittance Report (${sanitizeHTML(getTabLabel(currentSummaryTab))})</h3><p>Generated: ${new Date().toLocaleString()} | Records: ${d.length}</p>`;
-    h += `<table><thead><tr>${finalIdx.map(i => `<th>${EXPORT_COLUMNS[i].label}</th>`).join('')}</tr></thead><tbody>`;
+    // KPI totals
+    let totGrossPakyaw = 0, totExp = 0, totNet = 0;
+    d.forEach(r => {
+        totGrossPakyaw += (Number(r[COL.GROSS]) || 0) + (Number(r[COL.PAKYAW]) || 0);
+        totExp += (Number(r[COL.DISC]) || 0) + (Number(r[COL.TERMINAL]) || 0) + (Number(r[COL.FUEL]) || 0) +
+                  (Number(r[COL.MEALS]) || 0) + (Number(r[COL.REPAIR]) || 0) + (Number(r[COL.OTHERSEXP]) || 0);
+        totNet += (Number(r[COL.TOTALNET]) || 0);
+    });
+
+    const fontSizePx = finalIdx.length > 16 ? 8.5 : (finalIdx.length > 11 ? 9.5 : 10.5);
+
+    let h = `<html><head><title>ITC Remittance Report — ${sanitizeHTML(meta.dateRangeLabel)}</title><style>
+        @page { size: ${paperSize}; margin: 8mm; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: ${fontSizePx}px; color: #111; background: #fff; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .coop-letterhead { display: flex; align-items: center; justify-content: center; gap: 14px; border-bottom: 2px solid #0369a1; padding-bottom: 8px; margin-bottom: 8px; }
+        .coop-letterhead img { height: 54px; width: auto; object-fit: contain; }
+        .coop-letterhead-text { text-align: center; }
+        .coop-letterhead-text h2 { margin: 0; font-size: 16px; letter-spacing: 0.6px; color: #0f172a; font-weight: 800; }
+        .coop-letterhead-text .addr { margin: 1px 0 3px; font-size: 10px; color: #475569; }
+        .coop-letterhead-text .report-title { margin: 0; font-size: 11.5px; font-weight: bold; color: #0369a1; text-transform: uppercase; }
+        .meta-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px 10px; margin-bottom: 8px; font-size: 9.5px; }
+        .meta-grid span strong { color: #0f172a; }
+        .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+        .kpi-box { border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px; background: #f8fafc; }
+        .kpi-box .lbl { font-size: 8px; text-transform: uppercase; color: #475569; font-weight: bold; }
+        .kpi-box .val { font-size: 12px; font-weight: bold; margin-top: 2px; color: #0f172a; }
+        .kpi-inc { background: #ecfdf5; border-color: #6ee7b7; } .kpi-inc .val { color: #065f46; }
+        .kpi-exp { background: #fff1f2; border-color: #fda4af; } .kpi-exp .val { color: #9f1239; }
+        .kpi-net { background: #f0f9ff; border-color: #7dd3fc; } .kpi-net .val { color: #075985; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { display: table-header-group; }
+        tfoot { display: table-footer-group; }
+        th, td { border: 1px solid #64748b; padding: 3px 5px; white-space: nowrap; }
+        th { background: #e2effa; color: #0f172a; font-weight: bold; text-transform: uppercase; font-size: ${Math.max(8, fontSizePx - 0.5)}px; }
+        .sec-hdr td { background: #dbeafe; font-weight: bold; text-align: left; color: #0f172a; padding: 4px 6px; }
+        .sub-row td { background: #f1f5f9; font-weight: bold; }
+        .grand-row td { background: #e2effa; font-weight: bold; border-top: 2px solid #0369a1; }
+        .text-end { text-align: right; }
+        .signatories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 22px; page-break-inside: avoid; font-size: 10px; }
+        .sig-block { text-align: center; }
+        .sig-line { border-top: 1px solid #111; margin-top: 28px; padding-top: 4px; font-weight: bold; }
+        .sig-role { font-size: 9px; color: #475569; }
+    </style></head><body>`;
+
+    h += `<div class="coop-letterhead">
+        <img src="${ITC_LOGO_URL}" alt="ITC Logo" onerror="this.style.display='none'"/>
+        <div class="coop-letterhead-text">
+            <h2>ISABEL TRANSPORT COOPERATIVE</h2>
+            <div class="addr">${sanitizeHTML(ITC_ADDRESS)}</div>
+            <div class="report-title">Remittance Summary Report — ${sanitizeHTML(meta.tabLabel)}${meta.customNote ? ` (${sanitizeHTML(meta.customNote)})` : ''}</div>
+        </div>
+    </div>`;
+
+    h += `<div class="meta-grid">
+        <span><strong>Date Covered:</strong> ${sanitizeHTML(meta.dateRangeLabel)} (${sanitizeHTML(meta.dateBasis)})</span>
+        <span><strong>Filters:</strong> ${sanitizeHTML(meta.filtersText)}</span>
+        <span><strong>Records:</strong> ${d.length.toLocaleString()}</span>
+        <span><strong>Prepared By:</strong> ${sanitizeHTML(meta.preparedBy)}</span>
+        <span><strong>Printed On:</strong> ${sanitizeHTML(meta.generatedAt)}</span>
+    </div>`;
+
+    if (showKpiBox) {
+        h += `<div class="kpi-strip">
+            <div class="kpi-box"><div class="lbl">Total Entries</div><div class="val">${d.length.toLocaleString()}</div></div>
+            <div class="kpi-box kpi-inc"><div class="lbl">Gross + Pakyaw</div><div class="val">${fmtPeso(totGrossPakyaw)}</div></div>
+            <div class="kpi-box kpi-exp"><div class="lbl">Total Expenses</div><div class="val">${fmtPeso(totExp)}</div></div>
+            <div class="kpi-box kpi-net"><div class="lbl">Net Remittance</div><div class="val">${fmtPeso(totNet)}</div></div>
+        </div>`;
+    }
+
+    h += `<table><thead><tr>${finalIdx.map(i => `<th class="${EXPORT_COLUMNS[i].key ? 'text-end' : ''}">${sanitizeHTML(EXPORT_COLUMNS[i].label)}</th>`).join('')}</tr></thead><tbody>`;
 
     const ps = {};
     finalIdx.forEach(i => ps[i] = 0);
 
     sections.forEach(sec => {
         if (sec.title) {
-            h += `<tr class="sec-hdr"><td colspan="${finalIdx.length}">${sanitizeHTML(sec.title.toUpperCase())} (${sec.rows.length})</td></tr>`;
+            h += `<tr class="sec-hdr"><td colspan="${finalIdx.length}">${sanitizeHTML(sec.title.toUpperCase())} (${sec.rawCount} entries)</td></tr>`;
         }
         const secSums = {};
         finalIdx.forEach(i => secSums[i] = 0);
@@ -1098,16 +1404,13 @@ async function printSummaryData() {
             h += "<tr>";
             finalIdx.forEach(i => {
                 const c = EXPORT_COLUMNS[i];
-                let v = r[c.idx] || "";
                 if (c.key) {
-                    const num = Number(v) || 0;
+                    const num = Number(r[c.idx]) || 0;
                     ps[i] += num;
                     secSums[i] += num;
-                    v = num === 0 ? "" : num.toLocaleString('en-US', { minimumFractionDigits: 2 });
-                } else {
-                    v = sanitizeHTML(String(v));
                 }
-                h += `<td class="${c.key ? 'text-end' : ''}">${v}</td>`;
+                const disp = sanitizeHTML(formatExportCellValue(c, r[c.idx], false));
+                h += `<td class="${c.key ? 'text-end' : ''}">${disp}</td>`;
             });
             h += "</tr>";
         });
@@ -1123,20 +1426,34 @@ async function printSummaryData() {
         }
     });
 
-    h += `<tr style="font-weight:bold;background:#e2effa;">`;
+    h += `<tr class="grand-row">`;
     finalIdx.forEach((i, n) => {
         const c = EXPORT_COLUMNS[i];
-        let v = c.key ? ps[i].toLocaleString('en-US', { minimumFractionDigits: 2 }) : (n === 0 ? "GRAND TOTAL" : "");
+        const v = c.key ? ps[i].toLocaleString('en-US', { minimumFractionDigits: 2 }) : (n === 0 ? "GRAND TOTAL" : "");
         h += `<td class="${c.key ? 'text-end' : ''}">${v}</td>`;
     });
+    h += `</tr></tbody></table>`;
 
-    h += `</tr></tbody></table></body></html>`;
+    if (showSignatories) {
+        h += `<div class="signatories">
+            <div class="sig-block"><div style="text-align:left;">Prepared by:</div><div class="sig-line">${sanitizeHTML(meta.preparedBy)}</div><div class="sig-role">Encoder / Staff</div></div>
+            <div class="sig-block"><div style="text-align:left;">Checked / Verified by:</div><div class="sig-line">Marilyn M. Tabucanon</div><div class="sig-role">Treasurer</div></div>
+            <div class="sig-block"><div style="text-align:left;">Approved by:</div><div class="sig-line">Abemelic P. Aguilar</div><div class="sig-role">General Manager</div></div>
+        </div>`;
+    }
+
+    h += `</body></html>`;
+
     const w = window.open('', '_blank');
     w.document.write(h);
     w.document.close();
-    w.print();
+    setTimeout(() => { w.focus(); w.print(); }, 350);
     bootstrap.Modal.getInstance(document.getElementById('exportOptionsModal')).hide();
 }
+
+/* ============================================================================
+ * EDIT & DELETE REMITTANCE MODAL HANDLERS
+ * ============================================================================ */
 
 function getFormData(p) {
     const v = (k) => {
