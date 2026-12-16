@@ -2,70 +2,354 @@
 <html data-bs-theme="dark">
 <head>
 <meta charset="utf-8"/>
-<title>Statistic Report — Isabel Transport Cooperative</title>
+<title>Fleet Management Statistics — Isabel Transport Cooperative</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link href="css/style.css" rel="stylesheet"/>
+<style>
+/* --- FLEET STATISTIC REPORT WORKSPACE --- */
+.report-hero {
+    background: var(--hero-grad, linear-gradient(125deg, #16324a 0%, #153a35 54%, #3d212b 100%));
+    border: 1px solid rgba(125, 211, 252, 0.30);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+}
+.report-hero::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: var(--tri-line, linear-gradient(90deg, #7dd3fc 0%, #86efac 50%, #fda4af 100%));
+    opacity: 0.75;
+}
+.report-kpi-card {
+    border-radius: 11px;
+    padding: 12px 14px;
+    height: 100%;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.report-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.report-kpi-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+.report-kpi-value {
+    font-size: 1.28rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 3px;
+}
+.report-kpi-sub {
+    font-size: 0.75rem;
+    opacity: 0.85;
+}
+.deduction-pill-box {
+    border: 1px solid var(--group-border);
+    background: rgba(15, 25, 36, 0.5);
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+}
+.deduction-pill-lbl {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--muted-text);
+    font-weight: 700;
+}
+.deduction-pill-val {
+    font-size: 0.98rem;
+    font-weight: 800;
+    margin-top: 2px;
+}
+
+/* Light Mode Refinements */
+[data-bs-theme="light"] .deduction-pill-box {
+    background: #f8fbfe;
+    border-color: #cbd5e1;
+}
+[data-bs-theme="light"] .deduction-pill-lbl {
+    color: #475569;
+}
+[data-bs-theme="light"] #vehicleReportTableFooter td {
+    background-color: #e2effa !important;
+    color: #0f172a !important;
+    border-top: 2px solid #0284c7 !important;
+}
+</style>
 </head>
 <body>
 <div class="container-fluid page-content">
 
 <div id="reportsPage" class="mt-3 pb-4">
-<div class="card mb-3"><div class="card-body">
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
-    <h4 class="mb-0 text-info">Statistic Report <small class="text-secondary fs-6" id="reportSourceTag"></small></h4>
-    <div class="d-flex gap-2 mt-2 mt-md-0 no-print">
-        <select id="reportDateType" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:140px;" onchange="loadReportData()"><option value="daterec" selected>By Date Rec</option><option value="timestamp">By Timestamp</option></select>
-        <select id="reportMonth" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:130px;" onchange="loadReportData()">
-            <option value="">All Months</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">Jun</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
-        </select>
-        <select id="reportYear" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:100px;" onchange="loadReportData()"></select>
-        <button class="btn btn-sm btn-info text-dark" onclick="loadReportData()">Refresh</button>
-        <button class="btn btn-sm btn-outline-danger ms-2" onclick="window.print()">📄 PDF / Print</button>
+    <!-- Hero Header & Global Scope Filters -->
+    <div class="report-hero p-3 mb-3 shadow-sm">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h4 class="mb-0 fw-bold text-light">📊 Fleet Management Statistic Report <small class="text-secondary fs-6" id="reportSourceTag"></small></h4>
+                <small class="text-secondary">Comprehensive fleet revenue, fuel efficiency, garage maintenance, route utilization &amp; driver performance</small>
+            </div>
+            <div class="d-flex flex-wrap gap-2 no-print">
+                <button class="btn btn-sm btn-outline-info fw-bold" onclick="loadReportData()">🔄 Refresh</button>
+                <button class="btn btn-sm btn-outline-success fw-bold" onclick="exportFleetReportCsv()">⬇️ Export CSV</button>
+                <button class="btn btn-sm btn-success fw-bold" onclick="printFleetReport()">🖨️ Print Official Report</button>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="row g-2 align-items-center pt-2 border-top border-secondary no-print">
+            <div class="col-6 col-md-auto">
+                <select id="reportDateType" class="form-select form-select-sm bg-dark text-light border-secondary" onchange="loadReportData()">
+                    <option value="daterec" selected>By Date Rec</option>
+                    <option value="timestamp">By Timestamp</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-auto">
+                <select id="reportMonth" class="form-select form-select-sm bg-dark text-light border-secondary" onchange="loadReportData()">
+                    <option value="">All Months (Full Year)</option>
+                    <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                    <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                    <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                    <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-auto">
+                <select id="reportYear" class="form-select form-select-sm bg-dark text-light border-secondary" onchange="loadReportData()"></select>
+            </div>
+            <div class="col-6 col-md-auto">
+                <select id="reportFleetType" class="form-select form-select-sm bg-dark text-light border-secondary" onchange="loadReportData()">
+                    <option value="all" selected>All Registered Units</option>
+                    <option value="bus_van">Bus &amp; Van (PUV Fleet)</option>
+                    <option value="Bus">Bus Only</option>
+                    <option value="Van">Van Only</option>
+                    <option value="Truck">Truck Only</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-auto">
+                <select id="reportPlateFilter" class="form-select form-select-sm bg-dark text-light border-secondary" onchange="loadReportData()">
+                    <option value="">All Plates</option>
+                </select>
+            </div>
+            <div class="col-12 col-md ms-md-auto text-md-end">
+                <span id="reportPeriodBadge" class="badge bg-info text-dark">Period: —</span>
+            </div>
+        </div>
     </div>
-</div>
-<div class="row g-3 mb-4 text-center">
-    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-income"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #86efac;">Total Income</h6><h4 id="reportTotalGross" class="fw-bold mb-1">₱ 0.00</h4><div id="momGross"></div></div></div></div>
-    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-expense"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #fda4af;">Total Expenses</h6><h4 id="reportTotalExpenses" class="fw-bold mb-1">₱ 0.00</h4><div id="momExp"></div></div></div></div>
-    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-net"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #7dd3fc;">Net Remittance</h6><h4 id="reportTotalNet" class="fw-bold mb-1">₱ 0.00</h4><div id="momNet"></div></div></div></div>
-    <div class="col-md-3"><div class="card shadow-sm border-0 h-100 stat-card-margin"><div class="card-body"><h6 class="fw-bold text-uppercase mb-1" style="color: #86efac;">Profit Margin</h6><h4 id="reportTotalMargin" class="fw-bold mb-1">0.0%</h4><div id="momMargin"></div></div></div></div>
-</div>
-<div class="row g-3 mb-4">
-    <div class="col-lg-8"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-info">Daily Revenue Trend</div><div class="card-body"><div style="height: 300px; position: relative;"><canvas id="revenueChart"></canvas></div></div></div></div>
-    <div class="col-lg-4"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-info">Expense Breakdown <small class="text-secondary" style="font-weight:normal;font-size:0.8em">(Click for details)</small></div><div class="card-body"><div style="height: 300px; position: relative;"><canvas id="expenseChart"></canvas></div></div></div></div>
-</div>
-<hr class="my-4 border-secondary"/>
-<h5 class="fw-bold mb-3 text-info">Staff &amp; Vehicle Performance</h5>
-<div class="row">
-    <div class="col-lg-5 mb-4"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-light">Top Performing Staff</div><div class="card-body p-0"><div class="table-area" style="max-height: 350px;"><table class="table table-bordered table-dark table-striped table-sm mb-0"><thead class="sticky-header"><tr><th>Staff/Driver</th><th class="text-end">Trips</th><th class="text-end">Income</th><th class="text-end">Fuel</th><th class="text-end">Net</th></tr></thead><tbody id="driverReportTableBody"></tbody></table></div></div></div></div>
-    <div class="col-lg-7 mb-4"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-light">Total Income by Vehicle</div><div class="card-body"><div style="height: 350px; position: relative;"><canvas id="vehiclePerformanceChart"></canvas></div></div></div></div>
-</div>
-<div class="row">
-    <div class="col-lg-12 mb-4"><div class="card shadow-sm h-100"><div class="card-header border-bottom border-secondary fw-bold text-light">Fuel Consumption Analysis</div><div class="card-body"><div style="height: 300px; position: relative;"><canvas id="fuelChart"></canvas></div></div></div></div>
-</div>
-<div class="card shadow-sm mb-4">
-    <div class="card-header border-bottom border-secondary fw-bold d-flex justify-content-between align-items-center">
-        <span class="text-info">Detailed Report per Plate (Financial &amp; Fuel)</span>
-        <div><small class="text-secondary">Tip: High "Fuel %" may indicate inefficiency.</small></div>
+
+    <!-- 6 Executive Fleet Management KPI Cards -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-lg-4 col-xl-2">
+            <div class="card report-kpi-card stat-card-income border-0 shadow-sm">
+                <div class="report-kpi-title" style="color:#86efac;">Operating Revenue</div>
+                <div id="reportTotalGross" class="report-kpi-value text-light">₱ 0.00</div>
+                <div id="momGross" class="report-kpi-sub"></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4 col-xl-2">
+            <div class="card report-kpi-card stat-card-expense border-0 shadow-sm">
+                <div class="report-kpi-title" style="color:#fda4af;">Trip Expenses</div>
+                <div id="reportTotalExpenses" class="report-kpi-value text-light">₱ 0.00</div>
+                <div id="momExp" class="report-kpi-sub"></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4 col-xl-2">
+            <div class="card report-kpi-card stat-card-expense border-0 shadow-sm">
+                <div class="report-kpi-title" style="color:#fda4af;">Garage Maintenance</div>
+                <div id="reportGarageMaint" class="report-kpi-value text-light">₱ 0.00</div>
+                <div id="reportMaintSub" class="report-kpi-sub text-light">0 service logs</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4 col-xl-2">
+            <div class="card report-kpi-card stat-card-net border-0 shadow-sm">
+                <div class="report-kpi-title" style="color:#7dd3fc;">Net Remittance</div>
+                <div id="reportTotalNet" class="report-kpi-value text-light">₱ 0.00</div>
+                <div id="momNet" class="report-kpi-sub"></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4 col-xl-2">
+            <div class="card report-kpi-card stat-card-margin border-0 shadow-sm">
+                <div class="report-kpi-title" style="color:#86efac;">True Fleet Net</div>
+                <div id="reportTrueNet" class="report-kpi-value text-light">₱ 0.00</div>
+                <div id="reportMarginFuelSub" class="report-kpi-sub text-light">Margin: 0.0% • Fuel: 0.0%</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4 col-xl-2">
+            <div class="card report-kpi-card stat-card-net border-0 shadow-sm">
+                <div class="report-kpi-title" style="color:#7dd3fc;">Trips &amp; Fleet Usage</div>
+                <div id="reportTotalTrips" class="report-kpi-value text-light">0 Trips</div>
+                <div id="reportUsageSub" class="report-kpi-sub text-light">0/0 units • 0 km</div>
+            </div>
+        </div>
     </div>
-    <div class="card-body p-0"><div class="table-area" style="max-height: 500px;"><table class="table table-bordered table-dark table-striped table-sm mb-0"><thead class="sticky-header"><tr><th>Plate No.</th><th class="text-end">Trips</th><th class="text-end">Gross Income</th><th class="text-end text-success">Pakyaw</th><th class="text-end text-info">Avg Net/Trip</th><th class="text-end text-warning">Avg Fuel/Trip</th><th class="text-end text-danger">Fuel Cost</th><th class="text-end">Fuel % (Gross+Pakyaw)</th><th class="text-end text-info fw-bold">Net Remittance</th></tr></thead><tbody id="vehicleReportTableBody"></tbody><tfoot id="vehicleReportTableFooter" class="fw-bold bg-dark"></tfoot></table></div></div>
-</div>
-</div></div>
+
+    <!-- Cooperative Capital Build-Up & Deductions Strip -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-header border-bottom border-secondary py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fw-bold text-info small text-uppercase">🏦 Cooperative Deductions &amp; Fund Collections</span>
+            <small class="text-secondary" id="reportNonTripNote">Includes CBU, Tire Fund, Loan Amortization, Management Fee &amp; Cash-In/Expense adjustments</small>
+        </div>
+        <div class="card-body py-2">
+            <div class="row g-2">
+                <div class="col-6 col-md-4 col-lg-2"><div class="deduction-pill-box"><div class="deduction-pill-lbl">Management Fee</div><div id="dedMgtFee" class="deduction-pill-val text-info">₱ 0.00</div></div></div>
+                <div class="col-6 col-md-4 col-lg-2"><div class="deduction-pill-box"><div class="deduction-pill-lbl">CBU (Share Capital)</div><div id="dedCbu" class="deduction-pill-val text-success">₱ 0.00</div></div></div>
+                <div class="col-6 col-md-4 col-lg-2"><div class="deduction-pill-box"><div class="deduction-pill-lbl">Tire Reserve</div><div id="dedTire" class="deduction-pill-val text-warning">₱ 0.00</div></div></div>
+                <div class="col-6 col-md-4 col-lg-2"><div class="deduction-pill-box"><div class="deduction-pill-lbl">Loan Amortization</div><div id="dedLoan" class="deduction-pill-val text-danger">₱ 0.00</div></div></div>
+                <div class="col-6 col-md-4 col-lg-2"><div class="deduction-pill-box"><div class="deduction-pill-lbl">Other Deductions</div><div id="dedOthers" class="deduction-pill-val text-light">₱ 0.00</div></div></div>
+                <div class="col-6 col-md-4 col-lg-2"><div class="deduction-pill-box"><div class="deduction-pill-lbl">Total Funds Collected</div><div id="dedTotal" class="deduction-pill-val text-info">₱ 0.00</div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 1: Revenue Trend + Expense Breakdown (incl. Garage Maint) -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header border-bottom border-secondary fw-bold text-info d-flex justify-content-between align-items-center">
+                    <span>Revenue, Net Remittance &amp; Expense Trend</span>
+                    <button class="btn btn-sm btn-outline-secondary py-0 px-2 no-print" onclick="printSingleChart('revenueChart', 'Revenue, Net & Expense Trend')">🖨️ Chart</button>
+                </div>
+                <div class="card-body"><div style="height: 290px; position: relative;"><canvas id="revenueChart"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header border-bottom border-secondary fw-bold text-info d-flex justify-content-between align-items-center">
+                    <span>Total Cost Breakdown <small class="text-secondary fw-normal">(Click slice)</small></span>
+                    <button class="btn btn-sm btn-outline-secondary py-0 px-2 no-print" onclick="printSingleChart('expenseChart', 'Fleet Cost Breakdown')">🖨️ Chart</button>
+                </div>
+                <div class="card-body"><div style="height: 290px; position: relative;"><canvas id="expenseChart"></canvas></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Route & Revenue Mix + Driver Leaderboard -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header border-bottom border-secondary fw-bold text-info d-flex justify-content-between align-items-center">
+                    <span>Route &amp; Charter Revenue Distribution</span>
+                    <button class="btn btn-sm btn-outline-secondary py-0 px-2 no-print" onclick="printSingleChart('routeChart', 'Route & Charter Revenue')">🖨️ Chart</button>
+                </div>
+                <div class="card-body"><div style="height: 310px; position: relative;"><canvas id="routeChart"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header border-bottom border-secondary fw-bold text-info d-flex justify-content-between align-items-center">
+                    <span>Top Performing Drivers / Operators</span>
+                    <span class="badge bg-secondary" id="driverCountBadge">0 Drivers</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-area" style="max-height: 335px;">
+                        <table class="table table-bordered table-dark table-striped table-sm mb-0">
+                            <thead class="sticky-header">
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Staff / Driver</th>
+                                    <th class="text-end">Trips</th>
+                                    <th class="text-end text-success">Income</th>
+                                    <th class="text-end text-danger">Fuel</th>
+                                    <th class="text-end">Fuel %</th>
+                                    <th class="text-end text-info">Net Remit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="driverReportTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 3: Income vs Net by Vehicle + Fuel & Garage Maint Cost by Vehicle -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header border-bottom border-secondary fw-bold text-info d-flex justify-content-between align-items-center">
+                    <span>Income vs. Net Remittance by Vehicle</span>
+                    <button class="btn btn-sm btn-outline-secondary py-0 px-2 no-print" onclick="printSingleChart('vehiclePerformanceChart', 'Income vs Net by Vehicle')">🖨️ Chart</button>
+                </div>
+                <div class="card-body"><div style="height: 330px; position: relative;"><canvas id="vehiclePerformanceChart"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header border-bottom border-secondary fw-bold text-info d-flex justify-content-between align-items-center">
+                    <span>Fuel &amp; Garage Maintenance Cost by Vehicle</span>
+                    <button class="btn btn-sm btn-outline-secondary py-0 px-2 no-print" onclick="printSingleChart('fuelChart', 'Fuel & Maintenance Cost by Vehicle')">🖨️ Chart</button>
+                </div>
+                <div class="card-body"><div style="height: 330px; position: relative;"><canvas id="fuelChart"></canvas></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Fleet Performance & Efficiency Table per Plate -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header border-bottom border-secondary fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <span class="text-info">Detailed Fleet Performance &amp; Cost Efficiency per Plate</span>
+                <small class="text-secondary d-block fw-normal">Combines Trip Revenue, Fuel Efficiency %, Garage Maintenance Spend, True Fleet Net &amp; PMS Status</small>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2 no-print">
+                <input id="plateTableSearch" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Search plate or driver..." style="width:170px;" oninput="filterPlateReportRows()"/>
+                <button class="btn btn-sm btn-outline-success py-1 px-2" onclick="exportFleetReportCsv()">⬇️ Plate CSV</button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-area" style="max-height: 520px;">
+                <table class="table table-bordered table-dark table-striped table-hover table-sm mb-0" id="fleetDetailTable">
+                    <thead class="sticky-header">
+                        <tr>
+                            <th>Plate No.</th>
+                            <th>Type</th>
+                            <th>Assigned Driver</th>
+                            <th class="text-end">Trips</th>
+                            <th class="text-end text-info">Est. Km</th>
+                            <th class="text-end text-success">Gross</th>
+                            <th class="text-end text-success">Pakyaw</th>
+                            <th class="text-end text-danger">Fuel Cost</th>
+                            <th class="text-end">Fuel %</th>
+                            <th class="text-end text-danger">Garage Maint.</th>
+                            <th class="text-end text-info">Net Remit</th>
+                            <th class="text-end text-success">True Fleet Net</th>
+                            <th class="text-end text-warning">Avg Net/Trip</th>
+                            <th class="text-center">PMS Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vehicleReportTableBody"></tbody>
+                    <tfoot id="vehicleReportTableFooter" class="fw-bold"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Expense Breakdown Modal -->
 <div class="modal fade" id="expenseDetailModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content bg-dark text-light border-secondary">
-<div class="modal-header border-secondary"><h5 class="modal-title" id="edTitle"></h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
-<div class="modal-body"><div class="table-responsive"><table class="table table-sm table-dark table-striped"><thead><tr><th>Rank</th><th>Plate</th><th class="text-end">Amount</th></tr></thead><tbody id="edBody"></tbody></table></div></div>
+<div class="modal-header border-secondary"><h5 class="modal-title text-info" id="edTitle"></h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><div class="table-responsive"><table class="table table-sm table-dark table-striped mb-0"><thead><tr><th>Rank</th><th>Plate</th><th class="text-end">Amount</th><th class="text-end">Share</th></tr></thead><tbody id="edBody"></tbody></table></div></div>
 </div></div></div>
 </div>
 
 <script src="js/core.js"></script>
 <script>
+const ITC_LOGO_URL = 'https://i.imghippo.com/files/wqL8436kA.png';
+const ITC_ADDRESS = 'Pingag 2, Brgy. Matlang, Isabel, Leyte';
+const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const PMS_REGEX = /pms|change\s*oil|oil\s*(&|and)?\s*filter|engine\s*oil|preventive/i;
+
 let currentReportRows = [];
-let revenueChartInstance = null, expenseChartInstance = null, vehiclePerformanceChartInstance = null, fuelChartInstance = null;
+let currentMaintRowsPeriod = [];
+let lastReportSnapshot = null;
+let revenueChartInstance = null, expenseChartInstance = null, routeChartInstance = null, vehiclePerformanceChartInstance = null, fuelChartInstance = null;
 
 function getTriToneReportPalette() {
     const isLight = document.documentElement.getAttribute('data-bs-theme') === 'light';
@@ -78,7 +362,10 @@ function getTriToneReportPalette() {
         expenseLine: '#e11d48',
         fuelFill: 'rgba(253, 164, 175, 0.78)',
         fuelBorder: '#e11d48',
-        doughnutSlices: ['#60a5fa', '#34d399', '#fb7185', '#38bdf8', '#f43f5e', '#6ee7b7'],
+        maintFill: 'rgba(251, 191, 36, 0.75)',
+        maintBorder: '#d97706',
+        doughnutSlices: ['#60a5fa', '#34d399', '#fb7185', '#38bdf8', '#f43f5e', '#6ee7b7', '#fbbf24'],
+        routeSlices: ['#38bdf8', '#34d399', '#fb7185', '#818cf8', '#fbbf24', '#2dd4bf'],
         doughnutBorder: '#ffffff',
         gridColor: 'rgba(148, 163, 184, 0.25)',
         tickColor: '#475569'
@@ -91,7 +378,10 @@ function getTriToneReportPalette() {
         expenseLine: '#fda4af',
         fuelFill: 'rgba(253, 164, 175, 0.74)',
         fuelBorder: '#fda4af',
-        doughnutSlices: ['#93c5fd', '#6ee7b7', '#fda4af', '#7dd3fc', '#fb7185', '#a7f3d0'],
+        maintFill: 'rgba(253, 224, 71, 0.68)',
+        maintBorder: '#fbbf24',
+        doughnutSlices: ['#93c5fd', '#6ee7b7', '#fda4af', '#7dd3fc', '#fb7185', '#a7f3d0', '#fde68a'],
+        routeSlices: ['#7dd3fc', '#86efac', '#fda4af', '#c4b5fd', '#fde68a', '#5eead4'],
         doughnutBorder: '#172536',
         gridColor: 'rgba(148, 163, 184, 0.14)',
         tickColor: '#cbd5e1'
@@ -100,107 +390,339 @@ function getTriToneReportPalette() {
 
 function initReportYearFilter() {
     const c = new Date().getFullYear();
-    let y = '<option value="">All Years</option>';
+    let y = '';
     for (let i = c; i >= 2024; i--) y += `<option value="${i}">${i}</option>`;
     document.getElementById('reportYear').innerHTML = y;
     document.getElementById('reportYear').value = c;
+    document.getElementById('reportMonth').value = String(new Date().getMonth() + 1);
+}
+
+function populateReportPlateDropdown(vehicles) {
+    const sel = document.getElementById('reportPlateFilter');
+    if (!sel) return;
+    const prev = sel.value;
+    const plates = Array.from(new Set((vehicles || []).map(v => String(v[1] || '').trim()).filter(Boolean))).sort();
+    sel.innerHTML = '<option value="">All Plates</option>' +
+        plates.map(p => `<option value="${sanitizeHTML(p)}">${sanitizeHTML(p)}</option>`).join('');
+    if (plates.includes(prev)) sel.value = prev;
+}
+
+function computeUnitPmsStatus(lastPmsDate, lastPmsOdo, latestOdo) {
+    if (!lastPmsDate && lastPmsOdo === 0) return { code: 'none', label: 'No Log', badge: '<span class="badge bg-secondary">No Log</span>' };
+    const kmInterval = Math.max(500, Number(localStorage.getItem('itc_pms_km')) || 5000);
+    const dayInterval = Math.max(15, Number(localStorage.getItem('itc_pms_days')) || 90);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+
+    let daysElapsed = 0;
+    if (lastPmsDate) {
+        const dObj = new Date(lastPmsDate + 'T00:00:00');
+        if (!isNaN(dObj.getTime())) daysElapsed = Math.max(0, Math.floor((today - dObj) / 86400000));
+    }
+    const kmSince = (lastPmsOdo > 0 && latestOdo > lastPmsOdo) ? (latestOdo - lastPmsOdo) : 0;
+    const overdue = (lastPmsOdo > 0 && kmSince >= kmInterval) || (lastPmsDate && daysElapsed >= dayInterval);
+    const soon = !overdue && ((lastPmsOdo > 0 && kmSince >= Math.round(kmInterval * 0.8)) || (lastPmsDate && daysElapsed >= (dayInterval - Math.min(14, Math.round(dayInterval * 0.2)))));
+
+    if (overdue) return { code: 'overdue', label: 'Overdue', badge: '<span class="eff-badge-bad">Overdue</span>' };
+    if (soon) return { code: 'soon', label: 'Due Soon', badge: '<span class="eff-badge-warn">Due Soon</span>' };
+    return { code: 'ok', label: 'OK', badge: '<span class="eff-badge-good">OK</span>' };
 }
 
 async function loadReportData() {
-    const y = document.getElementById('reportYear').value || new Date().getFullYear();
+    const y = Number(document.getElementById('reportYear').value) || new Date().getFullYear();
     const m = document.getElementById('reportMonth').value;
     const t = document.getElementById('reportDateType').value;
-    const i = (t === 'timestamp') ? COL.TIMESTAMP : COL.DATEREC;
+    const fleetType = document.getElementById('reportFleetType').value;
+    const plateFilter = (document.getElementById('reportPlateFilter').value || '').trim().toUpperCase();
+    const dateColIdx = (t === 'timestamp') ? COL.TIMESTAMP : COL.DATEREC;
 
-    const d = (await SimpleDB.get('cachedSummary')) || [];
-    const v = (await SimpleDB.get('cachedVehicles')) || [];
-    const vp = new Set();
-    v.forEach(x => { if (x[1] && (x[3] === 'Bus' || x[3] === 'Van')) vp.add(x[1]); });
+    const cachedSummary = (await SimpleDB.get('cachedSummary')) || [];
+    const vehicles = (await SimpleDB.get('cachedVehicles')) || [];
+    const maintAll = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
+    populateReportPlateDropdown(vehicles);
 
-    const tot = { gross: 0, totalExpenses: 0, totalNet: 0, disc: 0, terminal: 0, fuel: 0, meals: 0, repair: 0, othersexp: 0 };
-    const prevTot = { gross: 0, totalExpenses: 0, totalNet: 0 };
+    // Include queued offline remittances so live reports stay up to date
+    const queuedRemits = offlineQueue.filter(q => q.action === 'saveRemittance').map((q, idx) => {
+        const r = q.data;
+        return [`OFFLINE_${idx}`, new Date(q.time).toISOString(), r.dateRec, r.plate, r.orNo, r.tripSlip, r.driver, r.route, r.remark, r.gross, r.disc, r.terminal, r.fuel, r.meals, r.repair, r.othersexp, r.subTotal, r.pakyaw, r.mgtfee, r.cbu, r.tire, r.loan, r.others, r.totalNet, 'Queued', r.odo || ''];
+    });
+    const allSummary = [...queuedRemits, ...cachedSummary];
 
-    let prevY = Number(y), prevM = m !== "" ? Number(m) : "";
-    if (m !== "") { prevM = prevM - 1; if (prevM === 0) { prevM = 12; prevY -= 1; } } else { prevY -= 1; }
+    // Map vehicle registry & filter allowed plates
+    const vehicleMeta = {};
+    const allowedPlates = new Set();
+    vehicles.forEach(v => {
+        const p = String(v[1] || '').trim();
+        if (!p) return;
+        const pKey = p.toUpperCase();
+        const vType = String(v[3] || 'Unit').trim();
+        const vDriver = String(v[2] || '').trim();
+        vehicleMeta[pKey] = { plate: p, driver: vDriver, type: vType, lastPmsDate: '', lastPmsOdo: 0, allTimeMaxOdo: 0 };
 
-    const mg = new Array(12).fill(0), mn = new Array(12).fill(0), me = new Array(12).fill(0);
-    const dg = {}, ps = {}, ds = {};
-    currentReportRows = [];
+        let typeOk = true;
+        if (fleetType === 'bus_van') typeOk = (vType === 'Bus' || vType === 'Van');
+        else if (fleetType !== 'all') typeOk = (vType.toLowerCase() === fleetType.toLowerCase());
 
-    d.forEach(r => {
-        const ts = String(r[COL.TRIPSLIP] || '').toUpperCase();
-        const ie = ts.includes('EXPENSE') || ts.includes('PAYMENT');
-        const dt = new Date(r[i]);
-        if (isNaN(dt.getTime())) return;
-
-        const rowY = dt.getFullYear(), rowM = dt.getMonth() + 1;
-        const er = Number(r[COL.DISC] || 0) + Number(r[COL.TERMINAL] || 0) + Number(r[COL.FUEL] || 0) + Number(r[COL.MEALS] || 0) + Number(r[COL.REPAIR] || 0) + Number(r[COL.OTHERSEXP] || 0);
-        const inc = Number(r[COL.GROSS] || 0) + Number(r[COL.PAKYAW] || 0);
-        const net = Number(r[COL.TOTALNET] || 0);
-
-        const isCurrent = (m === "" && rowY == y) || (m !== "" && rowY == y && rowM == m);
-        const isPrev = (m === "" && rowY == prevY) || (m !== "" && rowY == prevY && rowM == prevM);
-
-        if (isPrev) { prevTot.gross += inc; prevTot.totalExpenses += er; prevTot.totalNet += net; }
-
-        if (isCurrent) {
-            currentReportRows.push(r);
-            tot.gross += inc; tot.totalNet += net; tot.totalExpenses += er;
-            tot.disc += Number(r[COL.DISC] || 0); tot.terminal += Number(r[COL.TERMINAL] || 0);
-            tot.fuel += Number(r[COL.FUEL] || 0); tot.meals += Number(r[COL.MEALS] || 0);
-            tot.repair += Number(r[COL.REPAIR] || 0); tot.othersexp += Number(r[COL.OTHERSEXP] || 0);
-
-            if (!ie) {
-                const p = r[COL.PLATE] || "Unknown";
-                if (!ps[p]) ps[p] = { trips: 0, gross: 0, pakyaw: 0, exp: 0, fuel: 0, net: 0 };
-                ps[p].trips++; ps[p].gross += Number(r[COL.GROSS] || 0); ps[p].pakyaw += Number(r[COL.PAKYAW] || 0);
-                ps[p].exp += er; ps[p].fuel += Number(r[COL.FUEL] || 0); ps[p].net += net;
-
-                const drv = r[COL.DRIVER] || "Unknown";
-                if (!ds[drv]) ds[drv] = { trips: 0, gross: 0, fuel: 0, net: 0 };
-                ds[drv].trips++; ds[drv].gross += inc; ds[drv].fuel += Number(r[COL.FUEL] || 0); ds[drv].net += net;
-            }
-        }
-
-        if (m === "" && rowY == y) {
-            const mx = dt.getMonth();
-            mg[mx] += inc; mn[mx] += net; me[mx] += er;
-        } else if (rowY == y && rowM == m) {
-            const dy = dt.getDate();
-            if (!dg[dy]) dg[dy] = { gross: 0, net: 0, exp: 0 };
-            dg[dy].gross += inc; dg[dy].net += net; dg[dy].exp += er;
+        if (typeOk && (!plateFilter || pKey === plateFilter)) {
+            allowedPlates.add(pKey);
         }
     });
 
-    const gMoM = (c, p, inv) => {
-        if (!p) return `<span class="text-secondary" style="font-size:0.7em;">No prior data</span>`;
-        const pct = ((c - p) / p) * 100;
-        const col = pct >= 0 ? (inv ? 'text-danger' : 'text-success') : (inv ? 'text-success' : 'text-danger');
-        return `<span class="${col} fw-bold" style="font-size:0.85em;">${pct >= 0 ? '↑' : '↓'} ${Math.abs(pct).toFixed(1)}%</span> <span class="text-secondary" style="font-size:0.7em;">vs prev</span>`;
+    // Scan all-time ODO & last PMS across maintenance and remittances for accurate PMS status
+    maintAll.forEach(mn => {
+        const pKey = (mn.plate || '').trim().toUpperCase();
+        const meta = vehicleMeta[pKey];
+        if (!meta) return;
+        if (mn.odo > meta.allTimeMaxOdo) meta.allTimeMaxOdo = mn.odo;
+        if (PMS_REGEX.test(`${mn.type} ${mn.replaced} ${mn.remarks}`)) {
+            if (!meta.lastPmsDate || mn.date > meta.lastPmsDate || (mn.date === meta.lastPmsDate && mn.odo > meta.lastPmsOdo)) {
+                meta.lastPmsDate = mn.date;
+                meta.lastPmsOdo = mn.odo;
+            }
+        }
+    });
+    allSummary.forEach(r => {
+        const pKey = String(r[COL.PLATE] || '').trim().toUpperCase();
+        const odo = Number(r[COL.ODO]) || 0;
+        if (vehicleMeta[pKey] && odo > vehicleMeta[pKey].allTimeMaxOdo) {
+            vehicleMeta[pKey].allTimeMaxOdo = odo;
+        }
+    });
+
+    // Period & comparison period boundaries
+    let prevY = y, prevM = m !== '' ? Number(m) : '';
+    if (m !== '') {
+        prevM = prevM - 1;
+        if (prevM === 0) { prevM = 12; prevY -= 1; }
+    } else {
+        prevY -= 1;
+    }
+
+    const periodLabel = m !== '' ? `${MONTH_NAMES[Number(m)]} ${y}` : `Full Year ${y}`;
+    document.getElementById('reportPeriodBadge').innerText = `Period: ${periodLabel}`;
+
+    const tot = {
+        gross: 0, pakyaw: 0, revenue: 0, totalExpenses: 0, totalNet: 0,
+        disc: 0, terminal: 0, fuel: 0, meals: 0, repair: 0, othersexp: 0,
+        mgtfee: 0, cbu: 0, tire: 0, loan: 0, others: 0,
+        trips: 0, garageMaint: 0, garageMaintCount: 0
+    };
+    const prevTot = { revenue: 0, totalExpenses: 0, totalNet: 0 };
+
+    const mg = new Array(12).fill(0), mn = new Array(12).fill(0), me = new Array(12).fill(0);
+    const dg = {};
+    const ps = {};
+    const ds = {};
+    const routeStats = {};
+    const activePlatesInPeriod = new Set();
+
+    // Initialize plate stats for all matching registered vehicles so 0-trip vehicles still show maintenance/status
+    allowedPlates.forEach(pKey => {
+        const meta = vehicleMeta[pKey];
+        ps[pKey] = {
+            plate: meta.plate, type: meta.type, driver: meta.driver,
+            trips: 0, gross: 0, pakyaw: 0, exp: 0, fuel: 0, net: 0,
+            maintCost: 0, maintCount: 0, minOdo: 0, maxOdo: 0
+        };
+    });
+
+    currentReportRows = [];
+    currentMaintRowsPeriod = [];
+
+    const matchesScopePlate = (rawPlate) => {
+        const pKey = String(rawPlate || '').trim().toUpperCase();
+        if (plateFilter && pKey !== plateFilter) return false;
+        if (fleetType === 'all') return true;
+        return allowedPlates.has(pKey);
     };
 
-    document.getElementById('reportTotalGross').innerText = fmtPeso(tot.gross);
-    document.getElementById('momGross').innerHTML = gMoM(tot.gross, prevTot.gross, false);
+    allSummary.forEach(r => {
+        const dt = new Date(r[dateColIdx]);
+        if (isNaN(dt.getTime())) return;
+        if (!matchesScopePlate(r[COL.PLATE])) return;
+
+        const rowY = dt.getFullYear();
+        const rowM = dt.getMonth() + 1;
+
+        const ts = String(r[COL.TRIPSLIP] || '').trim().toUpperCase();
+        const isNonTrip = ts.includes('EXPENSE') || ts.includes('PAYMENT') || ts.includes('CASH IN') || ts.includes('CASH OUT') || ts.includes('SALARY');
+
+        const grossVal = Number(r[COL.GROSS] || 0);
+        const pakyawVal = Number(r[COL.PAKYAW] || 0);
+        const revVal = grossVal + pakyawVal;
+        const expVal = Number(r[COL.DISC] || 0) + Number(r[COL.TERMINAL] || 0) + Number(r[COL.FUEL] || 0) +
+                       Number(r[COL.MEALS] || 0) + Number(r[COL.REPAIR] || 0) + Number(r[COL.OTHERSEXP] || 0);
+        const netVal = Number(r[COL.TOTALNET] || 0);
+
+        const isCurrent = (m === '' && rowY === y) || (m !== '' && rowY === y && rowM === Number(m));
+        const isPrev = (m === '' && rowY === prevY) || (m !== '' && rowY === prevY && rowM === prevM);
+
+        if (isPrev) {
+            prevTot.revenue += revVal;
+            prevTot.totalExpenses += expVal;
+            prevTot.totalNet += netVal;
+        }
+
+        if (isCurrent) {
+            currentReportRows.push(r);
+            tot.gross += grossVal;
+            tot.pakyaw += pakyawVal;
+            tot.revenue += revVal;
+            tot.totalExpenses += expVal;
+            tot.totalNet += netVal;
+
+            tot.disc += Number(r[COL.DISC] || 0);
+            tot.terminal += Number(r[COL.TERMINAL] || 0);
+            tot.fuel += Number(r[COL.FUEL] || 0);
+            tot.meals += Number(r[COL.MEALS] || 0);
+            tot.repair += Number(r[COL.REPAIR] || 0);
+            tot.othersexp += Number(r[COL.OTHERSEXP] || 0);
+
+            tot.mgtfee += Number(r[COL.MGTFEE] || 0);
+            tot.cbu += Number(r[COL.CBU] || 0);
+            tot.tire += Number(r[COL.TIRE] || 0);
+            tot.loan += Number(r[COL.LOAN] || 0);
+            tot.others += Number(r[COL.OTHERS] || 0);
+
+            const rawPlate = String(r[COL.PLATE] || '').trim();
+            const pKey = rawPlate.toUpperCase();
+            const odoVal = Number(r[COL.ODO]) || 0;
+
+            if (pKey && !ps[pKey] && fleetType === 'all') {
+                ps[pKey] = {
+                    plate: rawPlate, type: 'Unlisted', driver: String(r[COL.DRIVER] || '').trim(),
+                    trips: 0, gross: 0, pakyaw: 0, exp: 0, fuel: 0, net: 0,
+                    maintCost: 0, maintCount: 0, minOdo: 0, maxOdo: 0
+                };
+            }
+
+            if (!isNonTrip) {
+                tot.trips++;
+                if (pKey) activePlatesInPeriod.add(pKey);
+
+                if (pKey && ps[pKey]) {
+                    ps[pKey].trips++;
+                    ps[pKey].gross += grossVal;
+                    ps[pKey].pakyaw += pakyawVal;
+                    ps[pKey].exp += expVal;
+                    ps[pKey].fuel += Number(r[COL.FUEL] || 0);
+                    ps[pKey].net += netVal;
+                    if (odoVal > 0) {
+                        if (ps[pKey].minOdo === 0 || odoVal < ps[pKey].minOdo) ps[pKey].minOdo = odoVal;
+                        if (odoVal > ps[pKey].maxOdo) ps[pKey].maxOdo = odoVal;
+                    }
+                }
+
+                const drv = String(r[COL.DRIVER] || '').trim() || 'Unknown';
+                if (!ds[drv]) ds[drv] = { trips: 0, gross: 0, fuel: 0, net: 0 };
+                ds[drv].trips++;
+                ds[drv].gross += revVal;
+                ds[drv].fuel += Number(r[COL.FUEL] || 0);
+                ds[drv].net += netVal;
+
+                const rt = (String(r[COL.ROUTE] || '').trim().toUpperCase()) || (pakyawVal > 0 ? 'PAKYAW / CHARTER' : 'UNSPECIFIED');
+                if (!routeStats[rt]) routeStats[rt] = { trips: 0, revenue: 0 };
+                routeStats[rt].trips++;
+                routeStats[rt].revenue += revVal;
+            }
+        }
+
+        if (m === '' && rowY === y) {
+            const mx = dt.getMonth();
+            mg[mx] += revVal;
+            mn[mx] += netVal;
+            me[mx] += expVal;
+        } else if (rowY === y && rowM === Number(m)) {
+            const dy = dt.getDate();
+            if (!dg[dy]) dg[dy] = { gross: 0, net: 0, exp: 0 };
+            dg[dy].gross += revVal;
+            dg[dy].net += netVal;
+            dg[dy].exp += expVal;
+        }
+    });
+
+    // Aggregate Garage Maintenance for the selected period
+    maintAll.forEach(mnRow => {
+        if (!mnRow.date) return;
+        const dt = new Date(mnRow.date + 'T00:00:00');
+        if (isNaN(dt.getTime())) return;
+        if (!matchesScopePlate(mnRow.plate)) return;
+
+        const mY = dt.getFullYear();
+        const mM = dt.getMonth() + 1;
+        const isCurrent = (m === '' && mY === y) || (m !== '' && mY === y && mM === Number(m));
+        if (!isCurrent) return;
+
+        currentMaintRowsPeriod.push(mnRow);
+        const cost = Number(mnRow.cost) || 0;
+        tot.garageMaint += cost;
+        tot.garageMaintCount++;
+
+        const pKey = (mnRow.plate || '').trim().toUpperCase();
+        if (pKey && ps[pKey]) {
+            ps[pKey].maintCost += cost;
+            ps[pKey].maintCount++;
+            if (mnRow.odo > 0) {
+                if (ps[pKey].minOdo === 0 || mnRow.odo < ps[pKey].minOdo) ps[pKey].minOdo = mnRow.odo;
+                if (mnRow.odo > ps[pKey].maxOdo) ps[pKey].maxOdo = mnRow.odo;
+            }
+        }
+    });
+
+    const gMoM = (c, p) => {
+        if (!p) return `<span class="text-light opacity-75">No prior data</span>`;
+        const pct = ((c - p) / p) * 100;
+        const arrow = pct >= 0 ? '↑' : '↓';
+        return `<span class="fw-bold">${arrow} ${Math.abs(pct).toFixed(1)}%</span> <span class="opacity-75">vs prev</span>`;
+    };
+
+    // Update 6 KPI Cards
+    document.getElementById('reportTotalGross').innerText = fmtPeso(tot.revenue);
+    document.getElementById('momGross').innerHTML = gMoM(tot.revenue, prevTot.revenue);
+
     document.getElementById('reportTotalExpenses').innerText = fmtPeso(tot.totalExpenses);
-    document.getElementById('momExp').innerHTML = gMoM(tot.totalExpenses, prevTot.totalExpenses, true);
+    document.getElementById('momExp').innerHTML = gMoM(tot.totalExpenses, prevTot.totalExpenses);
+
+    document.getElementById('reportGarageMaint').innerText = fmtPeso(tot.garageMaint);
+    document.getElementById('reportMaintSub').innerText = `${tot.garageMaintCount} service log(s)`;
+
     document.getElementById('reportTotalNet').innerText = fmtPeso(tot.totalNet);
-    document.getElementById('momNet').innerHTML = gMoM(tot.totalNet, prevTot.totalNet, false);
+    document.getElementById('momNet').innerHTML = gMoM(tot.totalNet, prevTot.totalNet);
 
-    const margin = tot.gross > 0 ? (tot.totalNet / tot.gross) * 100 : 0;
-    const prevMargin = prevTot.gross > 0 ? (prevTot.totalNet / prevTot.gross) * 100 : 0;
-    document.getElementById('reportTotalMargin').innerText = margin.toFixed(1) + '%';
-    document.getElementById('momMargin').innerHTML = gMoM(margin, prevMargin, false);
+    const trueFleetNet = tot.totalNet - tot.garageMaint;
+    const netMargin = tot.revenue > 0 ? (tot.totalNet / tot.revenue) * 100 : 0;
+    const fuelRatio = tot.revenue > 0 ? (tot.fuel / tot.revenue) * 100 : 0;
+    document.getElementById('reportTrueNet').innerText = fmtPeso(trueFleetNet);
+    document.getElementById('reportMarginFuelSub').innerText = `Margin: ${netMargin.toFixed(1)}% • Fuel: ${fuelRatio.toFixed(1)}%`;
 
-    [revenueChartInstance, expenseChartInstance, vehiclePerformanceChartInstance, fuelChartInstance].forEach(ch => { if (ch) ch.destroy(); });
+    // Estimate distance covered across plates
+    let totalEstKm = 0;
+    Object.values(ps).forEach(st => {
+        const span = (st.minOdo > 0 && st.maxOdo > st.minOdo) ? (st.maxOdo - st.minOdo) : 0;
+        if (span > 0 && span <= 80000) totalEstKm += span;
+    });
+    document.getElementById('reportTotalTrips').innerText = `${tot.trips.toLocaleString()} Trips`;
+    document.getElementById('reportUsageSub').innerText = `${activePlatesInPeriod.size}/${allowedPlates.size} units • ${totalEstKm > 0 ? totalEstKm.toLocaleString() + ' km' : 'No ODO span'}`;
 
+    // Update Cooperative Deductions Strip
+    const totalDedFunds = tot.mgtfee + tot.cbu + tot.tire + tot.loan + tot.others;
+    document.getElementById('dedMgtFee').innerText = fmtPeso(tot.mgtfee);
+    document.getElementById('dedCbu').innerText = fmtPeso(tot.cbu);
+    document.getElementById('dedTire').innerText = fmtPeso(tot.tire);
+    document.getElementById('dedLoan').innerText = fmtPeso(tot.loan);
+    document.getElementById('dedOthers').innerText = fmtPeso(tot.others);
+    document.getElementById('dedTotal').innerText = fmtPeso(totalDedFunds);
+
+    // Destroy old charts
+    [revenueChartInstance, expenseChartInstance, routeChartInstance, vehiclePerformanceChartInstance, fuelChartInstance].forEach(ch => { if (ch) ch.destroy(); });
     const pal = getTriToneReportPalette();
 
+    // Chart 1: Revenue, Net & Expense Trend
     let l, g, n, e;
-    if (m === "") {
+    if (m === '') {
         l = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         g = mg; n = mn; e = me;
     } else {
-        const dim = new Date(y, m, 0).getDate();
+        const dim = new Date(y, Number(m), 0).getDate();
         l = Array.from({ length: dim }, (_, x) => x + 1);
         g = l.map(x => dg[x] ? dg[x].gross : 0);
         n = l.map(x => dg[x] ? dg[x].net : 0);
@@ -212,14 +734,13 @@ async function loadReportData() {
         data: {
             labels: l,
             datasets: [
-                { label: 'Total Income', data: g, borderColor: pal.incomeLine, backgroundColor: pal.incomeLine, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3, fill: false },
-                { label: 'Net Income', data: n, borderColor: pal.netLine, backgroundColor: pal.netLine, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3, fill: false },
-                { label: 'Expenses', data: e, borderColor: pal.expenseLine, backgroundColor: pal.expenseLine, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3, fill: false }
+                { label: 'Operating Revenue', data: g, borderColor: pal.incomeLine, backgroundColor: pal.incomeLine, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3, fill: false },
+                { label: 'Net Remittance', data: n, borderColor: pal.netLine, backgroundColor: pal.netLine, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3, fill: false },
+                { label: 'Trip Expenses', data: e, borderColor: pal.expenseLine, backgroundColor: pal.expenseLine, borderWidth: 2.5, pointRadius: 2.5, tension: 0.3, fill: false }
             ]
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
+            responsive: true, maintainAspectRatio: false,
             plugins: { legend: { position: 'bottom', labels: { color: pal.tickColor, usePointStyle: true, boxWidth: 8 } } },
             scales: {
                 x: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
@@ -228,97 +749,150 @@ async function loadReportData() {
         }
     });
 
+    // Chart 2: Total Cost Breakdown (Includes Garage Maintenance)
     expenseChartInstance = new Chart(document.getElementById('expenseChart'), {
         type: 'doughnut',
         data: {
-            labels: ['Disc.', 'Terminal', 'Fuel', 'Meals', 'Repair', 'Others'],
+            labels: ['Disc.', 'Terminal', 'Fuel', 'Meals', 'Trip Repair', 'Others Exp', 'Garage Maint.'],
             datasets: [{
-                data: [tot.disc, tot.terminal, tot.fuel, tot.meals, tot.repair, tot.othersexp],
+                data: [tot.disc, tot.terminal, tot.fuel, tot.meals, tot.repair, tot.othersexp, tot.garageMaint],
                 backgroundColor: pal.doughnutSlices,
                 borderColor: pal.doughnutBorder,
                 borderWidth: 2
             }]
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'right', labels: { color: pal.tickColor, usePointStyle: true, boxWidth: 10 } } },
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { color: pal.tickColor, usePointStyle: true, boxWidth: 10, font: { size: 11 } } } },
             onClick: (ev, el) => { if (el.length) showExpenseBreakdown(el[0].index); }
         }
     });
 
+    // Chart 3: Route & Charter Revenue Distribution
+    const routeEntries = Object.entries(routeStats).sort((a, b) => b[1].revenue - a[1].revenue);
+    routeChartInstance = new Chart(document.getElementById('routeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: routeEntries.length ? routeEntries.map(([rt, st]) => `${rt} (${st.trips})`) : ['No Trips'],
+            datasets: [{
+                data: routeEntries.length ? routeEntries.map(([, st]) => st.revenue) : [0],
+                backgroundColor: pal.routeSlices,
+                borderColor: pal.doughnutBorder,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: pal.tickColor, usePointStyle: true, boxWidth: 10 } } }
+        }
+    });
+
+    // Top Performing Drivers Table
     const drvArr = Object.entries(ds).map(([k, v]) => ({ name: k, ...v })).sort((a, b) => b.net - a.net);
-    document.getElementById('driverReportTableBody').innerHTML = drvArr.map((d, idx) => `<tr>
-        <td class="fw-bold">${idx === 0 ? '🏆 ' : ''}${sanitizeHTML(d.name)}</td>
-        <td class="text-end">${d.trips}</td>
-        <td class="text-end text-success">${fmtCurrency(d.gross)}</td>
-        <td class="text-end text-danger">${fmtCurrency(d.fuel)}</td>
-        <td class="text-end text-info fw-bold">${fmtCurrency(d.net)}</td>
-    </tr>`).join('');
+    document.getElementById('driverCountBadge').innerText = `${drvArr.length} Driver${drvArr.length === 1 ? '' : 's'}`;
+    document.getElementById('driverReportTableBody').innerHTML = drvArr.length ? drvArr.map((d, idx) => {
+        const dFuelPct = d.gross > 0 ? (d.fuel / d.gross) * 100 : 0;
+        const fCls = dFuelPct > 35 ? 'eff-badge-bad' : (dFuelPct > 25 ? 'eff-badge-warn' : 'eff-badge-good');
+        return `<tr>
+            <td class="fw-bold">${idx === 0 ? '🏆 1' : idx + 1}</td>
+            <td class="fw-bold">${sanitizeHTML(d.name)}</td>
+            <td class="text-end">${d.trips}</td>
+            <td class="text-end text-success">${fmtCurrency(d.gross) || '0.00'}</td>
+            <td class="text-end text-danger">${fmtCurrency(d.fuel) || '0.00'}</td>
+            <td class="text-end"><span class="${fCls}">${dFuelPct.toFixed(1)}%</span></td>
+            <td class="text-end text-info fw-bold">${fmtCurrency(d.net) || '0.00'}</td>
+        </tr>`;
+    }).join('') : '<tr><td colspan="7" class="text-center text-secondary py-3">No driver trip records in this period.</td></tr>';
 
+    // Build Detailed Fleet Table per Plate
     const vb = document.getElementById('vehicleReportTableBody');
-    vb.innerHTML = "";
-    const sp = Object.keys(ps).sort();
-    let vt = 0, vgr = 0, vpky = 0, vfl = 0, vnt = 0;
-    const chl = [], chi = [], chn = [], chf = [];
+    vb.innerHTML = '';
 
-    sp.forEach(p => {
-        if (!vp.has(p)) return;
-        const s = ps[p];
-        vt += s.trips; vgr += s.gross; vpky += s.pakyaw; vfl += s.fuel; vnt += s.net;
-        chl.push(p); chi.push(s.gross + s.pakyaw); chn.push(s.net); chf.push(s.fuel);
-
+    const plateRows = Object.entries(ps).map(([pKey, s]) => {
+        const meta = vehicleMeta[pKey] || { lastPmsDate: '', lastPmsOdo: 0, allTimeMaxOdo: 0 };
+        const pms = computeUnitPmsStatus(meta.lastPmsDate, meta.lastPmsOdo, meta.allTimeMaxOdo);
         const totalIncome = s.gross + s.pakyaw;
         const fe = totalIncome > 0 ? (s.fuel / totalIncome) * 100 : 0;
-        const bc = fe > 35 ? "eff-badge-bad" : (fe > 25 ? "eff-badge-warn" : "eff-badge-good");
+        const trueNet = s.net - s.maintCost;
+        const estKm = (s.minOdo > 0 && s.maxOdo > s.minOdo && (s.maxOdo - s.minOdo) <= 80000) ? (s.maxOdo - s.minOdo) : 0;
+        return { pKey, ...s, totalIncome, fe, trueNet, estKm, pms };
+    }).sort((a, b) => (b.net - a.net) || a.plate.localeCompare(b.plate));
 
-        vb.innerHTML += `<tr>
-            <td class="fw-bold">${sanitizeHTML(p)}</td>
+    let sumTrips = 0, sumKm = 0, sumGross = 0, sumPakyaw = 0, sumFuel = 0, sumMaint = 0, sumNet = 0, sumTrueNet = 0;
+    const chl = [], chi = [], chn = [], chf = [], chm = [];
+
+    plateRows.forEach(s => {
+        sumTrips += s.trips;
+        sumKm += s.estKm;
+        sumGross += s.gross;
+        sumPakyaw += s.pakyaw;
+        sumFuel += s.fuel;
+        sumMaint += s.maintCost;
+        sumNet += s.net;
+        sumTrueNet += s.trueNet;
+
+        if (s.trips > 0 || s.maintCost > 0) {
+            chl.push(s.plate);
+            chi.push(s.totalIncome);
+            chn.push(s.net);
+            chf.push(s.fuel);
+            chm.push(s.maintCost);
+        }
+
+        const bc = s.totalIncome === 0 ? 'badge bg-secondary' : (s.fe > 35 ? 'eff-badge-bad' : (s.fe > 25 ? 'eff-badge-warn' : 'eff-badge-good'));
+        const feText = s.totalIncome > 0 ? `${s.fe.toFixed(1)}%` : '—';
+        const searchBlob = `${s.plate} ${s.driver} ${s.type}`.toLowerCase();
+
+        vb.innerHTML += `<tr data-search="${sanitizeHTML(searchBlob)}">
+            <td class="fw-bold">${sanitizeHTML(s.plate)}</td>
+            <td><span class="badge bg-info text-dark">${sanitizeHTML(s.type)}</span></td>
+            <td>${sanitizeHTML(s.driver || '—')}</td>
             <td class="text-end">${s.trips}</td>
-            <td class="text-end text-success">${fmtCurrency(s.gross)}</td>
-            <td class="text-end text-success">${fmtCurrency(s.pakyaw)}</td>
-            <td class="text-end text-info">${fmtCurrency(s.trips > 0 ? s.net / s.trips : 0)}</td>
-            <td class="text-end text-warning">${fmtCurrency(s.trips > 0 ? s.fuel / s.trips : 0)}</td>
-            <td class="text-end text-danger fw-bold">${fmtCurrency(s.fuel)}</td>
-            <td class="text-end"><span class="${bc}">${fe.toFixed(1)}%</span></td>
-            <td class="text-end fw-bold text-info">${fmtCurrency(s.net)}</td>
+            <td class="text-end text-info">${s.estKm > 0 ? s.estKm.toLocaleString() : '—'}</td>
+            <td class="text-end text-success">${fmtCurrency(s.gross) || '0.00'}</td>
+            <td class="text-end text-success">${fmtCurrency(s.pakyaw) || '0.00'}</td>
+            <td class="text-end text-danger fw-bold">${fmtCurrency(s.fuel) || '0.00'}</td>
+            <td class="text-end"><span class="${bc}">${feText}</span></td>
+            <td class="text-end text-danger">${fmtCurrency(s.maintCost) || '0.00'}</td>
+            <td class="text-end fw-bold text-info">${fmtCurrency(s.net) || '0.00'}</td>
+            <td class="text-end fw-bold ${s.trueNet >= 0 ? 'text-success' : 'text-danger'}">${fmtCurrency(s.trueNet) || '0.00'}</td>
+            <td class="text-end text-warning">${s.trips > 0 ? fmtCurrency(s.net / s.trips) : '—'}</td>
+            <td class="text-center">${s.pms.badge}</td>
         </tr>`;
     });
 
+    if (plateRows.length === 0) {
+        vb.innerHTML = '<tr><td colspan="14" class="text-center text-secondary py-4">No registered vehicles match the selected filter.</td></tr>';
+    }
+
+    const fleetAvgFuelPct = (sumGross + sumPakyaw) > 0 ? ((sumFuel / (sumGross + sumPakyaw)) * 100).toFixed(1) + '%' : '—';
     document.getElementById('vehicleReportTableFooter').innerHTML = `<tr>
-        <td>TOTAL (Bus &amp; Van Only)</td><td class="text-end">${vt}</td>
-        <td class="text-end text-success">${fmtCurrency(vgr)}</td><td class="text-end text-success">${fmtCurrency(vpky)}</td>
-        <td class="text-end text-info">${fmtCurrency(vt > 0 ? vnt / vt : 0)}</td><td class="text-end text-warning">${fmtCurrency(vt > 0 ? vfl / vt : 0)}</td>
-        <td class="text-end text-danger">${fmtCurrency(vfl)}</td><td class="text-end">-</td>
-        <td class="text-end text-info">${fmtCurrency(vnt)}</td>
+        <td colspan="3">FLEET TOTAL (${plateRows.length} Units)</td>
+        <td class="text-end">${sumTrips}</td>
+        <td class="text-end text-info">${sumKm > 0 ? sumKm.toLocaleString() : '—'}</td>
+        <td class="text-end text-success">${fmtCurrency(sumGross) || '0.00'}</td>
+        <td class="text-end text-success">${fmtCurrency(sumPakyaw) || '0.00'}</td>
+        <td class="text-end text-danger">${fmtCurrency(sumFuel) || '0.00'}</td>
+        <td class="text-end">${fleetAvgFuelPct}</td>
+        <td class="text-end text-danger">${fmtCurrency(sumMaint) || '0.00'}</td>
+        <td class="text-end text-info">${fmtCurrency(sumNet) || '0.00'}</td>
+        <td class="text-end text-success">${fmtCurrency(sumTrueNet) || '0.00'}</td>
+        <td class="text-end text-warning">${sumTrips > 0 ? fmtCurrency(sumNet / sumTrips) : '—'}</td>
+        <td class="text-center">—</td>
     </tr>`;
 
+    // Chart 4: Income vs Net by Vehicle
     vehiclePerformanceChartInstance = new Chart(document.getElementById('vehiclePerformanceChart'), {
         type: 'bar',
         data: {
             labels: chl,
             datasets: [
-                {
-                    label: 'Income (Gross + Pakyaw)',
-                    data: chi,
-                    backgroundColor: pal.incomeFill,
-                    borderColor: pal.incomeBorder,
-                    borderWidth: 1.5,
-                    borderRadius: 5
-                },
-                {
-                    label: 'Net Remittance',
-                    data: chn,
-                    backgroundColor: pal.netFill,
-                    borderColor: pal.netLine,
-                    borderWidth: 1.5,
-                    borderRadius: 5
-                }
+                { label: 'Operating Revenue', data: chi, backgroundColor: pal.incomeFill, borderColor: pal.incomeBorder, borderWidth: 1.5, borderRadius: 5 },
+                { label: 'Net Remittance', data: chn, backgroundColor: pal.netFill, borderColor: pal.netLine, borderWidth: 1.5, borderRadius: 5 }
             ]
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
+            responsive: true, maintainAspectRatio: false,
             plugins: { legend: { position: 'top', labels: { color: pal.tickColor, usePointStyle: true, boxWidth: 8 } } },
             scales: {
                 x: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
@@ -327,47 +901,246 @@ async function loadReportData() {
         }
     });
 
+    // Chart 5: Fuel & Garage Maintenance Cost by Vehicle
     fuelChartInstance = new Chart(document.getElementById('fuelChart'), {
         type: 'bar',
         indexAxis: 'y',
         data: {
             labels: chl,
-            datasets: [{
-                label: 'Fuel Cost (₱)',
-                data: chf,
-                backgroundColor: pal.fuelFill,
-                borderColor: pal.fuelBorder,
-                borderWidth: 1.5,
-                borderRadius: 5
-            }]
+            datasets: [
+                { label: 'Fuel Cost (₱)', data: chf, backgroundColor: pal.fuelFill, borderColor: pal.fuelBorder, borderWidth: 1.5, borderRadius: 4 },
+                { label: 'Garage Maint. (₱)', data: chm, backgroundColor: pal.maintFill, borderColor: pal.maintBorder, borderWidth: 1.5, borderRadius: 4 }
+            ]
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { color: pal.tickColor, usePointStyle: true, boxWidth: 8 } } },
             scales: {
-                x: { beginAtZero: true, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
-                y: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } }
+                x: { stacked: true, beginAtZero: true, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+                y: { stacked: true, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } }
             }
         }
+    });
+
+    // Store snapshot for Official Print & CSV Export
+    lastReportSnapshot = {
+        periodLabel,
+        dateBasisLabel: t === 'timestamp' ? 'By Timestamp' : 'By Date Rec',
+        fleetTypeLabel: document.getElementById('reportFleetType').selectedOptions[0]?.text || 'All Registered Units',
+        plateFilter: plateFilter || 'All Plates',
+        tot,
+        trueFleetNet,
+        netMargin,
+        fuelRatio,
+        totalEstKm,
+        activeUnits: activePlatesInPeriod.size,
+        totalUnits: allowedPlates.size,
+        plateRows,
+        drvArr,
+        routeEntries
+    };
+
+    filterPlateReportRows();
+}
+
+function filterPlateReportRows() {
+    const q = (document.getElementById('plateTableSearch')?.value || '').toLowerCase().trim();
+    document.querySelectorAll('#vehicleReportTableBody tr').forEach(tr => {
+        const hay = tr.getAttribute('data-search') || '';
+        tr.style.display = (!q || hay.includes(q)) ? '' : 'none';
     });
 }
 
 function showExpenseBreakdown(i) {
-    const map = [COL.DISC, COL.TERMINAL, COL.FUEL, COL.MEALS, COL.REPAIR, COL.OTHERSEXP];
-    const lbl = ['Disc', 'Terminal', 'Fuel', 'Meals', 'Repair', 'Others'];
-    const idx = map[i], s = {};
+    const map = [COL.DISC, COL.TERMINAL, COL.FUEL, COL.MEALS, COL.REPAIR, COL.OTHERSEXP, 'GARAGE_MAINT'];
+    const lbl = ['Discount', 'Terminal Fee', 'Fuel / Diesel', 'Meals', 'Trip Repair', 'Others Expense', 'Garage Maintenance'];
+    const target = map[i];
+    const s = {};
 
-    currentReportRows.forEach(r => {
-        const v = Number(r[idx] || 0);
-        if (v > 0) { const p = r[COL.PLATE] || "Unk"; s[p] = (s[p] || 0) + v; }
-    });
+    if (target === 'GARAGE_MAINT') {
+        currentMaintRowsPeriod.forEach(r => {
+            const v = Number(r.cost || 0);
+            if (v > 0) { const p = r.plate || 'Unk'; s[p] = (s[p] || 0) + v; }
+        });
+    } else {
+        currentReportRows.forEach(r => {
+            const v = Number(r[target] || 0);
+            if (v > 0) { const p = r[COL.PLATE] || 'Unk'; s[p] = (s[p] || 0) + v; }
+        });
+    }
 
     const d = Object.entries(s).sort((a, b) => b[1] - a[1]);
-    document.getElementById('edTitle').innerText = lbl[i] + " Breakdown";
-    document.getElementById('edBody').innerHTML = d.map((x, n) => `<tr><td>${n + 1}</td><td>${sanitizeHTML(x[0])}</td><td class="text-end">${fmtCurrency(x[1])}</td></tr>`).join('') || '<tr><td colspan="3" class="text-secondary">No data</td></tr>';
+    const grand = d.reduce((sum, x) => sum + x[1], 0);
+    document.getElementById('edTitle').innerText = `${lbl[i]} Breakdown (${fmtPeso(grand)})`;
+    document.getElementById('edBody').innerHTML = d.map((x, n) => {
+        const pct = grand > 0 ? ((x[1] / grand) * 100).toFixed(1) + '%' : '0%';
+        return `<tr><td>${n + 1}</td><td class="fw-bold">${sanitizeHTML(x[0])}</td><td class="text-end">${fmtCurrency(x[1])}</td><td class="text-end text-info">${pct}</td></tr>`;
+    }).join('') || '<tr><td colspan="4" class="text-secondary text-center py-3">No recorded expenses in this category.</td></tr>';
+
     const modal = document.getElementById('expenseDetailModal');
     (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
+}
+
+function printSingleChart(canvasId, title) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !lastReportSnapshot) return;
+    const dataUrl = canvas.toDataURL('image/png', 1.0);
+    const snap = lastReportSnapshot;
+    const w = window.open('', '_blank');
+    w.document.write(`<html><head><title>${sanitizeHTML(title)}</title><style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; color: #111; background: #fff; }
+        h2 { margin: 0; font-size: 16px; }
+        p { margin: 3px 0 14px; font-size: 11px; color: #475569; }
+        img { max-width: 100%; max-height: 75vh; border: 1px solid #cbd5e1; padding: 8px; border-radius: 6px; }
+    </style></head><body>
+        <h2>ISABEL TRANSPORT COOPERATIVE — ${sanitizeHTML(title)}</h2>
+        <p>${sanitizeHTML(ITC_ADDRESS)} | Period: ${sanitizeHTML(snap.periodLabel)} (${sanitizeHTML(snap.fleetTypeLabel)})</p>
+        <img src="${dataUrl}"/>
+    </body></html>`);
+    w.document.close();
+    setTimeout(() => { w.focus(); w.print(); }, 300);
+}
+
+function exportFleetReportCsv() {
+    if (!lastReportSnapshot || !lastReportSnapshot.plateRows.length) {
+        showAlert("No fleet data available to export.");
+        return;
+    }
+    const snap = lastReportSnapshot;
+    const preparedBy = (currentUser && (currentUser.fullName || currentUser.username)) || 'Staff';
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+    const lines = [
+        esc("ISABEL TRANSPORT COOPERATIVE — FLEET MANAGEMENT STATISTIC REPORT"),
+        [esc("Address"), esc(ITC_ADDRESS)].join(","),
+        [esc("Period Covered"), esc(`${snap.periodLabel} (${snap.dateBasisLabel})`), esc("Fleet Scope"), esc(`${snap.fleetTypeLabel} | ${snap.plateFilter}`)].join(","),
+        [esc("Prepared By"), esc(preparedBy), esc("Generated On"), esc(new Date().toLocaleString())].join(","),
+        ""
+    ];
+
+    lines.push(["Plate No.", "Type", "Assigned Driver", "Trips", "Est. Km", "Gross Income", "Pakyaw", "Fuel Cost", "Fuel %", "Garage Maint.", "Net Remittance", "True Fleet Net", "Avg Net/Trip", "PMS Status"].map(esc).join(","));
+
+    snap.plateRows.forEach(s => {
+        lines.push([
+            esc(s.plate), esc(s.type), esc(s.driver), esc(s.trips),
+            esc(s.estKm > 0 ? s.estKm : ""),
+            esc(s.gross.toFixed(2)), esc(s.pakyaw.toFixed(2)),
+            esc(s.fuel.toFixed(2)), esc(s.totalIncome > 0 ? s.fe.toFixed(1) + "%" : ""),
+            esc(s.maintCost.toFixed(2)), esc(s.net.toFixed(2)), esc(s.trueNet.toFixed(2)),
+            esc(s.trips > 0 ? (s.net / s.trips).toFixed(2) : ""),
+            esc(s.pms.label)
+        ].join(","));
+    });
+
+    const slug = snap.periodLabel.replace(/[^a-z0-9]+/gi, '_');
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ITC_Fleet_Statistics_${slug}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function printFleetReport() {
+    if (!lastReportSnapshot) {
+        showAlert("No report data loaded yet.");
+        return;
+    }
+    const snap = lastReportSnapshot;
+    const preparedBy = (currentUser && (currentUser.fullName || currentUser.username)) || 'Staff';
+    const printedOn = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+
+    const tableRowsHtml = snap.plateRows.map(s => `<tr>
+        <td style="font-weight:bold;">${sanitizeHTML(s.plate)}</td>
+        <td>${sanitizeHTML(s.type)}</td>
+        <td>${sanitizeHTML(s.driver || '—')}</td>
+        <td class="text-end">${s.trips}</td>
+        <td class="text-end">${s.estKm > 0 ? s.estKm.toLocaleString() : '—'}</td>
+        <td class="text-end">${s.gross.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${s.pakyaw.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${s.fuel.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${s.totalIncome > 0 ? s.fe.toFixed(1) + '%' : '—'}</td>
+        <td class="text-end">${s.maintCost.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end" style="font-weight:bold;">${s.net.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end" style="font-weight:bold;">${s.trueNet.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-center">${sanitizeHTML(s.pms.label)}</td>
+    </tr>`).join('');
+
+    const footerHtml = document.getElementById('vehicleReportTableFooter').innerHTML;
+
+    const w = window.open('', '_blank');
+    w.document.write(`<html><head><title>ITC Fleet Statistics — ${sanitizeHTML(snap.periodLabel)}</title><style>
+        @page { size: 13in 8.5in; margin: 8mm; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5px; color: #111; background: #fff; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .coop-letterhead { display: flex; align-items: center; justify-content: center; gap: 14px; border-bottom: 2px solid #0369a1; padding-bottom: 8px; margin-bottom: 8px; }
+        .coop-letterhead img { height: 54px; width: auto; object-fit: contain; }
+        .coop-letterhead-text { text-align: center; }
+        .coop-letterhead-text h2 { margin: 0; font-size: 16px; color: #0f172a; font-weight: 800; }
+        .coop-letterhead-text .addr { margin: 1px 0 3px; font-size: 10px; color: #475569; }
+        .coop-letterhead-text .report-title { margin: 0; font-size: 11.5px; font-weight: bold; color: #0369a1; text-transform: uppercase; }
+        .meta-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px 10px; margin-bottom: 8px; font-size: 9.5px; }
+        .kpi-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+        .kpi-box { border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 7px; background: #f8fafc; }
+        .kpi-box .lbl { font-size: 7.5px; text-transform: uppercase; color: #475569; font-weight: bold; }
+        .kpi-box .val { font-size: 11px; font-weight: bold; margin-top: 2px; color: #0f172a; }
+        .kpi-inc { background: #ecfdf5; border-color: #6ee7b7; } .kpi-inc .val { color: #065f46; }
+        .kpi-exp { background: #fff1f2; border-color: #fda4af; } .kpi-exp .val { color: #9f1239; }
+        .kpi-net { background: #f0f9ff; border-color: #7dd3fc; } .kpi-net .val { color: #075985; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { display: table-header-group; }
+        th, td { border: 1px solid #64748b; padding: 3.5px 5px; white-space: nowrap; font-size: 9px; }
+        th { background: #e2effa; color: #0f172a; font-weight: bold; text-transform: uppercase; }
+        tfoot td { background: #e2effa; font-weight: bold; border-top: 2px solid #0369a1; }
+        .text-end { text-align: right; }
+        .text-center { text-align: center; }
+        .signatories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 22px; page-break-inside: avoid; font-size: 10px; }
+        .sig-block { text-align: center; }
+        .sig-line { border-top: 1px solid #111; margin-top: 28px; padding-top: 4px; font-weight: bold; }
+        .sig-role { font-size: 9px; color: #475569; }
+    </style></head><body>
+        <div class="coop-letterhead">
+            <img src="${ITC_LOGO_URL}" alt="ITC Logo" onerror="this.style.display='none'"/>
+            <div class="coop-letterhead-text">
+                <h2>ISABEL TRANSPORT COOPERATIVE</h2>
+                <div class="addr">${sanitizeHTML(ITC_ADDRESS)}</div>
+                <div class="report-title">Fleet Management Financial &amp; Operational Statistic Report — ${sanitizeHTML(snap.periodLabel)}</div>
+            </div>
+        </div>
+        <div class="meta-grid">
+            <span><strong>Date Covered:</strong> ${sanitizeHTML(snap.periodLabel)} (${sanitizeHTML(snap.dateBasisLabel)})</span>
+            <span><strong>Fleet Scope:</strong> ${sanitizeHTML(snap.fleetTypeLabel)} (${sanitizeHTML(snap.plateFilter)})</span>
+            <span><strong>Active Units:</strong> ${snap.activeUnits} / ${snap.totalUnits}</span>
+            <span><strong>Prepared By:</strong> ${sanitizeHTML(preparedBy)}</span>
+            <span><strong>Printed On:</strong> ${sanitizeHTML(printedOn)}</span>
+        </div>
+        <div class="kpi-strip">
+            <div class="kpi-box kpi-inc"><div class="lbl">Operating Revenue</div><div class="val">${fmtPeso(snap.tot.revenue)}</div></div>
+            <div class="kpi-box kpi-exp"><div class="lbl">Trip Expenses</div><div class="val">${fmtPeso(snap.tot.totalExpenses)}</div></div>
+            <div class="kpi-box kpi-exp"><div class="lbl">Garage Maintenance</div><div class="val">${fmtPeso(snap.tot.garageMaint)}</div></div>
+            <div class="kpi-box kpi-net"><div class="lbl">Net Remittance</div><div class="val">${fmtPeso(snap.tot.totalNet)}</div></div>
+            <div class="kpi-box kpi-inc"><div class="lbl">True Fleet Net</div><div class="val">${fmtPeso(snap.trueFleetNet)}</div></div>
+            <div class="kpi-box"><div class="lbl">Trips &amp; Fuel Ratio</div><div class="val">${snap.tot.trips} Trips • ${snap.fuelRatio.toFixed(1)}%</div></div>
+        </div>
+        <table>
+            <thead><tr>
+                <th>Plate No.</th><th>Type</th><th>Driver</th><th class="text-end">Trips</th><th class="text-end">Est. Km</th>
+                <th class="text-end">Gross</th><th class="text-end">Pakyaw</th><th class="text-end">Fuel Cost</th><th class="text-end">Fuel %</th>
+                <th class="text-end">Garage Maint.</th><th class="text-end">Net Remit</th><th class="text-end">True Fleet Net</th><th class="text-center">PMS</th>
+            </tr></thead>
+            <tbody>${tableRowsHtml}</tbody>
+            <tfoot>${footerHtml}</tfoot>
+        </table>
+        <div class="signatories">
+            <div class="sig-block"><div style="text-align:left;">Prepared by:</div><div class="sig-line">${sanitizeHTML(preparedBy)}</div><div class="sig-role">Encoder / Liaison Officer</div></div>
+            <div class="sig-block"><div style="text-align:left;">Checked / Verified by:</div><div class="sig-line">Marilyn M. Tabucanon</div><div class="sig-role">Treasurer</div></div>
+            <div class="sig-block"><div style="text-align:left;">Approved by:</div><div class="sig-line">Abemelic P. Aguilar</div><div class="sig-role">General Manager</div></div>
+        </div>
+    </body></html>`);
+    w.document.close();
+    setTimeout(() => { w.focus(); w.print(); }, 350);
 }
 
 window.onDataUpdated = loadReportData;
