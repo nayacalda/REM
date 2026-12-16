@@ -2,409 +2,1282 @@
 <html data-bs-theme="dark">
 <head>
 <meta charset="utf-8"/>
-<title>Remittance Form — Isabel Transport Cooperative</title>
+<title>Summary — Isabel Transport Cooperative</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <link href="css/style.css" rel="stylesheet"/>
+<style>
+/* --- SUMMARY WORKSPACE, CATEGORY TABS & LIGHT/DARK HEADER FIXES --- */
+.summary-hero {
+    background: var(--hero-grad, linear-gradient(125deg, #16324a 0%, #153a35 54%, #3d212b 100%));
+    border: 1px solid rgba(125, 211, 252, 0.30);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+}
+.summary-hero::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: var(--tri-line, linear-gradient(90deg, #7dd3fc 0%, #86efac 50%, #fda4af 100%));
+    opacity: 0.75;
+}
+.summary-kpi-tile {
+    border-radius: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--group-border);
+    background: rgba(15, 25, 36, 0.55);
+}
+.summary-kpi-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    opacity: 0.85;
+}
+.summary-kpi-val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-top: 2px;
+}
+
+/* Category Tabs */
+.summary-cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--group-border);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+.summary-tab-btn {
+    border: 1px solid var(--group-border);
+    background: rgba(15, 25, 36, 0.55);
+    color: var(--text-color);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+.summary-tab-btn:hover {
+    border-color: var(--soft-blue, #7dd3fc);
+    transform: translateY(-1px);
+}
+.summary-tab-btn.active {
+    background: linear-gradient(135deg, #2589bd 0%, #1f9d73 100%);
+    color: #ffffff !important;
+    border-color: transparent;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+}
+.summary-tab-btn .tab-count {
+    background: rgba(255, 255, 255, 0.16);
+    color: inherit;
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+/* Section Group Banner Rows inside "All (Grouped)" Tab */
+#summaryTable tr.cat-section-header td {
+    background: linear-gradient(90deg, #132c45 0%, #163734 65%, #341d26 100%) !important;
+    color: #f8fafc !important;
+    font-weight: 800;
+    font-size: 0.84rem;
+    letter-spacing: 0.04em;
+    padding: 7px 12px !important;
+    border-top: 2px solid var(--soft-blue, #7dd3fc) !important;
+    border-bottom: 1px solid var(--group-border) !important;
+    cursor: default;
+}
+#summaryTable tr.cat-section-subtotal td {
+    background-color: #122336 !important;
+    color: #cbd5e1 !important;
+    font-weight: 700;
+    font-size: 0.82rem;
+    border-bottom: 2px solid #3c526a !important;
+    cursor: default;
+}
+.cat-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.cat-pill-cashin { background: rgba(134, 239, 172, 0.18); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.45); }
+.cat-pill-expense { background: rgba(253, 164, 175, 0.18); color: #fda4af; border: 1px solid rgba(253, 164, 175, 0.45); }
+.cat-pill-others { background: rgba(125, 211, 252, 0.18); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.45); }
+
+.date-preset-btn.active {
+    background: linear-gradient(135deg, #2589bd 0%, #1f9d73 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+/* --- DARK & LIGHT MODE HEADER / CONTRAST FIXES --- */
+[data-bs-theme="dark"] #summaryTable thead th {
+    background-color: #122234 !important;
+    color: #f1f5f9 !important;
+    border-bottom: 2px solid #7dd3fc !important;
+}
+[data-bs-theme="dark"] #summaryTable thead th.text-success { color: #86efac !important; }
+[data-bs-theme="dark"] #summaryTable thead th.text-danger { color: #fda4af !important; }
+[data-bs-theme="dark"] #summaryTable thead th.text-info { color: #7dd3fc !important; }
+[data-bs-theme="dark"] #summaryTable thead th.text-warning { color: #fde68a !important; }
+[data-bs-theme="dark"] #summaryTable thead th.text-primary { color: #93c5fd !important; }
+[data-bs-theme="dark"] #summaryTable thead th.text-secondary { color: #cbd5e1 !important; }
+
+[data-bs-theme="light"] .summary-kpi-tile {
+    background: #f8fbfe;
+    border-color: #cbd5e1;
+}
+[data-bs-theme="light"] .summary-tab-btn {
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #cbd5e1;
+}
+[data-bs-theme="light"] .summary-tab-btn .tab-count {
+    background: rgba(15, 23, 42, 0.10);
+}
+[data-bs-theme="light"] .summary-tab-btn.active .tab-count {
+    background: rgba(255, 255, 255, 0.24);
+}
+[data-bs-theme="light"] #summaryTable thead th {
+    background-color: #e2effa !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    border-bottom: 2px solid #0284c7 !important;
+}
+[data-bs-theme="light"] #summaryTable thead th.text-success { color: #047857 !important; }
+[data-bs-theme="light"] #summaryTable thead th.text-danger { color: #be123c !important; }
+[data-bs-theme="light"] #summaryTable thead th.text-info { color: #0369a1 !important; }
+[data-bs-theme="light"] #summaryTable thead th.text-warning { color: #b45309 !important; }
+[data-bs-theme="light"] #summaryTable thead th.text-primary { color: #1d4ed8 !important; }
+[data-bs-theme="light"] #summaryTable thead th.text-secondary { color: #334155 !important; }
+[data-bs-theme="light"] #summaryTable thead th.sortable-th:hover {
+    background-color: #cde3f7 !important;
+}
+[data-bs-theme="light"] #summaryTable td {
+    border-color: #d5e2ee !important;
+}
+[data-bs-theme="light"] #summaryTable tfoot td {
+    background-color: #e2effa !important;
+    color: #0f172a !important;
+    border-top: 2px solid #0284c7 !important;
+}
+[data-bs-theme="light"] #summaryTable tr.cat-section-header td {
+    background: linear-gradient(90deg, #dbeafe 0%, #dcfce7 65%, #ffe4e6 100%) !important;
+    color: #0f172a !important;
+    border-top: 2px solid #0284c7 !important;
+    border-bottom: 1px solid #94a3b8 !important;
+}
+[data-bs-theme="light"] #summaryTable tr.cat-section-subtotal td {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-bottom: 2px solid #94a3b8 !important;
+}
+[data-bs-theme="light"] .cat-pill-cashin { background: #dcfce7; color: #065f46; border-color: #6ee7b7; }
+[data-bs-theme="light"] .cat-pill-expense { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
+[data-bs-theme="light"] .cat-pill-others { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+
+/* Light mode highlight & status rows readability */
+[data-bs-theme="light"] .bg-hl-yellow, [data-bs-theme="light"] .bg-hl-yellow > td { background-color: #fef9c3 !important; color: #713f12 !important; }
+[data-bs-theme="light"] .bg-hl-green, [data-bs-theme="light"] .bg-hl-green > td { background-color: #dcfce7 !important; color: #065f46 !important; }
+[data-bs-theme="light"] .bg-hl-red, [data-bs-theme="light"] .bg-hl-red > td { background-color: #ffe4e6 !important; color: #9f1239 !important; }
+[data-bs-theme="light"] .bg-hl-blue, [data-bs-theme="light"] .bg-hl-blue > td { background-color: #dbeafe !important; color: #1e3a8a !important; }
+[data-bs-theme="light"] .offline-row, [data-bs-theme="light"] .offline-row > td { background-color: #fef3c7 !important; color: #78350f !important; }
+[data-bs-theme="light"] .error-row, [data-bs-theme="light"] .error-row > td { background-color: #fee2e2 !important; color: #991b1b !important; }
+[data-bs-theme="light"] #summaryTable tbody tr.selected-row,
+[data-bs-theme="light"] #summaryTable tbody tr.selected-row > td { background-color: #bae6fd !important; color: #0c4a6e !important; }
+[data-bs-theme="light"] #plateFilterBtn { background-color: #f8fafc !important; color: #0f172a !important; }
+[data-bs-theme="light"] #selectionToolbar { color: #0f172a !important; border-color: #93c5fd !important; }
+</style>
 </head>
 <body>
 <div class="container-fluid page-content">
 
-<div id="remitFormPage" class="mt-3 pb-4">
-    <datalist id="plateList"></datalist>
-    <datalist id="remitStaffList"></datalist>
-    <datalist id="routeList"><option value="ORMOC"></option><option value="ISABEL"></option></datalist>
-    <datalist id="tripSlipSuggestions"><option value="CASH IN"><option value="CASH OUT"><option value="EXPENSE"><option value="PAYMENT"><option value="SALARY"></datalist>
+<div id="selectionToolbar">
+    <span class="fw-bold"><span id="selectedCount">0</span> Selected</span>
+    <div class="vr bg-secondary mx-1"></div>
+    <button class="btn btn-sm btn-danger d-flex align-items-center gap-1" onclick="deleteSelectedItems()"><span>🗑️ Delete</span></button>
+    <div class="d-flex gap-2 ms-2 bg-dark p-1 rounded-pill border border-secondary">
+        <div class="color-dot" style="background:#eab308" onclick="highlightSelected('bg-hl-yellow')" title="Yellow"></div>
+        <div class="color-dot" style="background:#22c55e" onclick="highlightSelected('bg-hl-green')" title="Green"></div>
+        <div class="color-dot" style="background:#ef4444" onclick="highlightSelected('bg-hl-red')" title="Red"></div>
+        <div class="color-dot" style="background:#38bdf8" onclick="highlightSelected('bg-hl-blue')" title="Blue"></div>
+        <div class="color-dot" style="background:#64748b; text-align:center; line-height:20px; font-size:10px; color:#fff;" onclick="highlightSelected('')" title="Clear">✖</div>
+    </div>
+    <div class="vr bg-secondary mx-1"></div>
+    <button class="btn btn-sm btn-outline-light rounded-pill" onclick="exitSelectionMode()">Cancel</button>
+</div>
 
-    <div class="card shadow-lg border-secondary h-100">
-        <div class="card-header bg-dark text-info fw-bold py-3 border-secondary d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span class="fs-5">📋 Excel Data Entry Batch <small class="text-secondary fw-normal ms-2 fs-6">(Press Enter to navigate. Last cell adds new row.)</small></span>
-            <div>
-                <button class="btn btn-sm btn-outline-info me-2 rounded-pill shadow-sm" onclick="addNewExcelRow()">➕ Add Row</button>
-                <button id="saveBatchBtn" class="btn btn-success fw-bold shadow rounded-pill" onclick="confirmSaveExcelBatch()"><span class="spinner-border spinner-border-sm d-none"></span> 💾 Submit Batch Data</button>
+<div id="summaryPage" class="mt-3 pb-4">
+    <!-- Hero Header -->
+    <div class="summary-hero p-3 mb-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="mb-0 fw-bold text-light">📑 Remittance Summary <small class="text-secondary fs-6" id="summarySourceTag"></small></h4>
+            <small class="text-secondary">Double-click a row to edit &bull; Long-press a row to multi-select, highlight, or delete</small>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="form-check form-switch border border-secondary rounded bg-dark px-2 py-1 d-flex align-items-center mb-0">
+                <input class="form-check-input my-0 me-2 bg-secondary border-secondary" type="checkbox" id="toggleGroupPlate" onchange="togglePlateGrouping()">
+                <label class="form-check-label fw-bold text-light small" for="toggleGroupPlate">Summarize by Plate</label>
+            </div>
+            <button id="reloadSummaryBtn" class="btn btn-sm btn-info text-dark fw-bold" onclick="refreshSummaryData()">🔄 Reload</button>
+            <button id="exportSummaryBtn" class="btn btn-sm btn-success fw-bold" onclick="openExportModal()">📄 Export / Print</button>
+        </div>
+    </div>
+
+    <!-- Live KPI Strip (Updates per Active Tab & Filters) -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="summary-kpi-tile stat-card-net">
+                <div class="summary-kpi-label text-info">Active Tab Records</div>
+                <div id="kpiSummaryCount" class="summary-kpi-val text-light">0</div>
             </div>
         </div>
-        <div class="card-body p-0">
-            <div class="excel-container custom-scrollbar">
-                <table class="table table-bordered table-dark table-sm mb-0 excel-table" id="excelRemitTable">
-                    <thead class="sticky-header">
-                        <tr>
-                            <th>Date</th><th>Plate</th><th>OR No.</th><th>Trip Slip</th>
-                            <th>Driver</th><th>Route</th><th class="text-info">ODO (Opt.)</th><th>Remark</th>
-                            <th class="text-success">Gross</th><th class="text-danger">Disc</th>
-                            <th class="text-danger">Terminal</th><th class="text-danger">Fuel</th>
-                            <th class="text-danger">Meals</th><th class="text-danger">Repair</th>
-                            <th class="text-danger">Others Exp</th><th class="text-info">Sub Total</th>
-                            <th class="text-success">Pakyaw</th><th class="text-danger">Mgt Fee</th>
-                            <th class="text-warning">CBU</th><th class="text-warning">Tire</th>
-                            <th class="text-warning">Loan</th><th class="text-warning">Others</th>
-                            <th class="text-primary">Total Net</th><th class="text-center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="excelIncomeBody"></tbody>
-                    <tbody id="excelExpenseSeparator" style="display:none;">
-                        <tr class="group-row"><td colspan="24" class="text-center text-danger fw-bold bg-dark" style="letter-spacing: 2px;">▼ EXPENSES / PAYMENTS ▼</td></tr>
-                    </tbody>
-                    <tbody id="excelExpenseBody"></tbody>
-                    <tfoot class="sticky-footer-total" id="excelRemitFooter">
-                        <tr>
-                            <th colspan="8" style="text-align: right;">GRAND TOTALS:</th>
-                            <th id="footer-gross">0.00</th>
-                            <th id="footer-disc" class="text-danger">0.00</th>
-                            <th id="footer-terminal" class="text-danger">0.00</th>
-                            <th id="footer-fuel" class="text-danger">0.00</th>
-                            <th id="footer-meals" class="text-danger">0.00</th>
-                            <th id="footer-repair" class="text-danger">0.00</th>
-                            <th id="footer-othersexp" class="text-danger">0.00</th>
-                            <th id="footer-subTotal" class="text-info">0.00</th>
-                            <th id="footer-pakyaw">0.00</th>
-                            <th id="footer-mgtfee" class="text-danger">0.00</th>
-                            <th id="footer-cbu" class="text-warning">0.00</th>
-                            <th id="footer-tire" class="text-warning">0.00</th>
-                            <th id="footer-loan" class="text-warning">0.00</th>
-                            <th id="footer-others" class="text-warning">0.00</th>
-                            <th id="footer-totalNet" class="text-primary">0.00</th>
-                            <th></th>
-                        </tr>
-                    </tfoot>
-                </table>
+        <div class="col-6 col-lg-3">
+            <div class="summary-kpi-tile stat-card-income">
+                <div class="summary-kpi-label text-success">Total Gross + Pakyaw</div>
+                <div id="kpiSummaryGross" class="summary-kpi-val text-light">₱ 0.00</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-kpi-tile stat-card-expense">
+                <div class="summary-kpi-label text-danger">Total Expenses</div>
+                <div id="kpiSummaryExpenses" class="summary-kpi-val text-light">₱ 0.00</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-kpi-tile stat-card-margin">
+                <div class="summary-kpi-label text-info">Total Net Remittance</div>
+                <div id="kpiSummaryNet" class="summary-kpi-val text-light">₱ 0.00</div>
             </div>
         </div>
     </div>
+
+    <div class="card position-relative shadow-sm"><div class="card-body">
+        <!-- CATEGORY TABS -->
+        <div class="summary-cat-tabs" role="tablist" aria-label="Summary Categories">
+            <button type="button" class="summary-tab-btn active" id="tab-all" onclick="setSummaryTab('all')">
+                📊 All (Grouped) <span class="tab-count" id="cnt-all">0</span>
+            </button>
+            <button type="button" class="summary-tab-btn" id="tab-trips" onclick="setSummaryTab('trips')">
+                🚐 Trip Slips <span class="tab-count" id="cnt-trips">0</span>
+            </button>
+            <button type="button" class="summary-tab-btn" id="tab-cash_in" onclick="setSummaryTab('cash_in')">
+                💵 Cash In <span class="tab-count" id="cnt-cash_in">0</span>
+            </button>
+            <button type="button" class="summary-tab-btn" id="tab-expense" onclick="setSummaryTab('expense')">
+                📉 Expenses / Cash Out <span class="tab-count" id="cnt-expense">0</span>
+            </button>
+            <button type="button" class="summary-tab-btn" id="tab-others" onclick="setSummaryTab('others')">
+                🧾 Payments / Salary / Others <span class="tab-count" id="cnt-others">0</span>
+            </button>
+        </div>
+
+        <!-- FILTERS & DATE PRESETS -->
+        <div class="row g-2 mb-2 align-items-center">
+            <div class="col-xl-5 d-flex flex-wrap gap-2 align-items-center">
+                <select id="filterMonthColumn" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;" onchange="debouncedLoadSummary(1)"><option value="daterec" selected>By Date Rec</option><option value="timestamp">By Timestamp</option></select>
+                <div class="input-group input-group-sm" style="width:auto;">
+                    <span class="input-group-text bg-secondary text-light border-secondary">From</span>
+                    <input id="filterDateFrom" type="date" class="form-control bg-dark text-light border-secondary" style="width:128px;" onchange="onSummaryDateManualChange()"/>
+                    <span class="input-group-text bg-secondary text-light border-secondary">To</span>
+                    <input id="filterDateTo" type="date" class="form-control bg-dark text-light border-secondary" style="width:128px;" onchange="onSummaryDateManualChange()"/>
+                </div>
+            </div>
+            <div class="col-xl-7 d-flex flex-wrap gap-2 justify-content-xl-end align-items-center">
+                <input id="filterDriverSearch" class="form-control form-control-sm bg-dark text-light border-secondary" list="driverList" placeholder="Search Operator/Driver" style="width:155px;" oninput="debouncedLoadSummary(1)"/><datalist id="driverList"></datalist>
+
+                <div class="dropdown" style="width:auto;">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle bg-dark text-light text-truncate border-secondary" style="max-width: 140px;" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="plateFilterBtn">All Plates</button>
+                    <ul class="dropdown-menu dropdown-menu-dark shadow" id="plateFilterMenu" style="max-height: 250px; overflow-y: auto;"></ul>
+                </div>
+
+                <div class="input-group input-group-sm" style="width:auto;">
+                    <span class="input-group-text bg-secondary text-light border-secondary">Slip</span>
+                    <input id="filterTripSlip" class="form-control bg-dark text-light border-secondary" placeholder="Search..." style="width:105px;" oninput="debouncedLoadSummary(1)"/>
+                </div>
+
+                <select id="filterVehicleType" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;" onchange="debouncedLoadSummary(1)"><option value="">All Types</option><option value="Bus">Bus</option><option value="Van">Van</option><option value="Truck">Truck</option></select>
+                <select id="summaryRowsPerPage" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;" onchange="debouncedLoadSummary(1)"><option value="1000">1000 rows</option><option value="2500">2500 rows</option><option value="5000">5000 rows</option><option value="100000">Show All</option></select>
+            </div>
+        </div>
+
+        <!-- Quick Date Presets & Reset Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 pb-2 border-bottom border-secondary">
+            <div class="d-flex flex-wrap align-items-center gap-1">
+                <span class="small text-secondary me-1">Quick Period:</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 date-preset-btn" id="sdp-today" onclick="applySummaryDatePreset('today')">Today</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 date-preset-btn" id="sdp-week" onclick="applySummaryDatePreset('week')">Last 7 Days</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 date-preset-btn active" id="sdp-month" onclick="applySummaryDatePreset('month')">This Month</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 date-preset-btn" id="sdp-lastmonth" onclick="applySummaryDatePreset('lastmonth')">Last Month</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 date-preset-btn" id="sdp-all" onclick="applySummaryDatePreset('all')">All Time</button>
+            </div>
+            <button type="button" id="btnResetSummaryFilters" class="btn btn-sm btn-outline-warning py-0 px-2 d-none" onclick="resetSummaryFilters()">✖ Reset Filters</button>
+        </div>
+
+        <div class="table-area sticky-footer">
+            <table id="summaryTable" class="table table-bordered table-dark table-sm sticky-header mb-0">
+                <thead><tr>
+                    <th class="sortable-th col-hide-group" data-col="timestamp" onclick="initiateSort('timestamp')">Timestamp</th>
+                    <th class="sortable-th col-hide-group" data-col="daterec" onclick="initiateSort('daterec')">DATE REC</th>
+                    <th class="sortable-th" data-col="plate" onclick="initiateSort('plate')">PLATE</th>
+                    <th class="col-hide-group">OR NO.</th>
+                    <th>TRIP SLIP</th>
+                    <th class="sortable-th col-hide-group" data-col="driver" onclick="initiateSort('driver')">STAFF/DRIVER</th>
+                    <th class="col-hide-group">ROUTE</th>
+                    <th>REMARK</th>
+                    <th class="currency sortable-th text-success" data-col="gross" onclick="initiateSort('gross')">GROSS</th>
+                    <th class="currency text-danger">DISC</th><th class="currency text-danger">TERMINAL</th><th class="currency text-danger">FUEL</th><th class="currency text-danger">MEALS</th><th class="currency text-danger">REPAIR</th><th class="currency text-danger">OTHERS EXP</th><th class="currency text-info">SUB TOTAL</th>
+                    <th class="currency text-success">PAKYAW</th><th class="currency text-danger">MGT FEE</th><th class="currency text-warning">CBU</th><th class="currency text-warning">TIRE</th><th class="currency text-warning">LOAN</th><th class="currency text-warning">OTHERS</th>
+                    <th class="currency sortable-th text-primary" data-col="totalnet" onclick="initiateSort('totalnet')">TOTAL NET</th>
+                    <th class="col-hide-group text-secondary">ENCODER</th>
+                </tr></thead>
+                <tbody id="summaryBody"></tbody>
+                <tfoot id="summaryFooter"></tfoot>
+            </table>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+            <button class="btn btn-outline-secondary btn-sm" onclick="prevPageSummary()">Prev</button>
+            <div id="summaryPageNumbers" class="d-flex gap-1"></div>
+            <button class="btn btn-outline-secondary btn-sm" onclick="nextPageSummary()">Next</button>
+            <div id="summaryPageInfo" class="ms-2 text-secondary small"></div>
+        </div>
+    </div></div>
 </div>
+
+<!-- Export / Print Modal -->
+<div class="modal fade" id="exportOptionsModal" tabindex="-1"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content bg-dark text-light border-secondary">
+<div class="modal-header border-secondary">
+    <div>
+        <h5 class="modal-title mb-0">Export / Print</h5>
+        <small id="exportActiveTabNote" class="text-info">Active Tab: All (Grouped)</small>
+    </div>
+    <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+<div class="d-flex gap-2 mb-3"><button class="btn btn-sm btn-outline-info" onclick="toggleExportColumns(true)">Select All</button><button class="btn btn-sm btn-outline-secondary" onclick="toggleExportColumns(false)">Unselect All</button></div>
+<div id="exportColumnsContainer"></div>
+</div>
+<div class="modal-footer border-secondary"><button class="btn btn-secondary" onclick="printSummaryData()">Print</button><button class="btn btn-success" id="confirmExportBtn" onclick="exportSummaryData()">Download CSV</button></div>
+</div></div></div>
+
+<!-- Edit Remittance Modal -->
+<div class="modal fade" id="editRemitModal" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content bg-dark text-light border-secondary">
+<div class="modal-header border-secondary"><h5 class="modal-title text-info">Edit Remittance</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<input type="hidden" id="edit-id"/>
+<div class="row mb-2 g-2">
+<div class="col-md-2"><input id="edit-date" type="date" class="form-control bg-dark text-light border-secondary"/></div>
+<div class="col-md-2"><input id="edit-plate" class="form-control bg-dark text-light border-secondary" placeholder="Plate"/></div>
+<div class="col-md-2"><input id="edit-or-no" class="form-control bg-dark text-light border-secondary" placeholder="OR No."/></div>
+<div class="col-md-2"><input id="edit-trip-slip" class="form-control bg-dark text-light border-secondary" placeholder="Trip Slip"/></div>
+<div class="col-md-2"><input id="edit-driver" class="form-control bg-dark text-light border-secondary" placeholder="Driver"/></div>
+<div class="col-md-2"><input id="edit-route" class="form-control bg-dark text-light border-secondary" placeholder="Route"/></div>
+</div>
+<div class="row g-2 mb-2">
+<div class="col-md-9"><input id="edit-remark" class="form-control bg-dark text-light border-secondary" placeholder="Remark"/></div>
+<div class="col-md-3"><input id="edit-odo" type="number" min="0" class="form-control bg-dark text-info border-info" placeholder="ODO Reading (Opt.)"/></div>
+</div>
+<hr class="border-secondary"/>
+<div class="row">
+<div class="col-md-6"><div id="edit-container-expenses"></div><div class="mb-2"><input id="edit-sub-total" class="form-control bg-dark border-secondary" readonly/></div></div>
+<div class="col-md-6"><div id="edit-container-deductions"></div><div class="mb-2"><input id="edit-total-net" class="form-control bg-dark border-secondary" readonly/></div></div>
+</div>
+</div>
+<div class="modal-footer border-secondary"><button class="btn btn-danger me-auto" id="deleteRemitBtn" onclick="initiateDeleteRemittance()"><span class="spinner-border spinner-border-sm d-none"></span> Delete</button><button class="btn btn-primary" id="saveRemitEditBtn" onclick="initiateUpdateRemittance()"><span class="spinner-border spinner-border-sm d-none"></span> Update</button></div>
+</div></div></div>
 </div>
 
 <script src="js/core.js"></script>
 <script>
-let batchOdoDebounceTimer = null;
-let tripSlipDebounceTimers = new WeakMap();
+const CATEGORY_META = [
+    { key: 'trips', label: '🚐 TRIP SLIPS (REGULAR REMITTANCES)', shortLabel: 'Trip Slips' },
+    { key: 'cash_in', label: '💵 CASH IN', shortLabel: 'Cash In' },
+    { key: 'expense', label: '📉 EXPENSES & CASH OUT', shortLabel: 'Expenses / Cash Out' },
+    { key: 'others', label: '🧾 PAYMENTS, SALARY & OTHERS', shortLabel: 'Payments / Salary / Others' }
+];
 
-function addNewExcelRow() {
-    const tbody = document.getElementById('excelIncomeBody');
-    const tr = document.createElement('tr');
-    tr.className = 'batch-row';
+let currentSummaryTab = 'all';
+let currentSortCol = 'timestamp', currentSortOrder = 'desc';
+let summaryDebounceTimer = null;
+let isSelectionMode = false, selectedItems = new Set();
+let highlightMap = {};
+try { highlightMap = JSON.parse(localStorage.getItem('highlightMap') || '{}'); } catch (e) {}
+let longPressTimer = null, isGroupedByPlate = false;
+let currentSummaryPage = 1, totalSummaryPages = 1;
+let currentAvailablePlates = "", selectedFilterPlates = new Set();
 
-    const cols = [
-        { key: 'dateRec', type: 'date', width: '130px' },
-        { key: 'plate', type: 'text', list: 'plateList', width: '100px', customInput: 'validateAllBatchOdos()' },
-        { key: 'orNo', type: 'text', width: '90px' },
-        { key: 'tripSlip', type: 'text', list: 'tripSlipSuggestions', width: '110px', customInput: 'checkExcelRowDuplicate(this)' },
-        { key: 'driver', type: 'text', list: 'remitStaffList', width: '140px' },
-        { key: 'route', type: 'text', list: 'routeList', width: '100px' },
-        { key: 'odo', type: 'number', width: '95px', class: 'text-info', isOdo: true, customInput: 'debouncedValidateBatchOdos()' },
-        { key: 'remark', type: 'text', width: '140px' },
-        { key: 'gross', type: 'number', class: 'text-success' },
-        { key: 'disc', type: 'number', class: 'text-danger' },
-        { key: 'terminal', type: 'number', class: 'text-danger' },
-        { key: 'fuel', type: 'number', class: 'text-danger' },
-        { key: 'meals', type: 'number', class: 'text-danger' },
-        { key: 'repair', type: 'number', class: 'text-danger' },
-        { key: 'othersexp', type: 'number', class: 'text-danger' },
-        { key: 'subTotal', type: 'number', readonly: true, class: 'text-info fw-bold bg-dark' },
-        { key: 'pakyaw', type: 'number', class: 'text-success' },
-        { key: 'mgtfee', type: 'number', class: 'text-danger' },
-        { key: 'cbu', type: 'number', class: 'text-warning' },
-        { key: 'tire', type: 'number', class: 'text-warning' },
-        { key: 'loan', type: 'number', class: 'text-warning' },
-        { key: 'others', type: 'number', class: 'text-warning' },
-        { key: 'totalNet', type: 'number', readonly: true, class: 'text-primary fw-bold bg-dark' },
-    ];
-
-    let html = '';
-    cols.forEach((c) => {
-        const isNum = c.type === 'number';
-        const ro = c.readonly ? 'readonly tabindex="-1"' : '';
-        const list = c.list ? `list="${c.list}"` : '';
-        const style = `min-width: ${c.width || '80px'}; max-width: ${c.width || 'none'}`;
-
-        let onInput = '';
-        if (isNum && !c.readonly && !c.isOdo) onInput = `oninput="calcExcelRow(this)"`;
-        else if (c.customInput) onInput = `oninput="${c.customInput}"`;
-
-        const ph = c.isOdo ? 'Opt.' : (isNum && !c.readonly ? '0.00' : '');
-        const extraAttrs = c.isOdo ? 'min="0" step="1" onblur="validateAllBatchOdos()"' : '';
-
-        html += `<td style="${style}">
-            <input type="${c.type}" class="excel-input ${c.key} ${isNum ? 'num-input' : ''} ${c.class || ''}"
-                   data-key="${c.key}" ${list} ${ro} ${onInput} ${extraAttrs} placeholder="${ph}">
-        </td>`;
-    });
-    html += `<td class="text-center bg-dark" style="width:50px;"><button class="btn btn-sm btn-outline-danger py-0 border-0" tabindex="-1" onclick="this.closest('tr').remove(); calcExcelTotals(); validateAllBatchOdos();">✖</button></td>`;
-
-    tr.innerHTML = html;
-    tbody.appendChild(tr);
-
-    const dateInput = tr.querySelector('.dateRec');
-    const prevRow = tr.previousElementSibling;
-    dateInput.value = prevRow ? prevRow.querySelector('.dateRec').value : new Date().toLocaleDateString('en-CA');
+function classifyTripSlip(row) {
+    const raw = String(row[COL.TRIPSLIP] || '').trim().toUpperCase();
+    if (raw.includes('CASH IN')) return 'cash_in';
+    if (raw.includes('EXPENSE') || raw.includes('CASH OUT')) return 'expense';
+    if (raw.includes('PAYMENT') || raw.includes('SALARY') || raw.includes('OTHER')) return 'others';
+    if (raw && /\d/.test(raw) && !/[A-Z]{4,}/.test(raw)) return 'trips';
+    if (!raw) return 'others';
+    return 'others';
 }
 
-function debouncedValidateBatchOdos() {
-    if (batchOdoDebounceTimer) clearTimeout(batchOdoDebounceTimer);
-    batchOdoDebounceTimer = setTimeout(() => validateAllBatchOdos(), 350);
+function getTabLabel(tabKey) {
+    if (tabKey === 'all') return 'All (Grouped)';
+    const found = CATEGORY_META.find(c => c.key === tabKey);
+    return found ? found.shortLabel : 'All (Grouped)';
 }
 
-async function validateAllBatchOdos() {
-    if (!odoMapLoaded) await buildPlateLastOdoMap();
-
-    const runningMax = {};
-    Object.keys(plateLastOdoMap).forEach(k => { runningMax[k] = { ...plateLastOdoMap[k] }; });
-
-    document.querySelectorAll('#excelRemitTable tbody tr:not(.group-row)').forEach(tr => {
-        const plate = (tr.querySelector('.plate')?.value || '').trim().toUpperCase();
-        const odoEl = tr.querySelector('.odo');
-        if (!odoEl) return;
-
-        odoEl.classList.remove('odo-warning');
-        odoEl.title = '';
-
-        if (!plate) { odoEl.placeholder = 'Opt.'; return; }
-
-        const ref = runningMax[plate];
-        odoEl.placeholder = (ref && ref.odo > 0) ? `≥ ${ref.odo}` : 'Opt.';
-
-        const rawStr = odoEl.value.trim();
-        if (!rawStr) return;
-
-        const val = Number(rawStr);
-        if (isNaN(val) || val <= 0) return;
-
-        if (ref && ref.odo > 0 && val < ref.odo) {
-            odoEl.classList.add('odo-warning');
-            odoEl.title = `⚠️ Entered ODO (${val.toLocaleString()} km) is lower than last recorded ${ref.odo.toLocaleString()} km (${ref.source}).`;
-        } else if (!ref || val > ref.odo) {
-            runningMax[plate] = { odo: val, source: 'Earlier Row' };
-        }
-    });
+function setSummaryTab(tabKey) {
+    currentSummaryTab = tabKey;
+    document.querySelectorAll('.summary-tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`tab-${tabKey}`)?.classList.add('active');
+    loadSummary(1);
 }
 
-async function confirmSaveExcelBatch() {
-    await validateAllBatchOdos();
-    const odoWarnings = document.querySelectorAll('#excelRemitTable .odo.odo-warning').length;
-    const msg = odoWarnings > 0
-        ? `⚠️ ${odoWarnings} row(s) have an ODO reading lower than the vehicle's last recorded mileage (highlighted in amber).\n\nSave all entries anyway?`
-        : 'Save all entries to the database?';
-    showConfirm(msg, executeSaveExcelBatch);
+function fmtDateYMD(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-async function checkExcelRowDuplicate(el) {
-    updateRowType(el);
-    if (tripSlipDebounceTimers.has(el)) clearTimeout(tripSlipDebounceTimers.get(el));
+function applySummaryDatePreset(preset, immediate = false) {
+    const now = new Date();
+    const fromEl = document.getElementById('filterDateFrom');
+    const toEl = document.getElementById('filterDateTo');
 
-    el.classList.remove('duplicate-warning');
-    el.title = '';
+    document.querySelectorAll('.date-preset-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`sdp-${preset}`)?.classList.add('active');
 
-    const val = el.value.trim();
-    if (!val) return;
-
-    const timer = setTimeout(async () => {
-        const s = val.toLowerCase();
-        if (s.includes("expense") || s.includes("payment") || s.includes("cash in") || s.includes("cash out") || s.includes("salary")) return;
-
-        let isDup = await checkDuplicateStrict(val);
-        if (!isDup) {
-            let matchCount = 0;
-            document.querySelectorAll('#excelRemitTable .tripSlip').forEach(inp => {
-                if (inp.value.trim().toLowerCase() === s) matchCount++;
-            });
-            if (matchCount > 1) isDup = true;
-        }
-
-        if (isDup) {
-            el.classList.add('duplicate-warning');
-            el.title = '⚠️ Duplicate Trip Slip Detected!';
-        }
-    }, 400);
-
-    tripSlipDebounceTimers.set(el, timer);
-}
-
-function updateRowType(el) {
-    const tr = el.closest('tr');
-    const val = el.value.toUpperCase();
-    tr.classList.remove('expense-row', 'income-row');
-
-    const expenseBody = document.getElementById('excelExpenseBody');
-    const incomeBody = document.getElementById('excelIncomeBody');
-    const separator = document.getElementById('excelExpenseSeparator');
-
-    const isExpense = val.includes('EXPENSE') || val.includes('PAYMENT') || val.includes('CASH OUT');
-
-    if (isExpense) {
-        tr.classList.add('expense-row');
-        if (tr.parentElement !== expenseBody) { expenseBody.appendChild(tr); el.focus(); }
+    if (preset === 'today') {
+        const t = fmtDateYMD(now);
+        fromEl.value = t; toEl.value = t;
+    } else if (preset === 'week') {
+        const past = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+        fromEl.value = fmtDateYMD(past); toEl.value = fmtDateYMD(now);
+    } else if (preset === 'month') {
+        fromEl.value = fmtDateYMD(new Date(now.getFullYear(), now.getMonth(), 1));
+        toEl.value = fmtDateYMD(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+    } else if (preset === 'lastmonth') {
+        fromEl.value = fmtDateYMD(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+        toEl.value = fmtDateYMD(new Date(now.getFullYear(), now.getMonth(), 0));
     } else {
-        if (val.includes('CASH IN') || val.includes('SALARY')) tr.classList.add('income-row');
-        if (tr.parentElement !== incomeBody) { incomeBody.appendChild(tr); el.focus(); }
+        fromEl.value = ''; toEl.value = '';
     }
-
-    separator.style.display = expenseBody.children.length > 0 ? '' : 'none';
+    if (immediate) loadSummary(1);
+    else debouncedLoadSummary(1);
 }
 
-function calcExcelRow(el) {
-    const tr = el.closest('tr');
-    const val = (k) => Number(tr.querySelector('.' + k).value) || 0;
-
-    const g = val('gross');
-    const exp = val('disc') + val('terminal') + val('fuel') + val('meals') + val('repair') + val('othersexp');
-    const m = val('mgtfee');
-    const sub = g - (g > 0 ? m : 0) - exp;
-
-    const p = val('pakyaw');
-    const ded = val('cbu') + val('tire') + val('loan') + val('others');
-    const net = sub + p + m + ded;
-
-    tr.querySelector('.subTotal').value = sub ? sub.toFixed(2) : '';
-    tr.querySelector('.totalNet').value = net ? net.toFixed(2) : '';
-    calcExcelTotals();
+function onSummaryDateManualChange() {
+    document.querySelectorAll('.date-preset-btn').forEach(b => b.classList.remove('active'));
+    debouncedLoadSummary(1);
 }
 
-function calcExcelTotals() {
-    const keys = ['gross', 'disc', 'terminal', 'fuel', 'meals', 'repair', 'othersexp', 'subTotal', 'pakyaw', 'mgtfee', 'cbu', 'tire', 'loan', 'others', 'totalNet'];
-    const totals = {};
-    keys.forEach(k => totals[k] = 0);
-
-    document.querySelectorAll('.excel-table tbody tr:not(.group-row)').forEach(tr => {
-        keys.forEach(k => { totals[k] += Number(tr.querySelector('.' + k).value) || 0; });
-    });
-
-    keys.forEach(k => {
-        const f = document.getElementById('footer-' + k);
-        if (f) f.innerText = totals[k] ? totals[k].toLocaleString('en-US', { minimumFractionDigits: 2 }) : '0.00';
-    });
+function resetSummaryFilters() {
+    document.getElementById('filterDriverSearch').value = '';
+    document.getElementById('filterTripSlip').value = '';
+    document.getElementById('filterVehicleType').value = '';
+    selectedFilterPlates.clear();
+    document.querySelectorAll('.plate-filter-cb').forEach(cb => cb.checked = false);
+    updatePlateBtnText();
+    loadSummary(1);
 }
 
-async function executeSaveExcelBatch() {
-    const rows = document.querySelectorAll('.excel-table tbody tr:not(.group-row)');
-    if (rows.length === 0) return;
+function toggleAllFilterPlates(el) {
+    document.querySelectorAll('.plate-filter-cb').forEach(cb => cb.checked = el.checked);
+    updateSelectedFilterPlates();
+}
 
-    const btn = document.getElementById('saveBatchBtn');
-    setButtonLoading(btn, true);
+function updateSelectedFilterPlates() {
+    selectedFilterPlates.clear();
+    document.querySelectorAll('.plate-filter-cb:checked').forEach(cb => selectedFilterPlates.add(cb.value));
+    updatePlateBtnText();
+    debouncedLoadSummary(1);
+}
 
-    let successCount = 0;
-    const toSave = [];
-
-    for (let tr of rows) {
-        const dateRec = tr.querySelector('.dateRec').value;
-        const tripSlip = tr.querySelector('.tripSlip').value.trim();
-        if (!dateRec || !tripSlip) continue;
-
-        const rawOdo = Number(tr.querySelector('.odo')?.value) || 0;
-        const d = {
-            dateRec,
-            plate: tr.querySelector('.plate').value.trim(),
-            orNo: tr.querySelector('.orNo').value.trim(),
-            tripSlip,
-            driver: tr.querySelector('.driver').value.trim(),
-            route: tr.querySelector('.route').value.trim(),
-            odo: rawOdo > 0 ? rawOdo : '',
-            remark: tr.querySelector('.remark').value.trim(),
-        };
-
-        const numKeys = ['gross', 'disc', 'terminal', 'fuel', 'meals', 'repair', 'othersexp', 'subTotal', 'pakyaw', 'mgtfee', 'cbu', 'tire', 'loan', 'others', 'totalNet'];
-        numKeys.forEach(k => d[k] = Number(tr.querySelector('.' + k).value) || 0);
-        toSave.push({ row: tr, data: d });
+function updatePlateBtnText() {
+    const btn = document.getElementById('plateFilterBtn');
+    if (!btn) return;
+    if (selectedFilterPlates.size === 0) {
+        btn.innerText = "All Plates";
+        const sa = document.getElementById('plateSelectAll');
+        if (sa) sa.checked = false;
+    } else {
+        btn.innerText = selectedFilterPlates.size + " Plate(s)";
+        const allChecked = document.querySelectorAll('.plate-filter-cb:not(:checked)').length === 0;
+        const sa = document.getElementById('plateSelectAll');
+        if (sa) sa.checked = allChecked;
     }
+}
 
-    if (toSave.length === 0) {
-        showAlert("No valid data to save. Date and Trip Slip are minimally required.");
-        setButtonLoading(btn, false);
-        return;
-    }
-
-    for (let item of toSave) {
-        const d = item.data;
-        if (await checkDuplicateStrict(d.tripSlip, null)) {
-            item.row.classList.add('error-row');
-            continue;
+function populatePlateDropdown(filteredData) {
+    const plates = new Set();
+    filteredData.forEach(r => {
+        if (r[COL.PLATE] !== null && r[COL.PLATE] !== undefined && String(r[COL.PLATE]).trim() !== '') {
+            plates.add(String(r[COL.PLATE]).trim());
         }
+    });
+    const sorted = Array.from(plates).sort();
+    const platesKey = sorted.join(',');
+    if (platesKey === currentAvailablePlates) return;
+    currentAvailablePlates = platesKey;
 
-        if (!navigator.onLine) {
-            await saveOffline('saveRemittance', d);
-            item.row.remove();
-            successCount++;
+    const newSelected = new Set();
+    selectedFilterPlates.forEach(p => { if (plates.has(p)) newSelected.add(p); });
+    selectedFilterPlates = newSelected;
+
+    const menu = document.getElementById('plateFilterMenu');
+    if (!menu) return;
+
+    let html = `<li><div class="form-check ms-3 me-2"><input class="form-check-input bg-dark border-secondary" type="checkbox" id="plateSelectAll" onchange="toggleAllFilterPlates(this)"><label class="form-check-label fw-bold text-light" for="plateSelectAll">Select All</label></div></li><li><hr class="dropdown-divider border-secondary"></li>`;
+    sorted.forEach(p => {
+        const checked = selectedFilterPlates.has(p) ? 'checked' : '';
+        html += `<li><div class="form-check ms-3 me-2"><input class="form-check-input plate-filter-cb bg-dark border-secondary" type="checkbox" value="${sanitizeHTML(p)}" id="cbPlate_${sanitizeHTML(p)}" onchange="updateSelectedFilterPlates()" ${checked}><label class="form-check-label text-light" for="cbPlate_${sanitizeHTML(p)}"> ${sanitizeHTML(p)}</label></div></li>`;
+    });
+    if (sorted.length === 0) html = `<li><span class="dropdown-item text-secondary">No plates found</span></li>`;
+    menu.innerHTML = html;
+    updatePlateBtnText();
+}
+
+async function getFilteredBaseRows() {
+    const d = (await SimpleDB.get('cachedSummary')) || [];
+    const fFrom = document.getElementById('filterDateFrom').value;
+    const fTo = document.getElementById('filterDateTo').value;
+    const t = document.getElementById('filterTripSlip').value.toLowerCase().trim();
+    const s = document.getElementById('filterDriverSearch').value.toLowerCase().trim();
+    const terms = s.split(" ").filter(x => x);
+    const vType = document.getElementById('filterVehicleType').value;
+    const fCol = document.getElementById('filterMonthColumn').value;
+
+    const hasSubFilter = !!(t || s || vType || selectedFilterPlates.size > 0);
+    document.getElementById('btnResetSummaryFilters')?.classList.toggle('d-none', !hasSubFilter);
+
+    let vp = null, op = null;
+    if (terms.length > 0 || vType) {
+        const v = (await SimpleDB.get('cachedVehicles')) || [];
+        if (vType) {
+            vp = new Set();
+            v.forEach(r => { if (String(r[3] || '').toLowerCase() === vType.toLowerCase()) vp.add(String(r[1]).trim().toUpperCase()); });
+        }
+        if (terms.length > 0) {
+            op = new Set();
+            v.forEach(r => {
+                const n = (r[2] || '').toLowerCase();
+                if (terms.every(x => n.includes(x))) op.add(String(r[1]).trim().toUpperCase());
+            });
+        }
+    }
+
+    const baseFiltered = d.filter(r => {
+        const i = (fCol === 'timestamp') ? COL.TIMESTAMP : COL.DATEREC;
+        const ds = r[i]; if (!ds) return false;
+        const dt = new Date(ds); if (isNaN(dt.getTime())) return false;
+        const rowDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        if (fFrom && rowDate < fFrom) return false;
+        if (fTo && rowDate > fTo) return false;
+        if (t && !String(r[COL.TRIPSLIP] || "").toLowerCase().includes(t)) return false;
+
+        const rPlate = String(r[COL.PLATE] || '').trim().toUpperCase();
+        if (vp !== null && !vp.has(rPlate)) return false;
+        if (op !== null) {
+            const drv = String(r[COL.DRIVER] || '').toLowerCase();
+            const matchesDriver = terms.every(x => drv.includes(x));
+            if (!op.has(rPlate) && !matchesDriver) return false;
+        }
+        return true;
+    });
+
+    populatePlateDropdown(baseFiltered);
+
+    if (selectedFilterPlates.size > 0) {
+        return baseFiltered.filter(r => selectedFilterPlates.has(String(r[COL.PLATE] || '').trim()));
+    }
+    return baseFiltered;
+}
+
+async function getFilteredDataForExport() {
+    const base = await getFilteredBaseRows();
+    if (currentSummaryTab === 'all') return base;
+    return base.filter(r => classifyTripSlip(r) === currentSummaryTab);
+}
+
+function renderTableSkeleton() {
+    const b = document.getElementById('summaryBody');
+    const r = `<tr>${'<td><span class="skeleton-box"></span></td>'.repeat(24)}</tr>`;
+    b.innerHTML = r.repeat(10);
+}
+
+function togglePlateGrouping() {
+    isGroupedByPlate = document.getElementById('toggleGroupPlate').checked;
+    loadSummary(1);
+}
+
+function debouncedLoadSummary(p) {
+    if (summaryDebounceTimer) clearTimeout(summaryDebounceTimer);
+    summaryDebounceTimer = setTimeout(() => loadSummary(p), 200);
+}
+
+function initiateSort(c) {
+    currentSortOrder = (currentSortCol === c && currentSortOrder === 'asc') ? 'desc' : 'asc';
+    currentSortCol = c;
+    loadSummary(1);
+}
+
+function updateSortIndicators() {
+    document.querySelectorAll('#summaryTable thead th.sortable-th').forEach(th => {
+        const base = th.innerText.replace(/ [↑↓]/g, '');
+        const col = th.getAttribute('data-col');
+        if (col === currentSortCol) {
+            th.innerText = base + (currentSortOrder === 'asc' ? ' ↑' : ' ↓');
         } else {
-            const t = "TEMP_" + Date.now() + Math.floor(Math.random() * 1000);
-            await insertNewRemittanceToCache(d, t);
-            try {
-                const r = await apiCall('saveRemittance', { data: d });
-                if (r.success) {
-                    let c = (await SimpleDB.get('cachedSummary')) || [];
-                    const idx = c.findIndex(x => x[COL.ID] === t);
-                    if (idx !== -1) {
-                        c[idx][COL.ID] = r.id;
-                        await SimpleDB.set('cachedSummary', c);
-                    }
-                } else {
-                    await saveOffline('saveRemittance', d);
+            th.innerText = base;
+        }
+    });
+}
+
+function updatePaginationControls(c, t, tr) {
+    currentSummaryPage = c;
+    totalSummaryPages = Math.max(1, t);
+    const i = document.getElementById('summaryPageInfo');
+    if (i) i.innerText = `Page ${c} of ${totalSummaryPages} (${tr} records)`;
+
+    const numContainer = document.getElementById('summaryPageNumbers');
+    if (!numContainer) return;
+    numContainer.innerHTML = '';
+
+    let startPage = Math.max(1, c - 2);
+    let endPage = Math.min(totalSummaryPages, startPage + 4);
+    if (endPage - startPage < 4) startPage = Math.max(1, endPage - 4);
+
+    for (let p = startPage; p <= endPage; p++) {
+        const btn = document.createElement('button');
+        btn.className = `btn btn-sm ${p === c ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary'}`;
+        btn.innerText = p;
+        btn.onclick = () => debouncedLoadSummary(p);
+        numContainer.appendChild(btn);
+    }
+}
+
+function prevPageSummary() { if (currentSummaryPage > 1) debouncedLoadSummary(currentSummaryPage - 1); }
+function nextPageSummary() { if (currentSummaryPage < totalSummaryPages) debouncedLoadSummary(currentSummaryPage + 1); }
+
+function sortRowArray(arr) {
+    const idxMap = { 'timestamp': COL.TIMESTAMP, 'daterec': COL.DATEREC, 'plate': COL.PLATE, 'driver': COL.DRIVER, 'gross': COL.GROSS, 'totalnet': COL.TOTALNET };
+    const idx = idxMap[currentSortCol] || COL.TIMESTAMP;
+
+    return arr.sort((a, b) => {
+        if (currentSortCol === 'timestamp' && currentSortOrder === 'desc') {
+            if (a[COL.IS_OFFLINE] && !b[COL.IS_OFFLINE]) return -1;
+            if (!a[COL.IS_OFFLINE] && b[COL.IS_OFFLINE]) return 1;
+        }
+        const vA = a[idx], vB = b[idx];
+        if (currentSortCol === 'gross' || currentSortCol === 'totalnet') {
+            return currentSortOrder === 'asc' ? (Number(vA) || 0) - (Number(vB) || 0) : (Number(vB) || 0) - (Number(vA) || 0);
+        }
+        return currentSortOrder === 'asc' ? String(vA || "").localeCompare(String(vB || "")) : String(vB || "").localeCompare(String(vA || ""));
+    });
+}
+
+function summarizeByPlate(rows) {
+    const grp = {};
+    const suggestions = ["CASH IN", "CASH OUT", "EXPENSE", "PAYMENT", "SALARY"];
+    rows.forEach(r => {
+        let groupKey = r[COL.PLATE] || "Unknown";
+        const ts = String(r[COL.TRIPSLIP] || "").toUpperCase().trim();
+        const matchedCategory = suggestions.find(s => ts.includes(s));
+        if (matchedCategory) groupKey = `[ ${matchedCategory} ]`;
+
+        if (!grp[groupKey]) grp[groupKey] = { plate: groupKey, count: 0, driver: r[COL.DRIVER], sums: new Array(24).fill(0) };
+        grp[groupKey].count++;
+        if (grp[groupKey].driver !== r[COL.DRIVER]) grp[groupKey].driver = "Multiple";
+        for (let i = COL.GROSS; i <= COL.TOTALNET; i++) grp[groupKey].sums[i] += Number(r[i] || 0);
+    });
+    return Object.values(grp).map((g, idx) => {
+        const row = new Array(29).fill('');
+        row[COL.ID] = "GROUP_" + idx;
+        row[COL.PLATE] = g.plate;
+        row[COL.TRIPSLIP] = g.count + " Entry(s)";
+        for (let i = COL.GROSS; i <= COL.TOTALNET; i++) row[i] = g.sums[i];
+        row[COL.IS_OFFLINE] = false;
+        return row;
+    });
+}
+
+async function loadSummary(p = 1) {
+    const baseFiltered = await getFilteredBaseRows();
+    const offlineRows = offlineQueue.map((t, i) => {
+        if (t.action !== 'saveRemittance') return null;
+        const r = t.data;
+        const e = t.status === 'error';
+        const m = e ? "Sync Failed" : "Pending Sync";
+        return [`OFFLINE_${i}`, new Date(t.time).toISOString(), r.dateRec, r.plate, r.orNo, r.tripSlip, r.driver, r.route, r.remark, r.gross, r.disc, r.terminal, r.fuel, r.meals, r.repair, r.othersexp, r.subTotal, r.pakyaw, r.mgtfee, r.cbu, r.tire, r.loan, r.others, r.totalNet, m, r.odo || "", true, i, e];
+    }).filter(Boolean);
+
+    const allCombined = [...offlineRows, ...baseFiltered];
+
+    // Partition items into category buckets
+    const buckets = { trips: [], cash_in: [], expense: [], others: [] };
+    allCombined.forEach(r => {
+        const cat = classifyTripSlip(r);
+        buckets[cat].push(r);
+    });
+
+    document.getElementById('cnt-all').innerText = allCombined.length;
+    document.getElementById('cnt-trips').innerText = buckets.trips.length;
+    document.getElementById('cnt-cash_in').innerText = buckets.cash_in.length;
+    document.getElementById('cnt-expense').innerText = buckets.expense.length;
+    document.getElementById('cnt-others').innerText = buckets.others.length;
+
+    let activeRows = currentSummaryTab === 'all' ? [...allCombined] : [...buckets[currentSummaryTab]];
+
+    // Compute grand totals & KPIs for active tab
+    const g = new Array(24).fill(0);
+    activeRows.forEach(r => { for (let i = COL.GROSS; i <= COL.TOTALNET; i++) g[i] += Number(r[i] || 0); });
+
+    const totalIncome = g[COL.GROSS] + g[COL.PAKYAW];
+    const totalExpenses = g[COL.DISC] + g[COL.TERMINAL] + g[COL.FUEL] + g[COL.MEALS] + g[COL.REPAIR] + g[COL.OTHERSEXP];
+    document.getElementById('kpiSummaryCount').innerText = activeRows.length.toLocaleString();
+    document.getElementById('kpiSummaryGross').innerText = fmtPeso(totalIncome);
+    document.getElementById('kpiSummaryExpenses').innerText = fmtPeso(totalExpenses);
+    document.getElementById('kpiSummaryNet').innerText = fmtPeso(g[COL.TOTALNET]);
+
+    const tableEl = document.getElementById('summaryTable');
+    if (isGroupedByPlate) tableEl.classList.add('group-active');
+    else tableEl.classList.remove('group-active');
+
+    let displayEntries = [];
+    if (isGroupedByPlate) {
+        if (currentSummaryTab === 'all') {
+            CATEGORY_META.forEach(meta => {
+                if (buckets[meta.key].length === 0) return;
+                const grpRows = sortRowArray(summarizeByPlate(buckets[meta.key]));
+                displayEntries.push({ type: 'section', meta, rows: buckets[meta.key], count: buckets[meta.key].length });
+                grpRows.forEach(r => displayEntries.push({ type: 'row', data: r }));
+                displayEntries.push({ type: 'subtotal', meta, rows: buckets[meta.key] });
+            });
+        } else {
+            const grpRows = sortRowArray(summarizeByPlate(activeRows));
+            displayEntries = grpRows.map(r => ({ type: 'row', data: r }));
+        }
+    } else if (currentSummaryTab === 'all') {
+        CATEGORY_META.forEach(meta => {
+            if (buckets[meta.key].length === 0) return;
+            const sortedCat = sortRowArray([...buckets[meta.key]]);
+            displayEntries.push({ type: 'section', meta, rows: sortedCat, count: sortedCat.length });
+            sortedCat.forEach(r => displayEntries.push({ type: 'row', data: r }));
+            displayEntries.push({ type: 'subtotal', meta, rows: sortedCat });
+        });
+    } else {
+        const sorted = sortRowArray(activeRows);
+        displayEntries = sorted.map(r => ({ type: 'row', data: r }));
+    }
+
+    const pp = Number(document.getElementById('summaryRowsPerPage').value) || 1000;
+    const totalDataRows = displayEntries.filter(e => e.type === 'row').length;
+    const tp = Math.max(1, Math.ceil(totalDataRows / pp));
+    const safePage = Math.min(Math.max(1, p), tp);
+    const startRow = (safePage - 1) * pp;
+    const endRow = startRow + pp;
+
+    let rowCursor = 0;
+    const pagedEntries = [];
+    let currentSection = null;
+    let currentSectionHasRows = false;
+
+    displayEntries.forEach(entry => {
+        if (entry.type === 'section') {
+            currentSection = entry;
+            currentSectionHasRows = false;
+        } else if (entry.type === 'row') {
+            if (rowCursor >= startRow && rowCursor < endRow) {
+                if (currentSection && !currentSectionHasRows) {
+                    pagedEntries.push(currentSection);
+                    currentSectionHasRows = true;
                 }
-                item.row.remove();
-                successCount++;
-            } catch (e) {
-                await saveOffline('saveRemittance', d);
-                item.row.remove();
-                successCount++;
+                pagedEntries.push(entry);
+            }
+            rowCursor++;
+        } else if (entry.type === 'subtotal') {
+            if (currentSectionHasRows) pagedEntries.push(entry);
+        }
+    });
+
+    renderSummaryEntries(pagedEntries, activeRows.length, g);
+    updatePaginationControls(safePage, tp, activeRows.length);
+    updateSortIndicators();
+
+    const oc = offlineRows.length;
+    const bt = navigator.onLine ? "(Live)" : "(Offline)";
+    document.getElementById('summarySourceTag').innerHTML = oc > 0 ? `${bt} <span class="badge bg-warning text-dark">+${oc} Pending</span>` : bt;
+}
+
+function refreshSummaryData() {
+    const b = document.getElementById('reloadSummaryBtn');
+    if (b) b.classList.add('loading');
+    renderTableSkeleton();
+    triggerBackgroundRefresh().then(() => { if (b) b.classList.remove('loading'); });
+}
+
+function buildRowHtml(x) {
+    const id = String(x[COL.ID] || '');
+    const safeId = id.replace(/'/g, "\\'");
+    const io = x[COL.IS_OFFLINE] === true;
+    const qi = x[COL.QUEUE_IDX];
+    const ie = x[COL.IS_ERROR] === true;
+    const isGroup = id.startsWith('GROUP_');
+
+    let c = io ? (ie ? 'offline-row error-row' : 'offline-row') : '';
+    const is = selectedItems.has(id);
+    if (is) c += ' selected-row';
+    if (isGroup) c += ' group-row';
+
+    if (highlightMap[id] && !is) {
+        if (highlightMap[id].includes('f8d7da')) c += ' bg-hl-red';
+        else if (highlightMap[id].includes('d1e7dd')) c += ' bg-hl-green';
+        else if (highlightMap[id].includes('fff3cd')) c += ' bg-hl-yellow';
+        else if (highlightMap[id].includes('cfe2ff')) c += ' bg-hl-blue';
+    }
+
+    const cat = isGroup ? '' : classifyTripSlip(x);
+    const ti = io ? (ie ? "⚠️ Sync Error - Click to Edit" : "⚠️ Pending Sync") : "Double click to edit. Long press to select.";
+    let tr = `<tr class="${c}" title="${ti}" data-id="${sanitizeHTML(id)}" onmousedown="handleRowMouseDown(this, '${safeId}')" ontouchstart="handleRowTouchStart(this, '${safeId}')" onmouseup="handleRowMouseUp()" ontouchend="handleRowMouseUp()" onclick="handleRowClick('${safeId}')" ondblclick="${isGroup ? '' : (io ? `openEditQueueItem(${qi})` : `openEditRemittance('${safeId}')`)}">`;
+
+    for (let i = 1; i <= 24; i++) {
+        let v = x[i], ct = v, cl = "";
+        let isRawHtml = false;
+        if ((i === COL.TIMESTAMP || i === COL.DATEREC) && v) {
+            try { ct = new Date(v).toLocaleDateString(); } catch (e) {}
+        } else if (i === COL.TRIPSLIP && typeof v === 'string') {
+            let dispSlip = v;
+            if (v.includes('#') && (v.toLowerCase().includes('expense') || v.toLowerCase().includes('payment'))) {
+                dispSlip = v.split(' #')[0];
+            }
+            if (!isGroup && cat === 'cash_in') {
+                ct = `<span class="cat-pill cat-pill-cashin">${sanitizeHTML(dispSlip)}</span>`;
+                isRawHtml = true;
+            } else if (!isGroup && cat === 'expense') {
+                ct = `<span class="cat-pill cat-pill-expense">${sanitizeHTML(dispSlip)}</span>`;
+                isRawHtml = true;
+            } else if (!isGroup && cat === 'others') {
+                ct = `<span class="cat-pill cat-pill-others">${sanitizeHTML(dispSlip)}</span>`;
+                isRawHtml = true;
+            } else {
+                ct = dispSlip;
+            }
+        } else if (i >= COL.GROSS && i <= COL.TOTALNET) {
+            cl = "currency";
+            ct = (v === "" ? "" : fmtCurrency(v));
+        }
+        if (isGroupedByPlate && [COL.TIMESTAMP, COL.DATEREC, COL.ORNO, COL.DRIVER, COL.ROUTE, COL.ENCODER].includes(i)) cl += " col-hide-group";
+        if (!isRawHtml && typeof ct === 'string') ct = sanitizeHTML(ct);
+        tr += `<td class="${cl}" style="${(i === COL.TIMESTAMP || i === COL.DATEREC) ? 'white-space:nowrap' : ''}">${ct || ''}</td>`;
+    }
+    return tr + `</tr>`;
+}
+
+function buildSubtotalRowHtml(meta, rows) {
+    const sums = new Array(24).fill(0);
+    rows.forEach(r => { for (let i = COL.GROSS; i <= COL.TOTALNET; i++) sums[i] += Number(r[i] || 0); });
+
+    let tr = `<tr class="cat-section-subtotal">`;
+    if (isGroupedByPlate) {
+        tr += `<td colspan="3" class="text-end">${sanitizeHTML(meta.shortLabel)} Subtotal (${rows.length}):</td>`;
+    } else {
+        tr += `<td colspan="8" class="text-end">${sanitizeHTML(meta.shortLabel)} Subtotal (${rows.length} entries):</td>`;
+    }
+    for (let i = COL.GROSS; i <= COL.TOTALNET; i++) {
+        tr += `<td class="currency">${fmtCurrency(sums[i])}</td>`;
+    }
+    if (!isGroupedByPlate) tr += `<td></td>`;
+    return tr + `</tr>`;
+}
+
+function renderSummaryEntries(entries, totalCount, g) {
+    const b = document.getElementById('summaryBody');
+    const colSpanAll = isGroupedByPlate ? 18 : 24;
+
+    if (entries.length === 0) {
+        b.innerHTML = `<tr><td colspan="${colSpanAll}" class="text-center text-secondary py-4">No records found in "${sanitizeHTML(getTabLabel(currentSummaryTab))}" for the selected filters.</td></tr>`;
+    } else {
+        b.innerHTML = entries.map(e => {
+            if (e.type === 'section') {
+                const netSum = e.rows.reduce((s, r) => s + Number(r[COL.TOTALNET] || 0), 0);
+                return `<tr class="cat-section-header"><td colspan="${colSpanAll}">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span>${sanitizeHTML(e.meta.label)} <span class="badge bg-secondary ms-1">${e.count}</span></span>
+                        <span>Group Net: ${fmtPeso(netSum)}</span>
+                    </div>
+                </td></tr>`;
+            }
+            if (e.type === 'subtotal') return buildSubtotalRowHtml(e.meta, e.rows);
+            return buildRowHtml(e.data);
+        }).join('');
+    }
+
+    let f = `<tr>`;
+    if (isGroupedByPlate) {
+        f += `<td colspan="3" class="text-end fw-bold">GRAND TOTAL (${sanitizeHTML(getTabLabel(currentSummaryTab))}):</td>`;
+    } else {
+        f += `<td colspan="4" class="text-end fw-bold">GRAND TOTAL:</td><td class="fw-bold text-center text-info">${totalCount} Entries</td><td colspan="3"></td>`;
+    }
+    for (let i = COL.GROSS; i <= COL.TOTALNET; i++) f += `<td class="currency fw-bold">${fmtCurrency(g[i])}</td>`;
+    if (!isGroupedByPlate) f += `<td></td>`;
+    document.getElementById('summaryFooter').innerHTML = f + `</tr>`;
+}
+
+function handleRowMouseDown(e, i) { if (isSelectionMode || String(i).startsWith('GROUP_')) return; longPressTimer = setTimeout(() => enableSelectionMode(i), 800); }
+function handleRowTouchStart(e, i) { if (isSelectionMode || String(i).startsWith('GROUP_')) return; longPressTimer = setTimeout(() => enableSelectionMode(i), 800); }
+function handleRowMouseUp() { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } }
+
+function enableSelectionMode(i) {
+    isSelectionMode = true;
+    selectedItems.add(i);
+    document.body.classList.add('selection-mode-active');
+    updateSelectionUI();
+    if (navigator.vibrate) navigator.vibrate(50);
+    loadSummary(currentSummaryPage);
+}
+
+function handleRowClick(i) {
+    if (!isSelectionMode || String(i).startsWith('GROUP_')) return;
+    if (selectedItems.has(i)) selectedItems.delete(i); else selectedItems.add(i);
+    const r = document.querySelector(`tr[data-id="${CSS.escape(i)}"]`);
+    if (r) r.classList.toggle('selected-row', selectedItems.has(i));
+    updateSelectionUI();
+}
+
+function updateSelectionUI() {
+    const t = document.getElementById('selectionToolbar');
+    const c = document.getElementById('selectedCount');
+    t.style.display = isSelectionMode ? 'flex' : 'none';
+    if (isSelectionMode) c.innerText = selectedItems.size;
+}
+
+function exitSelectionMode() {
+    isSelectionMode = false;
+    selectedItems.clear();
+    document.body.classList.remove('selection-mode-active');
+    updateSelectionUI();
+    loadSummary(currentSummaryPage);
+}
+
+async function deleteSelectedItems() {
+    if (selectedItems.size === 0) return;
+    showConfirm(`Are you sure you want to delete ${selectedItems.size} items?`, async () => {
+        const items = Array.from(selectedItems);
+        let c = (await SimpleDB.get('cachedSummary')) || [];
+        const set = new Set(items);
+        await SimpleDB.set('cachedSummary', c.filter(r => !set.has(r[COL.ID])));
+
+        offlineQueue = offlineQueue.filter((t, i) => !set.has(`OFFLINE_${i}`));
+        await SimpleDB.set('offlineQueue', offlineQueue);
+        exitSelectionMode();
+
+        for (const id of items) {
+            if (!String(id).startsWith('OFFLINE_')) {
+                if (navigator.onLine) {
+                    apiCall('deleteRemittance', { id }).catch(async () => await saveOffline('deleteRemittance', { id }));
+                } else {
+                    await saveOffline('deleteRemittance', { id });
+                }
             }
         }
-    }
-
-    calcExcelTotals();
-    if (document.getElementById('excelExpenseBody').children.length === 0) {
-        document.getElementById('excelExpenseSeparator').style.display = 'none';
-    }
-
-    setButtonLoading(btn, false);
-
-    if (successCount > 0) {
-        showToast(`✅ Saved ${successCount} record(s)!`);
-        await buildPlateLastOdoMap();
-        if (document.querySelectorAll('.excel-table tbody tr:not(.group-row)').length === 0) {
-            addNewExcelRow();
-        } else {
-            validateAllBatchOdos();
-        }
-    } else {
-        showAlert("⛔ Some rows failed. Check for duplicate Trip Slips (highlighted red).");
-    }
+    });
 }
 
-window.onDataUpdated = async () => {
-    await loadPlates();
-    await loadRemittanceDriversForDatalist();
-    await buildPlateLastOdoMap();
-    validateAllBatchOdos();
-};
+function highlightSelected(c) {
+    if (selectedItems.size === 0) return;
+    let cc = '';
+    if (c === 'bg-hl-yellow') cc = '#fff3cd';
+    if (c === 'bg-hl-green') cc = '#d1e7dd';
+    if (c === 'bg-hl-red') cc = '#f8d7da';
+    if (c === 'bg-hl-blue') cc = '#cfe2ff';
 
-initCorePage('remittance', async () => {
-    const excelTable = document.getElementById('excelRemitTable');
-    if (excelTable) {
-        excelTable.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                const inputs = Array.from(document.querySelectorAll('.excel-table .excel-input:not([readonly])'));
-                const currentIdx = inputs.indexOf(e.target);
-                if (currentIdx > -1) {
-                    if (currentIdx === inputs.length - 1) {
-                        addNewExcelRow();
-                        setTimeout(() => {
-                            const newInputs = document.querySelectorAll('.excel-table .excel-input:not([readonly])');
-                            if (newInputs[currentIdx + 1]) newInputs[currentIdx + 1].focus();
-                        }, 50);
-                    } else {
-                        inputs[currentIdx + 1].focus();
-                    }
-                }
+    selectedItems.forEach(i => { if (cc) highlightMap[i] = cc; else delete highlightMap[i]; });
+    localStorage.setItem('highlightMap', JSON.stringify(highlightMap));
+    exitSelectionMode();
+}
+
+function openExportModal() {
+    const note = document.getElementById('exportActiveTabNote');
+    if (note) note.innerText = `Active Tab: ${getTabLabel(currentSummaryTab)}`;
+    const modal = document.getElementById('exportOptionsModal');
+    (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
+}
+
+function toggleExportColumns(c) { document.querySelectorAll('.export-col-check').forEach(e => e.checked = c); }
+
+async function exportSummaryData() {
+    const d = await getFilteredDataForExport();
+    if (d.length === 0) { showAlert("No data to export."); return; }
+
+    const idx = [];
+    document.querySelectorAll('.export-col-check:checked').forEach(e => idx.push(Number(e.value)));
+    if (idx.length === 0) { showAlert("Select column"); return; }
+
+    const activeCols = EXPORT_COLUMNS.filter(c => !isGroupedByPlate || !c.hideInGroup);
+    const finalIdx = idx.filter(i => activeCols.some(ac => ac.idx === EXPORT_COLUMNS[i].idx));
+    const h = finalIdx.map(i => EXPORT_COLUMNS[i].label);
+
+    let dataToExport = isGroupedByPlate ? summarizeByPlate(d) : d;
+    if (currentSummaryTab === 'all' && !isGroupedByPlate) {
+        const ordered = [];
+        CATEGORY_META.forEach(meta => {
+            ordered.push(...dataToExport.filter(r => classifyTripSlip(r) === meta.key));
+        });
+        dataToExport = ordered;
+    }
+
+    const r = dataToExport.map(x => finalIdx.map(i => `"${String(x[EXPORT_COLUMNS[i].idx] || "").replace(/"/g, '""')}"`));
+    const g = {};
+    finalIdx.forEach(i => g[i] = 0);
+    dataToExport.forEach(x => finalIdx.forEach(i => { const c = EXPORT_COLUMNS[i]; if (c.key) g[i] += Number(x[c.idx] || 0); }));
+    const tr = finalIdx.map((i, n) => n === 0 ? '"TOTAL"' : (EXPORT_COLUMNS[i].key ? `"${g[i]}"` : '""'));
+
+    let csv = h.join(",") + "\r\n";
+    r.forEach(x => csv += x.join(",") + "\r\n");
+    csv += tr.join(",") + "\r\n";
+
+    const slug = currentSummaryTab.replace(/[^a-z0-9_]/gi, '_');
+    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const l = document.createElement("a");
+    l.setAttribute("href", url);
+    l.setAttribute("download", `remittance_${slug}_export.csv`);
+    document.body.appendChild(l);
+    l.click();
+    document.body.removeChild(l);
+    URL.revokeObjectURL(url);
+    bootstrap.Modal.getInstance(document.getElementById('exportOptionsModal')).hide();
+}
+
+async function printSummaryData() {
+    const d = await getFilteredDataForExport();
+    if (d.length === 0) { showAlert("No data to print."); return; }
+
+    const idx = [];
+    document.querySelectorAll('.export-col-check:checked').forEach(e => idx.push(Number(e.value)));
+    if (idx.length === 0) { showAlert("Select column"); return; }
+
+    const activeCols = EXPORT_COLUMNS.filter(c => !isGroupedByPlate || !c.hideInGroup);
+    const finalIdx = idx.filter(i => activeCols.some(ac => ac.idx === EXPORT_COLUMNS[i].idx));
+
+    const sections = [];
+    if (currentSummaryTab === 'all') {
+        CATEGORY_META.forEach(meta => {
+            const catRows = d.filter(r => classifyTripSlip(r) === meta.key);
+            if (catRows.length > 0) {
+                sections.push({ title: meta.shortLabel, rows: isGroupedByPlate ? summarizeByPlate(catRows) : catRows });
             }
         });
+    } else {
+        sections.push({ title: '', rows: isGroupedByPlate ? summarizeByPlate(d) : d });
     }
 
-    await loadPlates();
+    let h = `<html><head><title>Print Report</title><style>@page{size:landscape;margin:5mm;}body{font-family:sans-serif;font-size:10px;color:#000;background:#fff;}table{width:auto;border-collapse:collapse;margin:0 auto;}th,td{border:1px solid #000;padding:4px 6px;white-space:nowrap;}th{background:#e2effa;color:#000;}.sec-hdr td{background:#dbeafe;font-weight:bold;text-align:left;}.sub-row td{background:#f1f5f9;font-weight:bold;}.text-end{text-align:right}h3,p{margin:5px 0;text-align:center;}</style></head><body>`;
+    h += `<h3>ISABEL TRANSPORT COOPERATIVE — Remittance Report (${sanitizeHTML(getTabLabel(currentSummaryTab))})</h3><p>Generated: ${new Date().toLocaleString()} | Records: ${d.length}</p>`;
+    h += `<table><thead><tr>${finalIdx.map(i => `<th>${EXPORT_COLUMNS[i].label}</th>`).join('')}</tr></thead><tbody>`;
+
+    const ps = {};
+    finalIdx.forEach(i => ps[i] = 0);
+
+    sections.forEach(sec => {
+        if (sec.title) {
+            h += `<tr class="sec-hdr"><td colspan="${finalIdx.length}">${sanitizeHTML(sec.title.toUpperCase())} (${sec.rows.length})</td></tr>`;
+        }
+        const secSums = {};
+        finalIdx.forEach(i => secSums[i] = 0);
+
+        sec.rows.forEach(r => {
+            h += "<tr>";
+            finalIdx.forEach(i => {
+                const c = EXPORT_COLUMNS[i];
+                let v = r[c.idx] || "";
+                if (c.key) {
+                    const num = Number(v) || 0;
+                    ps[i] += num;
+                    secSums[i] += num;
+                    v = num === 0 ? "" : num.toLocaleString('en-US', { minimumFractionDigits: 2 });
+                } else {
+                    v = sanitizeHTML(String(v));
+                }
+                h += `<td class="${c.key ? 'text-end' : ''}">${v}</td>`;
+            });
+            h += "</tr>";
+        });
+
+        if (sec.title) {
+            h += `<tr class="sub-row">`;
+            finalIdx.forEach((i, n) => {
+                const c = EXPORT_COLUMNS[i];
+                const v = c.key ? secSums[i].toLocaleString('en-US', { minimumFractionDigits: 2 }) : (n === 0 ? `${sanitizeHTML(sec.title)} Subtotal` : "");
+                h += `<td class="${c.key ? 'text-end' : ''}">${v}</td>`;
+            });
+            h += `</tr>`;
+        }
+    });
+
+    h += `<tr style="font-weight:bold;background:#e2effa;">`;
+    finalIdx.forEach((i, n) => {
+        const c = EXPORT_COLUMNS[i];
+        let v = c.key ? ps[i].toLocaleString('en-US', { minimumFractionDigits: 2 }) : (n === 0 ? "GRAND TOTAL" : "");
+        h += `<td class="${c.key ? 'text-end' : ''}">${v}</td>`;
+    });
+
+    h += `</tr></tbody></table></body></html>`;
+    const w = window.open('', '_blank');
+    w.document.write(h);
+    w.document.close();
+    w.print();
+    bootstrap.Modal.getInstance(document.getElementById('exportOptionsModal')).hide();
+}
+
+function getFormData(p) {
+    const v = (k) => {
+        const e = document.getElementById(`${p}-${k}`);
+        if (!e) return "";
+        if (e.dataset.raw !== undefined && e.dataset.raw !== "") return Number(e.dataset.raw);
+        let n = e.value === "" ? "" : Number(e.value);
+        return n === 0 ? "" : n;
+    };
+    const txt = (k) => document.getElementById(`${p}-${k}`).value.trim();
+
+    const d = {
+        dateRec: document.getElementById(`${p}-date`).value,
+        plate: txt('plate'),
+        orNo: txt('or-no'),
+        tripSlip: txt('trip-slip'),
+        driver: txt('driver'),
+        route: txt('route'),
+        remark: txt('remark'),
+        odo: Number(document.getElementById(`${p}-odo`)?.value) || '',
+        subTotal: v('sub-total'),
+        totalNet: v('total-net')
+    };
+    REMIT_CONFIG.forEach(f => d[f.key] = v(f.key));
+    if (p === 'edit') d.id = document.getElementById('edit-id').value;
+    return d;
+}
+
+async function openEditRemittance(id) {
+    const d = (await SimpleDB.get('cachedSummary')) || [];
+    const r = d.find(x => String(x[COL.ID]) === String(id));
+    if (!r) return;
+
+    document.getElementById('edit-id').value = r[COL.ID];
+    let dt = r[COL.DATEREC];
+    try { dt = new Date(r[COL.DATEREC]).toISOString().split('T')[0]; } catch (e) {}
+
+    document.getElementById('edit-date').value = dt;
+    document.getElementById('edit-plate').value = r[COL.PLATE] || '';
+    document.getElementById('edit-or-no').value = r[COL.ORNO] || '';
+    document.getElementById('edit-trip-slip').value = r[COL.TRIPSLIP] || '';
+    document.getElementById('edit-driver').value = r[COL.DRIVER] || '';
+    document.getElementById('edit-route').value = r[COL.ROUTE] || '';
+    document.getElementById('edit-remark').value = r[COL.REMARK] || '';
+    const odoEl = document.getElementById('edit-odo');
+    if (odoEl) odoEl.value = r[COL.ODO] || '';
+
+    const m = {
+        'gross': COL.GROSS, 'disc': COL.DISC, 'terminal': COL.TERMINAL, 'fuel': COL.FUEL,
+        'meals': COL.MEALS, 'repair': COL.REPAIR, 'othersexp': COL.OTHERSEXP, 'pakyaw': COL.PAKYAW,
+        'mgtfee': COL.MGTFEE, 'cbu': COL.CBU, 'tire': COL.TIRE, 'loan': COL.LOAN, 'others': COL.OTHERS
+    };
+    Object.keys(m).forEach(k => {
+        const v = r[m[k]];
+        document.getElementById(`edit-${k}`).value = (v === 0 || v === "0" || v === "") ? "" : v;
+    });
+
+    calculateModalSubTotal();
+    const modal = document.getElementById('editRemitModal');
+    (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
+}
+
+function initiateDeleteRemittance() {
+    showConfirm("Delete record?", async () => {
+        const id = document.getElementById('edit-id').value;
+        let c = (await SimpleDB.get('cachedSummary')) || [];
+        await SimpleDB.set('cachedSummary', c.filter(r => String(r[COL.ID]) !== String(id)));
+
+        loadSummary(currentSummaryPage);
+        forceModalCleanup();
+        showToast("✅ Data Deleted (Syncing...)");
+
+        if (navigator.onLine) {
+            apiCall('deleteRemittance', { id }).then(async (r) => {
+                if (!r.success) await saveOffline('deleteRemittance', { id });
+            }).catch(async () => await saveOffline('deleteRemittance', { id }));
+        } else {
+            await saveOffline('deleteRemittance', { id });
+        }
+    });
+}
+
+function initiateUpdateRemittance() {
+    showConfirm("Update record?", async () => {
+        const d = getFormData('edit');
+        if (await checkDuplicateStrict(d.tripSlip, d.id)) {
+            forceModalCleanup();
+            setTimeout(() => showAlert("⛔ STOP: Duplicate Trip Slip detected!"), 300);
+            return;
+        }
+
+        let c = (await SimpleDB.get('cachedSummary')) || [];
+        const i = c.findIndex(r => String(r[COL.ID]) === String(d.id));
+        if (i !== -1) {
+            const o = c[i];
+            c[i] = [
+                d.id, o[COL.TIMESTAMP], d.dateRec, d.plate, d.orNo, d.tripSlip, d.driver, d.route, d.remark,
+                d.gross, d.disc, d.terminal, d.fuel, d.meals, d.repair, d.othersexp, d.subTotal, d.pakyaw,
+                d.mgtfee, d.cbu, d.tire, d.loan, d.others, d.totalNet, o[COL.ENCODER], d.odo || ''
+            ];
+            await SimpleDB.set('cachedSummary', c);
+        }
+
+        loadSummary(currentSummaryPage);
+        forceModalCleanup();
+        showToast("✅ Record Updated (Syncing...)");
+
+        if (navigator.onLine) {
+            apiCall('saveRemittanceUpdate', { data: d }).then(async (r) => {
+                if (!r.success) {
+                    if (r.message && r.message.includes("Duplicate")) showAlert("⛔ Server Error: Duplicate Trip Slip!");
+                    else await saveOffline('saveRemittanceUpdate', d);
+                }
+            }).catch(async () => await saveOffline('saveRemittanceUpdate', d));
+        } else {
+            await saveOffline('saveRemittanceUpdate', d);
+        }
+    });
+}
+
+window.onDataUpdated = () => loadSummary(currentSummaryPage);
+
+initCorePage('summary', async () => {
+    const c = document.getElementById('exportColumnsContainer');
+    const groups = { "Identity": [], "Income & Exp": [], "Deductions": [] };
+    EXPORT_COLUMNS.forEach((l, i) => { if (groups[l.cat]) groups[l.cat].push({ ...l, i }); });
+    Object.keys(groups).forEach(g => {
+        let h = `<div class="export-group"><h6>${g}</h6><div class="export-grid">`;
+        groups[g].forEach(l => {
+            h += `<div class="form-check"><input class="form-check-input export-col-check bg-dark border-secondary" type="checkbox" value="${l.i}" id="exCheck${l.i}" checked><label class="form-check-label text-light" for="exCheck${l.i}">${l.label}</label></div>`;
+        });
+        c.innerHTML += h + `</div></div>`;
+    });
+
+    renderTableSkeleton();
     await loadRemittanceDriversForDatalist();
-    await buildPlateLastOdoMap();
-    if (document.querySelectorAll('#excelRemitTable .batch-row').length === 0) {
-        addNewExcelRow();
-    }
+    applySummaryDatePreset('month', true);
+
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('editId');
+    if (editId) openEditRemittance(editId);
 });
 </script>
 </body>
