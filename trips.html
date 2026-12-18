@@ -209,7 +209,7 @@
             <div class="modal-header border-secondary">
                 <div>
                     <h5 class="modal-title text-info fw-bold mb-0">🖨️ Print Trip Monitoring Report</h5>
-                    <small class="text-secondary">Configure formal report layout with ITC letterhead</small>
+                    <small class="text-secondary">Uses letterhead &amp; signatories from Admin System Settings</small>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -240,7 +240,7 @@
                 </div>
                 <div class="form-check">
                     <input class="form-check-input bg-dark border-secondary" type="checkbox" id="optTripPrintSignatories" checked>
-                    <label class="form-check-label small text-light" for="optTripPrintSignatories">Include Signatory Lines (Prepared / Checked / Approved)</label>
+                    <label class="form-check-label small text-light" for="optTripPrintSignatories">Include Signatory Lines (Admin settings)</label>
                 </div>
             </div>
             <div class="modal-footer border-secondary">
@@ -291,11 +291,26 @@
 
 <script src="js/core.js"></script>
 <script>
-const ITC_LOGO_URL = 'https://i.imghippo.com/files/wqL8436kA.png';
-const ITC_ADDRESS = 'Pingag 2, Brgy. Matlang, Isabel, Leyte';
 const DOW_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 let lastMatrixSnapshot = null;
+
+function escAttr(s) {
+    return sanitizeHTML(s).replace(/"/g, '&quot;');
+}
+
+function resolvePrintCfg() {
+    if (typeof getCoopPrintCfg === 'function') return getCoopPrintCfg();
+    return {
+        name: 'ISABEL TRANSPORT COOPERATIVE',
+        address: 'Pingag 2, Brgy. Matlang, Isabel, Leyte',
+        logo: 'https://i.imghippo.com/files/wqL8436kA.png',
+        prepRole: 'Encoder / Staff',
+        chkName: 'Marilyn M. Tabucanon',
+        chkRole: 'Treasurer',
+        appName: 'Abemelic P. Aguilar',
+        appRole: 'General Manager'
+    };
+}
 
 function initTripFilters() {
     const c = new Date().getFullYear();
@@ -309,20 +324,40 @@ function initTripFilters() {
 function isRegularTripSlip(rawSlip) {
     const s = String(rawSlip || '').trim().toUpperCase();
     if (!s) return false;
-    if (s.includes('EXPENSE') || s.includes('PAYMENT') || s.includes('CASH IN') || s.includes('CASH OUT') || s.includes('SALARY')) {
-        return false;
-    }
+    const isNonTrip = (typeof isNonTripSlipText === 'function')
+        ? isNonTripSlipText(s)
+        : (s.includes('EXPENSE') || s.includes('PAYMENT') || s.includes('CASH IN') || s.includes('CASH OUT') || s.includes('SALARY'));
+    if (isNonTrip) return false;
     return /\d/.test(s);
 }
 
+function parseLocalDateParts(rawDate) {
+    if (!rawDate) return null;
+    const s = String(rawDate).trim();
+    const ymdMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (ymdMatch) {
+        return {
+            year: Number(ymdMatch[1]),
+            month: Number(ymdMatch[2]) - 1,
+            day: Number(ymdMatch[3])
+        };
+    }
+    const dt = new Date(s);
+    if (isNaN(dt.getTime())) return null;
+    return {
+        year: dt.getFullYear(),
+        month: dt.getMonth(),
+        day: dt.getDate()
+    };
+}
+
 function formatFullDateLabel(y, mZero, day) {
-    const d = new Date(y, mZero, day);
-    return d.toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric' });
+    return new Date(y, mZero, day).toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric' });
 }
 
 async function loadTripMatrix() {
-    const y = parseInt(document.getElementById('tripYear').value);
-    const m = parseInt(document.getElementById('tripMonth').value);
+    const y = parseInt(document.getElementById('tripYear').value, 10);
+    const m = parseInt(document.getElementById('tripMonth').value, 10);
     const typeFilter = document.getElementById('tripVehicleType').value;
     const searchVal = (document.getElementById('tripPlateSearch')?.value || '').toLowerCase().trim();
     const includeIdle = document.getElementById('toggleIncludeIdle')?.checked === true;
@@ -334,9 +369,9 @@ async function loadTripMatrix() {
     const v = (await SimpleDB.get('cachedVehicles')) || [];
     let s = (await SimpleDB.get('cachedSummary')) || [];
 
-    const o = offlineQueue.filter(t => t.action === 'saveRemittance').map(t => {
+    const o = (offlineQueue || []).filter(t => t && t.action === 'saveRemittance' && t.data).map(t => {
         const d = t.data;
-        const r = [];
+        const r = new Array(26).fill('');
         r[COL.DATEREC] = d.dateRec;
         r[COL.PLATE] = d.plate;
         r[COL.ORNO] = d.orNo;
@@ -391,11 +426,11 @@ async function loadTripMatrix() {
         const ts = String(r[COL.TRIPSLIP] || '').trim();
         const rt = (String(r[COL.ROUTE] || '').trim().toUpperCase()) || 'UNSPECIFIED';
 
-        if (!isRegularTripSlip(ts)) return;
-        if (ds && p && mat[p]) {
-            const dt = new Date(ds);
-            if (!isNaN(dt.getTime()) && dt.getFullYear() === y && dt.getMonth() === m) {
-                const dayNum = dt.getDate();
+        if (!isRegularTripSlip(ts) || !ds || !p || !mat[p]) return;
+        const parts = parseLocalDateParts(ds);
+        if (parts && parts.year === y && parts.month === m) {
+            const dayNum = parts.day;
+            if (dayNum >= 1 && dayNum <= dim) {
                 mat[p].d[dayNum]++;
                 mat[p].r[rt] = (mat[p].r[rt] || 0) + 1;
                 mat[p].recordsByDay[dayNum].push(r);
@@ -418,14 +453,10 @@ async function loadTripMatrix() {
         const dowIdx = new Date(y, m, i).getDay();
         const isSun = dowIdx === 0;
         if (isSun) sundays.add(i);
-        h += `<th class="${isSun ? 'trip-sun-col' : ''}" title="${DOW_LABELS[dowIdx]}">
-            <span class="trip-day-num">${i}</span>
-            <span class="trip-day-dow">${DOW_LABELS[dowIdx][0]}</span>
-        </th>`;
+        h += `<th class="${isSun ? 'trip-sun-col' : ''}" title="${DOW_LABELS[dowIdx]}"><span class="trip-day-num">${i}</span><span class="trip-day-dow">${DOW_LABELS[dowIdx][0]}</span></th>`;
     }
-    h += `<th class="trip-col-total">TOTAL</th>`;
-    ra.forEach(rt => { h += `<th class="trip-route-col">${sanitizeHTML(rt)}</th>`; });
-    document.getElementById('tripHeader').innerHTML = h + `</tr>`;
+    h += `<th class="trip-col-total">TOTAL</th>` + ra.map(rt => `<th class="trip-route-col">${sanitizeHTML(rt)}</th>`).join('') + `</tr>`;
+    document.getElementById('tripHeader').innerHTML = h;
 
     let b = '';
     const dt = new Array(dim + 1).fill(0);
@@ -450,15 +481,12 @@ async function loadTripMatrix() {
             if (!includeIdle) return;
         }
 
-        const safePlate = p.replace(/'/g, "\\'");
-        let r = `<tr class="${rtDay === 0 ? 'trip-idle-row' : ''}">
-            <td class="trip-col-plate" title="Driver: ${sanitizeHTML(driverByPlate[p] || 'Unassigned')}">${sanitizeHTML(p)}</td>`;
-
+        let r = `<tr class="${rtDay === 0 ? 'trip-idle-row' : ''}"><td class="trip-col-plate" title="Driver: ${escAttr(driverByPlate[p] || 'Unassigned')}">${sanitizeHTML(p)}</td>`;
         for (let i = 1; i <= dim; i++) {
             const c = mat[p].d[i];
             const sunCls = sundays.has(i) ? ' trip-sun-col' : '';
             if (c > 0) {
-                r += `<td class="trip-cell-value trip-cell-clickable${sunCls}" onclick="openTripCellDetails('${safePlate}', ${i})" title="Click to view ${c} trip(s) on ${monthName} ${i}">${c}</td>`;
+                r += `<td class="trip-cell-value trip-cell-clickable${sunCls}" data-plate="${escAttr(p)}" data-day="${i}" onclick="openTripCellDetails(this.dataset.plate, Number(this.dataset.day))" title="Click to view ${c} trip(s) on ${escAttr(monthName)} ${i}">${c}</td>`;
             } else {
                 r += `<td class="trip-cell-empty${sunCls}"></td>`;
             }
@@ -483,19 +511,16 @@ async function loadTripMatrix() {
         });
     });
 
-    if (allRegisteredPlates.length === 0) {
+    if (!allRegisteredPlates.length) {
         b = `<tr><td colspan="${dim + 2 + ra.length}" class="text-center p-4 text-secondary">No matching vehicles found in Vehicle Registration.</td></tr>`;
-    } else if (visibleRows.length === 0) {
-        b = `<tr><td colspan="${dim + 2 + ra.length}" class="text-center p-4 text-secondary">No trips recorded for ${monthName} ${y}. Toggle "Show 0-Trip Units" to view registered units.</td></tr>`;
+    } else if (!visibleRows.length) {
+        b = `<tr><td colspan="${dim + 2 + ra.length}" class="text-center p-4 text-secondary">No trips recorded for ${sanitizeHTML(monthName)} ${y}. Toggle "Show 0-Trip Units" to view registered units.</td></tr>`;
     }
-
     document.getElementById('tripBody').innerHTML = b;
 
     let f = `<tr class="trip-row-total"><td class="trip-col-plate">TOTAL (${visibleRows.length})</td>`;
     for (let i = 1; i <= dim; i++) f += `<td>${dt[i] > 0 ? dt[i] : 0}</td>`;
-    f += `<td class="trip-col-total">${gt}</td>`;
-    ra.forEach(rt => { f += `<td>${rTot[rt]}</td>`; });
-    document.getElementById('tripFooter').innerHTML = f + `</tr>`;
+    document.getElementById('tripFooter').innerHTML = f + `<td class="trip-col-total">${gt}</td>` + ra.map(rt => `<td>${rTot[rt]}</td>`).join('') + `</tr>`;
 
     // Find peak day & top route
     let peakDay = 0, peakCount = 0;
@@ -504,33 +529,27 @@ async function loadTripMatrix() {
     }
     const topRouteEntry = Object.entries(rTot).sort((a, b) => b[1] - a[1])[0];
 
-    // Update KPI Cards
     const dateCoveredLabel = `${formatFullDateLabel(y, m, 1)} to ${formatFullDateLabel(y, m, dim)}`;
-    document.getElementById('kpiTripTotal').innerText = gt.toLocaleString();
-    document.getElementById('kpiTripPeriodSub').innerText = `${monthName} 1–${dim}, ${y}`;
-
-    document.getElementById('kpiTripActiveUnits').innerText = `${activeUnitsCount} / ${allRegisteredPlates.length}`;
-    document.getElementById('kpiTripIdleSub').innerText = `${idleUnitsCount} unit(s) with 0 trips`;
-
     const now = new Date();
     const divisorDays = (now.getFullYear() === y && now.getMonth() === m) ? Math.max(1, now.getDate()) : dim;
+
+    document.getElementById('kpiTripTotal').innerText = gt.toLocaleString();
+    document.getElementById('kpiTripPeriodSub').innerText = `${monthName} 1–${dim}, ${y}`;
+    document.getElementById('kpiTripActiveUnits').innerText = `${activeUnitsCount} / ${allRegisteredPlates.length}`;
+    document.getElementById('kpiTripIdleSub').innerText = `${idleUnitsCount} unit(s) with 0 trips`;
     document.getElementById('kpiTripDailyAvg').innerText = `${(gt / divisorDays).toFixed(1)} trips/day`;
     document.getElementById('kpiTripPeakDay').innerText = peakCount > 0 ? `Peak: ${monthName.slice(0, 3)} ${peakDay} (${peakCount} trips)` : 'Peak: —';
-
     document.getElementById('kpiTripTopUnit').innerText = topUnit.trips > 0 ? `${topUnit.plate} (${topUnit.trips})` : '—';
     document.getElementById('kpiTripTopRoute').innerText = (topRouteEntry && topRouteEntry[1] > 0)
         ? `Top Route: ${topRouteEntry[0]} (${topRouteEntry[1]})`
         : 'Top Route: —';
 
-    // Save snapshot for Drill-down, CSV Export & Formal Print Report
     lastMatrixSnapshot = {
         year: y,
         monthIndex: m,
         monthName,
         dim,
         dateCoveredLabel,
-        dateFromIso: `${y}-${String(m + 1).padStart(2, '0')}-01`,
-        dateToIso: `${y}-${String(m + 1).padStart(2, '0')}-${String(dim).padStart(2, '0')}`,
         typeFilterLabel: document.getElementById('tripVehicleType').selectedOptions[0]?.text || 'Bus & Van',
         searchVal,
         includeIdle,
@@ -552,13 +571,10 @@ async function loadTripMatrix() {
 function openTripCellDetails(plate, dayNum) {
     if (!lastMatrixSnapshot || !lastMatrixSnapshot.mat[plate]) return;
     const records = lastMatrixSnapshot.mat[plate].recordsByDay[dayNum] || [];
-    const dateLabel = formatFullDateLabel(lastMatrixSnapshot.year, lastMatrixSnapshot.monthIndex, dayNum);
-
-    document.getElementById('tcd-title').innerText = `🚐 ${plate} — ${dateLabel}`;
+    document.getElementById('tcd-title').innerText = `🚐 ${plate} — ${formatFullDateLabel(lastMatrixSnapshot.year, lastMatrixSnapshot.monthIndex, dayNum)}`;
     document.getElementById('tcd-subtitle').innerText = `${records.length} recorded trip(s)`;
 
-    const body = document.getElementById('tcd-body');
-    body.innerHTML = records.length ? records.map(r => `<tr>
+    document.getElementById('tcd-body').innerHTML = records.length ? records.map(r => `<tr>
         <td class="fw-bold text-info">${sanitizeHTML(r[COL.TRIPSLIP] || '—')}</td>
         <td>${sanitizeHTML(r[COL.ORNO] || '—')}</td>
         <td>${sanitizeHTML(r[COL.DRIVER] || '—')}</td>
@@ -573,17 +589,18 @@ function openTripCellDetails(plate, dayNum) {
 }
 
 function exportTripMatrixCsv() {
-    if (!lastMatrixSnapshot || lastMatrixSnapshot.rows.length === 0) {
+    if (!lastMatrixSnapshot || !lastMatrixSnapshot.rows.length) {
         showAlert("No trip data to export.");
         return;
     }
     const snap = lastMatrixSnapshot;
+    const cfg = resolvePrintCfg();
     const preparedBy = (currentUser && (currentUser.fullName || currentUser.username)) || 'Staff';
     const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
     const lines = [
-        esc("ISABEL TRANSPORT COOPERATIVE — MONTHLY TRIP MONITORING REPORT"),
-        [esc("Address"), esc(ITC_ADDRESS)].join(","),
+        esc(`${cfg.name} — MONTHLY TRIP MONITORING REPORT`),
+        [esc("Address"), esc(cfg.address)].join(","),
         [esc("Period"), esc(`${snap.monthName} ${snap.year}`), esc("Date Covered"), esc(snap.dateCoveredLabel)].join(","),
         [esc("Fleet Filter"), esc(snap.typeFilterLabel), esc("Active Units"), esc(`${snap.activeUnitsCount} / ${snap.totalUnitsCount}`)].join(","),
         [esc("Prepared By"), esc(preparedBy), esc("Generated On"), esc(new Date().toLocaleString())].join(","),
@@ -594,14 +611,14 @@ function exportTripMatrixCsv() {
     lines.push(headers.map(esc).join(","));
 
     snap.rows.forEach(r => {
-        const dayVals = Array.from({ length: snap.dim }, (_, i) => r.days[i + 1] > 0 ? r.days[i + 1] : "");
-        const routeVals = snap.routes.map(rt => r.routes[rt] > 0 ? r.routes[rt] : "");
-        lines.push([esc(r.plate), esc(r.driver), ...dayVals.map(esc), esc(r.total), ...routeVals.map(esc)].join(","));
+        const dayVals = Array.from({ length: snap.dim }, (_, i) => esc(r.days[i + 1] > 0 ? r.days[i + 1] : ""));
+        const routeVals = snap.routes.map(rt => esc(r.routes[rt] > 0 ? r.routes[rt] : ""));
+        lines.push([esc(r.plate), esc(r.driver), ...dayVals, esc(r.total), ...routeVals].join(","));
     });
 
-    const totalDays = Array.from({ length: snap.dim }, (_, i) => snap.dayTotals[i + 1]);
-    const totalRoutes = snap.routes.map(rt => snap.routeTotals[rt]);
-    lines.push([esc(`TOTAL (${snap.rows.length} units)`), esc(""), ...totalDays.map(esc), esc(snap.grandTotal), ...totalRoutes.map(esc)].join(","));
+    const totalDays = Array.from({ length: snap.dim }, (_, i) => esc(snap.dayTotals[i + 1]));
+    const totalRoutes = snap.routes.map(rt => esc(snap.routeTotals[rt]));
+    lines.push([esc(`TOTAL (${snap.rows.length} units)`), esc(""), ...totalDays, esc(snap.grandTotal), ...totalRoutes].join(","));
 
     const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -614,12 +631,10 @@ function exportTripMatrixCsv() {
     URL.revokeObjectURL(url);
 }
 
-function openTripPrintModal() {
-    if (!lastMatrixSnapshot || lastMatrixSnapshot.rows.length === 0) {
-        showAlert("No trip data to print for this period.");
-        return;
-    }
+function renderTripPrintMetaPreview() {
+    if (!lastMatrixSnapshot) return;
     const snap = lastMatrixSnapshot;
+    const cfg = resolvePrintCfg();
     const preparedBy = (currentUser && (currentUser.fullName || currentUser.username)) || 'Staff';
     const preview = document.getElementById('tripPrintMetaPreview');
     if (preview) {
@@ -627,21 +642,36 @@ function openTripPrintModal() {
             <div class="row g-1">
                 <div class="col-12"><strong class="text-info">Date Covered:</strong> ${sanitizeHTML(snap.dateCoveredLabel)}</div>
                 <div class="col-6"><strong class="text-info">Fleet Scope:</strong> ${sanitizeHTML(snap.typeFilterLabel)}</div>
-                <div class="col-6"><strong class="text-info">Total Trips:</strong> ${snap.grandTotal.toLocaleString()} (${snap.activeUnitsCount} active units)</div>
-                <div class="col-12"><strong class="text-info">Prepared By:</strong> ${sanitizeHTML(preparedBy)}</div>
+                <div class="col-6"><strong class="text-info">Total Trips:</strong> ${snap.grandTotal.toLocaleString()} (${snap.activeUnitsCount} active)</div>
+                <div class="col-12"><strong class="text-info">Prepared By:</strong> ${sanitizeHTML(preparedBy)} <span class="text-secondary">(${sanitizeHTML(cfg.prepRole)})</span></div>
+                <div class="col-12 border-top border-secondary pt-1 mt-1 text-secondary">
+                    <strong class="text-info">Letterhead (Admin Settings):</strong> ${sanitizeHTML(cfg.name)} &bull; ${sanitizeHTML(cfg.address)} &bull; Checked: ${sanitizeHTML(cfg.chkName)} &bull; Approved: ${sanitizeHTML(cfg.appName)}
+                </div>
             </div>`;
+    }
+}
+
+function openTripPrintModal() {
+    if (!lastMatrixSnapshot || !lastMatrixSnapshot.rows.length) {
+        showAlert("No trip data to print for this period.");
+        return;
+    }
+    renderTripPrintMetaPreview();
+    if (typeof syncAppSettings === 'function') {
+        syncAppSettings().then(() => renderTripPrintMetaPreview()).catch(() => {});
     }
     const modal = document.getElementById('tripPrintModal');
     (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
 }
 
 function printTripMatrix() {
-    if (!lastMatrixSnapshot || lastMatrixSnapshot.rows.length === 0) {
+    if (!lastMatrixSnapshot || !lastMatrixSnapshot.rows.length) {
         showAlert("No trip data to print.");
         return;
     }
 
     const snap = lastMatrixSnapshot;
+    const cfg = resolvePrintCfg();
     const paperSize = document.getElementById('tripPaperSize')?.value || '13in 8.5in';
     const customNote = document.getElementById('tripPrintNote')?.value.trim() || '';
     const showKpis = document.getElementById('optTripPrintKpis')?.checked !== false;
@@ -656,54 +686,27 @@ function printTripMatrix() {
         snap.includeIdle ? 'Includes 0-Trip Units' : 'Active Units Only'
     ].filter(Boolean).join(' | ');
 
-    let thead = `<tr>
-        <th class="col-no">#</th>
-        <th class="col-plate">Plate No.</th>
-        ${showDriver ? '<th class="col-driver">Assigned Driver</th>' : ''}`;
-
+    let thead = `<tr><th class="col-no">#</th><th class="col-plate">Plate No.</th>${showDriver ? '<th class="col-driver">Assigned Driver</th>' : ''}`;
     for (let i = 1; i <= snap.dim; i++) {
         const dowIdx = new Date(snap.year, snap.monthIndex, i).getDay();
-        const isSun = dowIdx === 0;
-        thead += `<th class="${isSun ? 'sun-col' : ''}"><div>${i}</div><div class="dow">${DOW_LABELS[dowIdx][0]}</div></th>`;
+        thead += `<th class="${dowIdx === 0 ? 'sun-col' : ''}"><div>${i}</div><div class="dow">${DOW_LABELS[dowIdx][0]}</div></th>`;
     }
-    thead += `<th class="col-total">TOTAL</th>`;
-    snap.routes.forEach(rt => {
-        thead += `<th class="col-route">${sanitizeHTML(rt)}</th>`;
-    });
-    thead += `</tr>`;
+    thead += `<th class="col-total">TOTAL</th>` + snap.routes.map(rt => `<th class="col-route">${sanitizeHTML(rt)}</th>`).join('') + `</tr>`;
 
-    let tbody = '';
-    snap.rows.forEach((r, idx) => {
-        tbody += `<tr>
-            <td class="col-no">${idx + 1}</td>
-            <td class="col-plate">${sanitizeHTML(r.plate)}</td>
-            ${showDriver ? `<td class="col-driver">${sanitizeHTML(r.driver || '—')}</td>` : ''}`;
-
+    const tbody = snap.rows.map((r, idx) => {
+        let tr = `<tr><td class="col-no">${idx + 1}</td><td class="col-plate">${sanitizeHTML(r.plate)}</td>${showDriver ? `<td class="col-driver">${sanitizeHTML(r.driver || '—')}</td>` : ''}`;
         for (let i = 1; i <= snap.dim; i++) {
             const c = r.days[i];
-            const isSun = snap.sundays.has(i);
-            tbody += `<td class="${c > 0 ? 'val-cell' : ''}${isSun ? ' sun-col' : ''}">${c > 0 ? c : ''}</td>`;
+            tr += `<td class="${c > 0 ? 'val-cell' : ''}${snap.sundays.has(i) ? ' sun-col' : ''}">${c > 0 ? c : ''}</td>`;
         }
-        tbody += `<td class="col-total">${r.total}</td>`;
-        snap.routes.forEach(rt => {
-            const rc = r.routes[rt] || 0;
-            tbody += `<td class="col-route">${rc > 0 ? rc : ''}</td>`;
-        });
-        tbody += `</tr>`;
-    });
+        return tr + `<td class="col-total">${r.total}</td>` + snap.routes.map(rt => `<td class="col-route">${r.routes[rt] > 0 ? r.routes[rt] : ''}</td>`).join('') + `</tr>`;
+    }).join('');
 
-    let tfoot = `<tr class="grand-row">
-        <td colspan="${showDriver ? 3 : 2}" class="text-left">TOTAL (${snap.rows.length} Units)</td>`;
-    for (let i = 1; i <= snap.dim; i++) {
-        tfoot += `<td>${snap.dayTotals[i]}</td>`;
-    }
-    tfoot += `<td class="col-total">${snap.grandTotal}</td>`;
-    snap.routes.forEach(rt => {
-        tfoot += `<td>${snap.routeTotals[rt]}</td>`;
-    });
-    tfoot += `</tr>`;
+    let tfoot = `<tr class="grand-row"><td colspan="${showDriver ? 3 : 2}" class="text-left">TOTAL (${snap.rows.length} Units)</td>`;
+    for (let i = 1; i <= snap.dim; i++) tfoot += `<td>${snap.dayTotals[i]}</td>`;
+    tfoot += `<td class="col-total">${snap.grandTotal}</td>` + snap.routes.map(rt => `<td>${snap.routeTotals[rt]}</td>`).join('') + `</tr>`;
 
-    let h = `<html><head><title>ITC Trip Report — ${sanitizeHTML(snap.monthName)} ${snap.year}</title><style>
+    let h = `<html><head><title>${sanitizeHTML(cfg.name)} — Trip Report (${sanitizeHTML(snap.monthName)} ${snap.year})</title><style>
         @page { size: ${paperSize}; margin: 7mm; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 9px; color: #111; background: #fff; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .coop-letterhead { display: flex; align-items: center; justify-content: center; gap: 14px; border-bottom: 2px solid #0369a1; padding-bottom: 7px; margin-bottom: 7px; }
@@ -743,10 +746,10 @@ function printTripMatrix() {
     </style></head><body>`;
 
     h += `<div class="coop-letterhead">
-        <img src="${ITC_LOGO_URL}" alt="ITC Logo" onerror="this.style.display='none'"/>
+        <img src="${escAttr(cfg.logo)}" alt="Logo" onerror="this.style.display='none'"/>
         <div class="coop-letterhead-text">
-            <h2>ISABEL TRANSPORT COOPERATIVE</h2>
-            <div class="addr">${sanitizeHTML(ITC_ADDRESS)}</div>
+            <h2>${sanitizeHTML(cfg.name)}</h2>
+            <div class="addr">${sanitizeHTML(cfg.address)}</div>
             <div class="report-title">Monthly Trip Monitoring Report — ${sanitizeHTML(snap.monthName)} ${snap.year}${customNote ? ` (${sanitizeHTML(customNote)})` : ''}</div>
         </div>
     </div>`;
@@ -772,21 +775,24 @@ function printTripMatrix() {
 
     if (showSignatories) {
         h += `<div class="signatories">
-            <div class="sig-block"><div style="text-align:left;">Prepared by:</div><div class="sig-line">${sanitizeHTML(preparedBy)}</div><div class="sig-role">Dispatcher / Staff</div></div>
-            <div class="sig-block"><div style="text-align:left;">Checked / Verified by:</div><div class="sig-line">Marilyn M. Tabucanon</div><div class="sig-role">Treasurer</div></div>
-            <div class="sig-block"><div style="text-align:left;">Approved by:</div><div class="sig-line">Abemelic P. Aguilar</div><div class="sig-role">General Manager</div></div>
+            <div class="sig-block"><div style="text-align:left;">Prepared by:</div><div class="sig-line">${sanitizeHTML(preparedBy)}</div><div class="sig-role">${sanitizeHTML(cfg.prepRole)}</div></div>
+            <div class="sig-block"><div style="text-align:left;">Checked / Verified by:</div><div class="sig-line">${sanitizeHTML(cfg.chkName)}</div><div class="sig-role">${sanitizeHTML(cfg.chkRole)}</div></div>
+            <div class="sig-block"><div style="text-align:left;">Approved by:</div><div class="sig-line">${sanitizeHTML(cfg.appName)}</div><div class="sig-role">${sanitizeHTML(cfg.appRole)}</div></div>
         </div>`;
     }
 
     h += `</body></html>`;
 
     const w = window.open('', '_blank');
+    if (!w) {
+        showAlert("Popup blocked! Please allow popups for this site to print.");
+        return;
+    }
     w.document.write(h);
     w.document.close();
     setTimeout(() => { w.focus(); w.print(); }, 350);
 
-    const modalEl = document.getElementById('tripPrintModal');
-    const inst = bootstrap.Modal.getInstance(modalEl);
+    const inst = bootstrap.Modal.getInstance(document.getElementById('tripPrintModal'));
     if (inst) inst.hide();
 }
 
