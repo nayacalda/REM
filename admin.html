@@ -2,127 +2,1398 @@
 <html data-bs-theme="dark">
 <head>
 <meta charset="utf-8"/>
-<title>Admin — Isabel Transport Cooperative</title>
+<title>Admin Control Center — Isabel Transport Cooperative</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <link href="css/style.css" rel="stylesheet"/>
+<style>
+.admin-hero {
+    background: var(--hero-grad, linear-gradient(125deg, #16324a 0%, #153a35 54%, #3d212b 100%));
+    border: 1px solid rgba(125, 211, 252, 0.30);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+}
+.admin-hero::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: var(--tri-line, linear-gradient(90deg, #7dd3fc 0%, #86efac 50%, #fda4af 100%));
+    opacity: 0.75;
+}
+.admin-kpi-tile {
+    border-radius: 10px;
+    padding: 10px 14px;
+    height: 100%;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.admin-kpi-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32); }
+.admin-kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; opacity: 0.88; }
+.admin-kpi-val { font-size: 1.25rem; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+.admin-kpi-sub { font-size: 0.75rem; opacity: 0.82; margin-top: 2px; }
+
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--group-border); padding-bottom: 10px; margin-bottom: 12px; }
+.admin-tab-btn {
+    border: 1px solid var(--group-border);
+    background: rgba(15, 25, 36, 0.55);
+    color: var(--text-color);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+.admin-tab-btn:hover { border-color: var(--soft-blue, #7dd3fc); transform: translateY(-1px); }
+.admin-tab-btn.active {
+    background: linear-gradient(135deg, #2589bd 0%, #1f9d73 100%);
+    color: #ffffff !important;
+    border-color: transparent;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+}
+.admin-tab-btn .tab-count { background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 1px 7px; font-size: 0.73rem; font-weight: 800; }
+
+.admin-subpanel { border: 1px solid var(--group-border); background: rgba(15, 25, 36, 0.42); border-radius: 10px; padding: 12px 14px; height: 100%; }
+.admin-subpanel-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; color: var(--soft-blue, #7dd3fc); border-bottom: 1px solid var(--group-border); padding-bottom: 6px; margin-bottom: 10px; }
+.db-stat-tile { border: 1px solid var(--group-border); background: rgba(15, 25, 36, 0.52); border-radius: 8px; padding: 8px 10px; text-align: center; }
+.db-stat-lbl { font-size: 0.7rem; text-transform: uppercase; color: var(--muted-text); font-weight: 700; }
+.db-stat-val { font-size: 1.08rem; font-weight: 800; color: var(--text-color); margin-top: 2px; }
+.device-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; background: rgba(125, 211, 252, 0.14); border: 1px solid rgba(125, 211, 252, 0.35); color: var(--soft-blue, #7dd3fc); white-space: nowrap; }
+.log-mode-btn.active { background: linear-gradient(135deg, #2589bd 0%, #1f9d73 100%) !important; border-color: transparent !important; color: #fff !important; font-weight: 700; }
+.logo-preview-box { width: 56px; height: 56px; border-radius: 8px; border: 1px solid var(--group-border); background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+.logo-preview-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.health-issue-box { border: 1px solid var(--group-border); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: rgba(15, 25, 36, 0.38); }
+.sec-check-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; padding: 5px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.25); }
+.sec-check-item:last-child { border-bottom: none; }
+
+[data-bs-theme="light"] .admin-hero { background: var(--hero-grad) !important; border-color: #93c5fd !important; }
+[data-bs-theme="light"] .stat-card-income .admin-kpi-label, [data-bs-theme="light"] .stat-card-income .admin-kpi-val, [data-bs-theme="light"] .stat-card-income .admin-kpi-sub { color: #065f46 !important; }
+[data-bs-theme="light"] .stat-card-net .admin-kpi-label, [data-bs-theme="light"] .stat-card-net .admin-kpi-val, [data-bs-theme="light"] .stat-card-net .admin-kpi-sub { color: #075985 !important; }
+[data-bs-theme="light"] .stat-card-expense .admin-kpi-label, [data-bs-theme="light"] .stat-card-expense .admin-kpi-val, [data-bs-theme="light"] .stat-card-expense .admin-kpi-sub { color: #9f1239 !important; }
+[data-bs-theme="light"] .stat-card-margin .admin-kpi-label, [data-bs-theme="light"] .stat-card-margin .admin-kpi-val, [data-bs-theme="light"] .stat-card-margin .admin-kpi-sub { color: #1e293b !important; }
+[data-bs-theme="light"] .admin-tab-btn { background: #f1f5f9; color: #1e293b; border-color: #cbd5e1; }
+[data-bs-theme="light"] .admin-tab-btn .tab-count { background: rgba(15, 23, 42, 0.10); }
+[data-bs-theme="light"] .admin-tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.24); }
+[data-bs-theme="light"] .admin-subpanel, [data-bs-theme="light"] .db-stat-tile, [data-bs-theme="light"] .health-issue-box { background: #f8fbfe; border-color: #cbd5e1; }
+[data-bs-theme="light"] .device-pill { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+
+@media screen and (min-width: 992px) and (max-width: 1366px) {
+    .admin-hero { padding: 0.7rem 0.95rem !important; margin-bottom: 0.65rem !important; }
+    .admin-hero h4 { font-size: 1.12rem; }
+    .admin-kpi-tile { padding: 8px 11px; }
+    .admin-kpi-val { font-size: 1.08rem; }
+    .admin-tab-btn { padding: 4px 11px; font-size: 0.78rem; }
+    .admin-subpanel { padding: 10px 12px; }
+}
+</style>
 </head>
 <body>
 <div class="container-fluid page-content">
 
 <div id="adminPage" class="mt-3 pb-4">
-<div class="card"><div class="card-body">
-<div class="d-flex justify-content-between align-items-center mb-2">
-    <h4 class="text-info mb-0">User Management</h4>
-    <button class="btn btn-sm btn-outline-info" onclick="refreshAdminData()">Reload</button>
+    <div class="admin-hero p-3 mb-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="mb-0 fw-bold text-light">⚙️ Admin Control Center</h4>
+            <small class="text-secondary">Manage users, active sessions, audit logs, centralized settings, backups &amp; database health</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button id="btnAdminRefreshAll" class="btn btn-sm btn-outline-info fw-bold" onclick="refreshAllAdminData()">🔄 Refresh All</button>
+            <button id="btnHeroBackup" class="btn btn-sm btn-outline-success fw-bold" onclick="downloadFullJsonBackup()">💾 Full Backup</button>
+            <button class="btn btn-sm btn-outline-warning fw-bold" onclick="confirmResetLocalCache()">🧹 Reset Cache</button>
+        </div>
+    </div>
+
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="admin-kpi-tile stat-card-net shadow-sm" onclick="switchAdminTab('users')" title="Go to Users & Access">
+                <div class="admin-kpi-label text-info">Registered Users</div>
+                <div id="kpiAdminUsers" class="admin-kpi-val text-light">—</div>
+                <div id="kpiAdminUsersSub" class="admin-kpi-sub text-light">Loading...</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="admin-kpi-tile stat-card-income shadow-sm" onclick="switchAdminTab('logs')" title="Manage Active Sessions">
+                <div class="admin-kpi-label text-success">Active Sessions</div>
+                <div id="kpiAdminSessions" class="admin-kpi-val text-light">—</div>
+                <div id="kpiAdminSessionsSub" class="admin-kpi-sub text-light">Loading...</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="admin-kpi-tile stat-card-margin shadow-sm" onclick="switchAdminTab('tools')" title="Inspect Database Health">
+                <div class="admin-kpi-label text-info">Operational Records</div>
+                <div id="kpiAdminRecords" class="admin-kpi-val text-light">—</div>
+                <div id="kpiAdminRecordsSub" class="admin-kpi-sub text-light">Loading...</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="admin-kpi-tile stat-card-expense shadow-sm" onclick="switchAdminTab('logs')" title="View Login History">
+                <div class="admin-kpi-label text-danger">Logins Today</div>
+                <div id="kpiAdminLoginsToday" class="admin-kpi-val text-light">—</div>
+                <div id="kpiAdminLoginsSub" class="admin-kpi-sub text-light">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm"><div class="card-body">
+        <div class="admin-tabs" role="tablist" aria-label="Admin Control Sections">
+            <button type="button" class="admin-tab-btn active" id="atab-users" onclick="switchAdminTab('users')">👥 Users &amp; Access <span class="tab-count" id="acnt-users">0</span></button>
+            <button type="button" class="admin-tab-btn" id="atab-logs" onclick="switchAdminTab('logs')">🔐 Sessions &amp; Logs <span class="tab-count" id="acnt-sessions">0</span></button>
+            <button type="button" class="admin-tab-btn" id="atab-settings" onclick="switchAdminTab('settings')">🛠️ System Settings</button>
+            <button type="button" class="admin-tab-btn" id="atab-tools" onclick="switchAdminTab('tools')">🗄️ Database &amp; Tools</button>
+        </div>
+
+        <!-- TAB 1: USERS & ACCESS -->
+        <div id="pane-users" class="admin-pane">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <input id="userSearchInput" type="text" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Search name or username..." style="width:205px;" oninput="renderUsersTable()"/>
+                    <select id="userRoleFilter" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;" onchange="renderUsersTable()">
+                        <option value="">All Roles</option>
+                        <option value="admin">Admin Only</option>
+                        <option value="user">Staff / User Only</option>
+                    </select>
+                    <select id="userStatusFilter" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;" onchange="renderUsersTable()">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-sm btn-success fw-bold" onclick="openAddUserModal()">➕ Add New User</button>
+            </div>
+
+            <div class="table-area" style="max-height: calc(100vh - 340px);">
+                <table class="table table-bordered table-dark table-hover table-sm mb-0">
+                    <thead class="sticky-header">
+                        <tr>
+                            <th>User</th><th>Username</th><th>Role</th><th>Status</th>
+                            <th class="text-center">Live Sessions</th><th>Last Login</th><th>Created</th><th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersTableBody">
+                        <tr><td colspan="8" class="text-center text-secondary py-4">Loading users...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: SESSIONS, LOGIN HISTORY & AUDIT LOG -->
+        <div id="pane-logs" class="admin-pane d-none">
+            <div class="admin-subpanel mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 pb-2 border-bottom border-secondary">
+                    <div>
+                        <span class="fw-bold text-info small text-uppercase">🟢 Active User Sessions</span>
+                        <small class="text-secondary ms-2">Force-log out any lost or shared tablet immediately</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2" onclick="clearExpiredSessions()">Clear Expired</button>
+                        <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" onclick="loadActiveSessions()">↻ Refresh</button>
+                    </div>
+                </div>
+                <div class="table-area" style="max-height: 215px;">
+                    <table class="table table-bordered table-dark table-sm mb-0">
+                        <thead class="sticky-header">
+                            <tr><th>User</th><th>Role</th><th>Device</th><th>Signed In</th><th>Expires In</th><th>Token</th><th class="text-end">Action</th></tr>
+                        </thead>
+                        <tbody id="activeSessionsBody">
+                            <tr><td colspan="7" class="text-center text-secondary py-3">Loading sessions...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="admin-subpanel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 pb-2 border-bottom border-secondary">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-secondary log-mode-btn active" id="btnLogModeLogin" onclick="setLogViewMode('login')">🔑 Login History</button>
+                        <button type="button" class="btn btn-outline-secondary log-mode-btn" id="btnLogModeAudit" onclick="setLogViewMode('audit')">📋 Edit / Delete Audit Log</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <input id="logSearchInput" type="text" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Search user, device, or details..." style="width:190px;" oninput="renderCurrentLogTable()"/>
+                        <select id="logFilterSelect" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;" onchange="renderCurrentLogTable()"></select>
+                        <input id="logDateFrom" type="date" class="form-control form-control-sm bg-dark text-light border-secondary" style="width:128px;" onchange="renderCurrentLogTable()" title="From date"/>
+                        <input id="logDateTo" type="date" class="form-control form-control-sm bg-dark text-light border-secondary" style="width:128px;" onchange="renderCurrentLogTable()" title="To date"/>
+                        <button type="button" class="btn btn-sm btn-outline-success py-1 px-2" onclick="exportCurrentLogCsv()">⬇️ CSV</button>
+                    </div>
+                </div>
+
+                <div id="loginHistoryWrap" class="table-area" style="max-height: 300px;">
+                    <table class="table table-bordered table-dark table-striped table-sm mb-0">
+                        <thead class="sticky-header">
+                            <tr><th>Date / Time</th><th>Username</th><th>Event</th><th>Device</th><th>Token</th></tr>
+                        </thead>
+                        <tbody id="loginHistoryBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="auditLogWrap" class="table-area d-none" style="max-height: 300px;">
+                    <table class="table table-bordered table-dark table-striped table-sm mb-0">
+                        <thead class="sticky-header">
+                            <tr><th>Date / Time</th><th>Actor</th><th>Action</th><th>Module / Table</th><th>Record ID</th><th>Details</th></tr>
+                        </thead>
+                        <tbody id="auditLogBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: CENTRALIZED SYSTEM SETTINGS -->
+        <div id="pane-settings" class="admin-pane d-none">
+            <form id="appSettingsForm" onsubmit="event.preventDefault(); saveSystemSettings();">
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <div class="admin-subpanel">
+                            <div class="admin-subpanel-title">🏢 Cooperative Letterhead &amp; Print Identity</div>
+                            <div class="mb-2">
+                                <label class="small text-secondary mb-1">Cooperative Name</label>
+                                <input id="set-coop-name" type="text" class="form-control form-control-sm bg-dark text-light border-secondary" required/>
+                            </div>
+                            <div class="mb-2">
+                                <label class="small text-secondary mb-1">Office Address</label>
+                                <input id="set-coop-address" type="text" class="form-control form-control-sm bg-dark text-light border-secondary" required/>
+                            </div>
+                            <div class="d-flex gap-2 align-items-end">
+                                <div class="flex-grow-1">
+                                    <label class="small text-secondary mb-1">Logo URL</label>
+                                    <input id="set-coop-logo" type="url" class="form-control form-control-sm bg-dark text-light border-secondary" oninput="updateLogoPreview()"/>
+                                </div>
+                                <div class="logo-preview-box" title="Logo preview">
+                                    <img id="setLogoPreviewImg" src="" alt="Logo" onerror="this.style.opacity='0.25'"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="admin-subpanel">
+                            <div class="admin-subpanel-title">✍️ Default Report Signatories</div>
+                            <div class="mb-2">
+                                <label class="small text-secondary mb-1">Prepared By — Role / Title</label>
+                                <input id="set-sig-prep-role" type="text" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Encoder / Staff"/>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-sm-7">
+                                    <label class="small text-secondary mb-1">Checked / Verified By — Name</label>
+                                    <input id="set-sig-chk-name" type="text" class="form-control form-control-sm bg-dark text-light border-secondary"/>
+                                </div>
+                                <div class="col-sm-5">
+                                    <label class="small text-secondary mb-1">Role</label>
+                                    <input id="set-sig-chk-role" type="text" class="form-control form-control-sm bg-dark text-light border-secondary"/>
+                                </div>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-sm-7">
+                                    <label class="small text-secondary mb-1">Approved By — Name</label>
+                                    <input id="set-sig-app-name" type="text" class="form-control form-control-sm bg-dark text-light border-secondary"/>
+                                </div>
+                                <div class="col-sm-5">
+                                    <label class="small text-secondary mb-1">Role</label>
+                                    <input id="set-sig-app-role" type="text" class="form-control form-control-sm bg-dark text-light border-secondary"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="admin-subpanel">
+                            <div class="admin-subpanel-title">🚐 Fleet Operations, PMS Defaults &amp; Security</div>
+                            <div class="row g-3">
+                                <div class="col-6 col-md-3">
+                                    <label class="small text-secondary mb-1">PMS Distance Interval (km)</label>
+                                    <input id="set-pms-km" type="number" min="500" step="100" class="form-control form-control-sm bg-dark text-light border-secondary" required/>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="small text-secondary mb-1">PMS Time Interval (days)</label>
+                                    <input id="set-pms-days" type="number" min="15" step="1" class="form-control form-control-sm bg-dark text-light border-secondary" required/>
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="small text-secondary mb-1">Session TTL (hours)</label>
+                                    <input id="set-session-ttl" type="number" min="1" max="24" step="1" class="form-control form-control-sm bg-dark text-light border-secondary" required/>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="small text-secondary mb-1">Non-Trip Slip Keywords (comma-separated)</label>
+                                    <input id="set-nontrip-kws" type="text" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="CASH IN, CASH OUT, EXPENSE, PAYMENT, SALARY"/>
+                                </div>
+                            </div>
+                            <div class="small text-secondary mt-2">
+                                <strong>Sync note:</strong> PMS intervals, session timeout (for new logins), and duplicate-check keywords apply across synced devices. Existing hardcoded letterhead lines in <code>summary.html</code>, <code>trips.html</code>, and <code>reports.html</code> can also be swapped to read <code>getAppSettingsLocal()</code>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                    <button type="button" class="btn btn-sm btn-outline-secondary text-light" onclick="resetSettingsFormDefaults()">↺ Restore Defaults</button>
+                    <button type="submit" id="btnSaveSettings" class="btn btn-sm btn-success fw-bold px-4">
+                        <span class="spinner-border spinner-border-sm d-none me-1"></span>💾 Save Settings to Supabase
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TAB 4: DATABASE STATS, BACKUPS & DATA INTEGRITY CHECK -->
+        <div id="pane-tools" class="admin-pane d-none">
+            <div class="row g-3 mb-3">
+                <div class="col-lg-7">
+                    <div class="admin-subpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom border-secondary">
+                            <span class="fw-bold text-info small text-uppercase">📊 Live Supabase Table Counts</span>
+                            <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" onclick="loadDbStats()">↻ Refresh</button>
+                        </div>
+                        <div class="row g-2" id="dbStatsGrid">
+                            <div class="col-12 text-center text-secondary py-3">Loading database stats...</div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top border-secondary">
+                            <a id="linkSupabaseStorage" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info py-1 px-2">🗂️ Open itc-media Bucket</a>
+                            <a id="linkSupabaseApiKeys" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-outline-warning py-1 px-2">🔑 Rotate API Keys</a>
+                            <a id="linkSupabaseSql" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary text-light py-1 px-2">⚡ SQL Editor</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="admin-subpanel">
+                        <div class="admin-subpanel-title">💾 Backups, Exports &amp; Cache</div>
+                        <div class="d-grid gap-2">
+                            <button type="button" id="btnFullJsonBackup" class="btn btn-sm btn-success fw-bold" onclick="downloadFullJsonBackup()">
+                                <span class="spinner-border spinner-border-sm d-none me-1"></span>⬇️ Download Full JSON Backup (Live)
+                            </button>
+                            <div class="row g-1">
+                                <div class="col-6"><button type="button" class="btn btn-sm btn-outline-info w-100" onclick="exportTableCsv('remittances')">Remittances CSV</button></div>
+                                <div class="col-6"><button type="button" class="btn btn-sm btn-outline-info w-100" onclick="exportTableCsv('vehicles')">Vehicles CSV</button></div>
+                                <div class="col-6"><button type="button" class="btn btn-sm btn-outline-info w-100" onclick="exportTableCsv('staff')">Staff CSV</button></div>
+                                <div class="col-6"><button type="button" class="btn btn-sm btn-outline-info w-100" onclick="exportTableCsv('maintenance')">Maintenance CSV</button></div>
+                            </div>
+                            <hr class="border-secondary my-1"/>
+                            <div class="row g-1">
+                                <div class="col-6"><button type="button" class="btn btn-sm btn-outline-light w-100" onclick="forceFullResync()">🔄 Force Re-Sync</button></div>
+                                <div class="col-6"><button type="button" class="btn btn-sm btn-outline-warning w-100" onclick="confirmResetLocalCache()">🧹 Clear Local Cache</button></div>
+                            </div>
+                        </div>
+                        <div class="small text-secondary mt-2">JSON backups exclude user password hashes and session tokens.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-8">
+                    <div class="admin-subpanel">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 pb-2 border-bottom border-secondary">
+                            <div>
+                                <span class="fw-bold text-info small text-uppercase">🩺 Data Integrity Health Check</span>
+                                <small class="text-secondary d-block">Finds duplicate trip slips, unregistered plates, blank required fields, ODO drops &amp; negative nets</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <select id="healthSourceMode" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;">
+                                    <option value="cache" selected>Local Cache (Fast)</option>
+                                    <option value="live">Live Supabase</option>
+                                </select>
+                                <button type="button" id="btnRunHealthCheck" class="btn btn-sm btn-info text-dark fw-bold" onclick="runDataHealthCheck()">
+                                    <span class="spinner-border spinner-border-sm d-none me-1"></span>Run Scan
+                                </button>
+                            </div>
+                        </div>
+                        <div id="healthCheckResults" class="small text-secondary py-2">Click <strong>Run Scan</strong> to check your database records for common issues.</div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="admin-subpanel">
+                        <div class="admin-subpanel-title">🛡️ Post-Migration Security Checklist</div>
+                        <div class="sec-check-item"><span>🔑</span><div><strong>Rotate API Keys:</strong> Because a legacy <code>service_role</code> key was pasted earlier, rotate your keys in Supabase <em>API Keys</em> and update <code>SUPABASE_KEY</code> in <code>js/core.js</code>.</div></div>
+                        <div class="sec-check-item"><span>🗑️</span><div><strong>Delete Migration Script:</strong> Remove <code>MigrateSupabase.gs</code> from Apps Script once row counts match.</div></div>
+                        <div class="sec-check-item"><span>🔒</span><div><strong>Replace Default Password:</strong> Reset the default <code>admin</code> / <code>admin123</code> login in Tab 1 if still active.</div></div>
+                        <div class="sec-check-item"><span>⚠️</span><div><strong>Offline Queue Safety:</strong> Clearing local cache preserves pending unsynced offline remittances automatically.</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div></div>
 </div>
-<div class="row mb-2 g-2">
-    <div class="col-md-3"><input id="newFullName" class="form-control bg-dark text-light border-secondary" placeholder="Full Name"/></div>
-    <div class="col-md-3"><input id="newUser" class="form-control bg-dark text-light border-secondary" placeholder="Username"/></div>
-    <div class="col-md-3"><input id="newPass" class="form-control bg-dark text-light border-secondary" placeholder="Password"/></div>
-    <div class="col-md-2"><select id="newRole" class="form-select bg-dark text-light border-secondary"><option value="user">User</option><option value="admin">Admin</option></select></div>
-    <div class="col-md-1"><button id="addUserBtn" class="btn btn-success w-100" onclick="addUser()"><span class="spinner-border spinner-border-sm d-none"></span> Add</button></div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content bg-dark text-light border-secondary" onsubmit="event.preventDefault(); submitAddUser();">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-success fw-bold">➕ Add New User</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="small text-secondary mb-1">Full Name</label>
+                    <input id="add-fullname" type="text" class="form-control bg-dark text-light border-secondary" required placeholder="e.g. Juan Dela Cruz"/>
+                </div>
+                <div class="mb-2">
+                    <label class="small text-secondary mb-1">Username</label>
+                    <input id="add-username" type="text" class="form-control bg-dark text-light border-secondary" required placeholder="e.g. jdelacruz" autocomplete="off"/>
+                </div>
+                <div class="mb-2">
+                    <label class="small text-secondary mb-1">Password <span class="text-secondary">(min. 6 characters)</span></label>
+                    <div class="input-group">
+                        <input id="add-password" type="password" minlength="6" class="form-control bg-dark text-light border-secondary" required autocomplete="new-password"/>
+                        <button type="button" class="btn btn-outline-secondary text-light" onclick="togglePwdVis('add-password', this)" title="Show/Hide">👁️</button>
+                        <button type="button" class="btn btn-outline-info" onclick="fillRandomPwd('add-password')" title="Generate">Gen</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="small text-secondary mb-1">Role</label>
+                    <select id="add-role" class="form-select bg-dark text-light border-secondary">
+                        <option value="user" selected>Staff / User (Standard Encoder)</option>
+                        <option value="admin">Admin (Full Control &amp; Deletes)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" id="btnSubmitAddUser" class="btn btn-success fw-bold">
+                    <span class="spinner-border spinner-border-sm d-none me-1"></span>Create User
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
-<div class="table-area" style="max-height: 260px;">
-    <table class="table table-bordered table-dark table-sm mb-0">
-        <thead class="sticky-header"><tr><th>Full Name</th><th>Username</th><th>Role</th><th>Action</th></tr></thead>
-        <tbody id="usersTable"></tbody>
-    </table>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content bg-dark text-light border-secondary" onsubmit="event.preventDefault(); submitEditUser();">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-info fw-bold">✏️ Edit User Account</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-username"/>
+                <div class="mb-2">
+                    <label class="small text-secondary mb-1">Username</label>
+                    <input id="edit-username-disp" type="text" class="form-control bg-dark text-secondary border-secondary" readonly/>
+                </div>
+                <div class="mb-2">
+                    <label class="small text-secondary mb-1">Full Name</label>
+                    <input id="edit-fullname" type="text" class="form-control bg-dark text-light border-secondary" required/>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-secondary mb-1">Role</label>
+                    <select id="edit-role" class="form-select bg-dark text-light border-secondary">
+                        <option value="user">Staff / User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="edit-is-active"/>
+                    <label class="form-check-label text-light fw-bold" for="edit-is-active">Account Active (Allow Login)</label>
+                </div>
+                <small id="editSelfWarning" class="text-warning d-none d-block mt-1">You cannot demote or disable your own active admin account.</small>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" id="btnSubmitEditUser" class="btn btn-primary fw-bold">
+                    <span class="spinner-border spinner-border-sm d-none me-1"></span>Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
-<hr class="border-secondary"/>
-<h5 class="text-light">Login History <small class="text-secondary fs-6" id="historySourceTag"></small></h5>
-<div class="table-area" style="max-height:320px;">
-    <table class="table table-sm table-bordered table-dark mb-0">
-        <thead class="sticky-header"><tr><th>Time</th><th>User</th><th>Event</th><th>Token</th><th>Agent</th></tr></thead>
-        <tbody id="loginHistoryBody"></tbody>
-    </table>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPwdModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content bg-dark text-light border-secondary" onsubmit="event.preventDefault(); submitResetPassword();">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-warning fw-bold">🔑 Reset Password</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="pwd-username"/>
+                <p class="small mb-2">Resetting password for <strong id="pwd-username-label" class="text-info"></strong>. Other active devices for this user will be logged out automatically.</p>
+                <div class="mb-2">
+                    <label class="small text-secondary mb-1">New Password <span class="text-secondary">(min. 6 characters)</span></label>
+                    <div class="input-group">
+                        <input id="pwd-new" type="password" minlength="6" class="form-control bg-dark text-light border-secondary" required autocomplete="new-password"/>
+                        <button type="button" class="btn btn-outline-secondary text-light" onclick="togglePwdVis('pwd-new', this)">👁️</button>
+                        <button type="button" class="btn btn-outline-info" onclick="fillRandomPwd('pwd-new', 'pwd-confirm')">Gen</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="small text-secondary mb-1">Confirm New Password</label>
+                    <input id="pwd-confirm" type="password" minlength="6" class="form-control bg-dark text-light border-secondary" required autocomplete="new-password"/>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" id="btnSubmitResetPwd" class="btn btn-warning text-dark fw-bold">
+                    <span class="spinner-border spinner-border-sm d-none me-1"></span>Reset Password
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
-</div></div>
-</div>
+
 </div>
 
 <script src="js/core.js"></script>
 <script>
+let adminUsers = [];
+let activeSessions = [];
+let loginHistoryRows = [];
+let auditLogRows = [];
+let dbStatsData = null;
+let currentLogMode = 'login';
+
+function parseDeviceLabel(ua) {
+    const raw = String(ua || '').trim();
+    if (!raw) return 'Unknown';
+    if (!raw.includes('Mozilla') && !raw.includes('AppleWebKit') && raw.length < 40) return raw;
+    let browser = 'Browser';
+    if (/Edg\//i.test(raw)) browser = 'Edge';
+    else if (/OPR\/|Opera/i.test(raw)) browser = 'Opera';
+    else if (/Firefox\//i.test(raw)) browser = 'Firefox';
+    else if (/Chrome\//i.test(raw)) browser = 'Chrome';
+    else if (/Safari\//i.test(raw)) browser = 'Safari';
+    let os = 'Device';
+    if (/Android/i.test(raw)) os = 'Android';
+    else if (/iPhone|iPad|iPod/i.test(raw)) os = 'iOS';
+    else if (/Windows/i.test(raw)) os = 'Windows';
+    else if (/Macintosh|Mac OS/i.test(raw)) os = 'macOS';
+    else if (/Linux/i.test(raw)) os = 'Linux';
+    return `${browser} • ${os}`;
+}
+
+function fmtDateTimeShort(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtExpiryRemaining(ms) {
+    const diff = Number(ms) - Date.now();
+    if (!diff || diff <= 0) return 'Expired';
+    const mins = Math.floor(diff / 60000);
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    return hrs > 0 ? `${hrs}h ${remMins}m` : `${Math.max(1, remMins)}m`;
+}
+
+function togglePwdVis(inputId, btn) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.type = el.type === 'password' ? 'text' : 'password';
+    if (btn) btn.innerText = el.type === 'password' ? '👁️' : '🙈';
+}
+
+function fillRandomPwd(inputId, confirmId = '') {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    let pwd = '';
+    const arr = new Uint32Array(10);
+    if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+        for (let i = 0; i < 10; i++) pwd += chars[arr[i] % chars.length];
+    } else {
+        for (let i = 0; i < 10; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+    }
+    const el = document.getElementById(inputId);
+    if (el) { el.value = pwd; el.type = 'text'; }
+    if (confirmId) {
+        const cf = document.getElementById(confirmId);
+        if (cf) { cf.value = pwd; cf.type = 'text'; }
+    }
+    showToast(`Generated password: ${pwd}`);
+}
+
+function escapeJsAttr(s) {
+    return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function switchAdminTab(tabKey) {
+    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.admin-pane').forEach(p => p.classList.add('d-none'));
+    document.getElementById(`atab-${tabKey}`)?.classList.add('active');
+    document.getElementById(`pane-${tabKey}`)?.classList.remove('d-none');
+    if (tabKey === 'logs' && activeSessions.length === 0) loadActiveSessions();
+    if (tabKey === 'tools' && !dbStatsData) loadDbStats();
+}
+
+function wireSupabaseDashboardLinks() {
+    const m = String(SUPABASE_URL || '').match(/https:\/\/([^.]+)\.supabase\.co/i);
+    const ref = m ? m[1] : '';
+    const base = ref ? `https://supabase.com/dashboard/project/${ref}` : 'https://supabase.com/dashboard';
+    const st = document.getElementById('linkSupabaseStorage');
+    const ak = document.getElementById('linkSupabaseApiKeys');
+    const sq = document.getElementById('linkSupabaseSql');
+    if (st) st.href = `${base}/storage/buckets/itc-media`;
+    if (ak) ak.href = `${base}/settings/api-keys`;
+    if (sq) sq.href = `${base}/sql/new`;
+}
+
+async function refreshAllAdminData() {
+    const btn = document.getElementById('btnAdminRefreshAll');
+    if (btn) btn.disabled = true;
+    try {
+        await Promise.allSettled([
+            loadUsers(), loadActiveSessions(), loadLoginHistory(),
+            loadAuditLogs(), loadSystemSettings(), loadDbStats()
+        ]);
+        showToast('✅ Admin data refreshed.');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
 async function loadUsers() {
-    const c = (await SimpleDB.get('cachedUsers')) || [];
-    const t = document.getElementById('usersTable');
-    if (!c.length) { t.innerHTML = '<tr><td colspan="4" class="text-secondary text-center">No users</td></tr>'; return; }
-    t.innerHTML = c.map(x => `<tr>
-        <td>${sanitizeHTML(x.fullName || '')}</td>
-        <td>${sanitizeHTML(x.username)}</td>
-        <td>${sanitizeHTML(x.role)}</td>
-        <td>${x.username !== 'admin' ? `<button class="btn btn-sm btn-danger py-0 px-2" onclick="deleteUser('${sanitizeHTML(x.username)}')">Del</button>` : ''}</td>
-    </tr>`).join('');
+    try {
+        const res = await apiCall('getUsers', {});
+        adminUsers = Array.isArray(res) ? res : [];
+        await safeCache('cachedUsers', adminUsers);
+    } catch (e) {
+        console.warn('Users fetch failed:', e);
+        adminUsers = (await SimpleDB.get('cachedUsers')) || [];
+        showToast(`⚠️ Could not load live users: ${e.message || e}`, true);
+    }
+    updateAdminKpis();
+    renderUsersTable();
+}
+
+async function loadActiveSessions() {
+    try {
+        const res = await apiCall('getActiveSessions', {});
+        activeSessions = Array.isArray(res) ? res : [];
+    } catch (e) {
+        console.warn('Active sessions fetch failed:', e);
+        activeSessions = [];
+    }
+    updateAdminKpis();
+    renderActiveSessions();
 }
 
 async function loadLoginHistory() {
-    const l = (await SimpleDB.get('cachedHistory')) || [];
-    const t = document.getElementById('loginHistoryBody');
-    if (!l.length) { t.innerHTML = '<tr><td colspan="5" class="text-secondary text-center">No history found.</td></tr>'; return; }
-    t.innerHTML = l.map(r => {
-        let ts = r[0];
-        try { ts = new Date(r[0]).toLocaleString(); } catch (e) {}
+    try {
+        const res = await apiCall('getLoginHistory', { options: { limit: 500 } });
+        loginHistoryRows = Array.isArray(res) ? res : [];
+        await safeCache('cachedHistory', loginHistoryRows);
+    } catch (e) {
+        console.warn('Login history fetch failed:', e);
+        loginHistoryRows = (await SimpleDB.get('cachedHistory')) || [];
+    }
+    updateAdminKpis();
+    if (currentLogMode === 'login') renderCurrentLogTable();
+}
+
+async function loadAuditLogs() {
+    try {
+        const res = await apiCall('getAuditLogs', { options: { limit: 300 } });
+        auditLogRows = Array.isArray(res) ? res : [];
+    } catch (e) {
+        console.warn('Audit logs fetch failed:', e);
+        auditLogRows = [];
+    }
+    if (currentLogMode === 'audit') renderCurrentLogTable();
+}
+
+async function loadDbStats() {
+    const grid = document.getElementById('dbStatsGrid');
+    try {
+        dbStatsData = await apiCall('getDbStats', {});
+    } catch (e) {
+        dbStatsData = null;
+        if (grid) grid.innerHTML = `<div class="col-12 text-danger small py-2">Could not fetch database stats: ${sanitizeHTML(e.message || e)}. Make sure the Admin SQL migration was executed.</div>`;
+        return;
+    }
+    const s = dbStatsData || {};
+    const tiles = [
+        { lbl: 'Remittances', val: s.remittances ?? 0, cls: 'text-info' },
+        { lbl: 'Vehicles', val: s.vehicles ?? 0, cls: 'text-success' },
+        { lbl: 'Staff Profiles', val: s.staff ?? 0, cls: 'text-info' },
+        { lbl: 'Maintenance', val: s.maintenance ?? 0, cls: 'text-warning' },
+        { lbl: 'Users', val: s.users ?? 0, cls: 'text-light' },
+        { lbl: 'Active Sessions', val: s.activeSessions ?? 0, cls: 'text-success' },
+        { lbl: 'Expired Sessions', val: s.expiredSessions ?? 0, cls: 'text-secondary' },
+        { lbl: 'Login Events', val: s.loginHistory ?? 0, cls: 'text-light' },
+        { lbl: 'Audit Logs', val: s.auditLogs ?? 0, cls: 'text-info' },
+        { lbl: 'App Settings', val: s.appSettings ?? 0, cls: 'text-warning' }
+    ];
+    if (grid) {
+        grid.innerHTML = tiles.map(t => `
+            <div class="col-6 col-md-4 col-xl-2 flex-fill">
+                <div class="db-stat-tile">
+                    <div class="db-stat-lbl">${sanitizeHTML(t.lbl)}</div>
+                    <div class="db-stat-val ${t.cls}">${Number(t.val).toLocaleString()}</div>
+                </div>
+            </div>`).join('');
+    }
+    updateAdminKpis();
+}
+
+function updateAdminKpis() {
+    const totalUsers = adminUsers.length;
+    const admins = adminUsers.filter(u => String(u.role).toLowerCase() === 'admin').length;
+    const disabled = adminUsers.filter(u => u.isActive === false).length;
+    const staff = totalUsers - admins;
+    document.getElementById('kpiAdminUsers').innerText = totalUsers.toLocaleString();
+    document.getElementById('kpiAdminUsersSub').innerText = `${admins} Admin • ${staff} Staff${disabled ? ` • ${disabled} Disabled` : ''}`;
+    document.getElementById('acnt-users').innerText = totalUsers;
+
+    const sessCount = activeSessions.length;
+    document.getElementById('kpiAdminSessions').innerText = sessCount.toLocaleString();
+    document.getElementById('kpiAdminSessionsSub').innerText = dbStatsData && dbStatsData.expiredSessions > 0
+        ? `${dbStatsData.expiredSessions} expired pending cleanup`
+        : 'Live unexpired tokens';
+    document.getElementById('acnt-sessions').innerText = sessCount;
+
+    if (dbStatsData) {
+        const opTotal = (dbStatsData.remittances || 0) + (dbStatsData.vehicles || 0) + (dbStatsData.staff || 0) + (dbStatsData.maintenance || 0);
+        document.getElementById('kpiAdminRecords').innerText = opTotal.toLocaleString();
+        document.getElementById('kpiAdminRecordsSub').innerText = `${dbStatsData.remittances || 0} Remit • ${dbStatsData.vehicles || 0} Veh • ${dbStatsData.maintenance || 0} Maint`;
+    } else {
+        document.getElementById('kpiAdminRecords').innerText = '—';
+        document.getElementById('kpiAdminRecordsSub').innerText = 'Open Database tab to refresh';
+    }
+
+    const todayStr = new Date().toLocaleDateString('en-CA');
+    let todayCount = 0;
+    let lastTime = '';
+    loginHistoryRows.forEach(r => {
+        if (String(r[2] || '').toLowerCase() !== 'login') return;
+        const d = new Date(r[0]);
+        if (isNaN(d.getTime())) return;
+        if (!lastTime) lastTime = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        if (d.toLocaleDateString('en-CA') === todayStr) todayCount++;
+    });
+    document.getElementById('kpiAdminLoginsToday').innerText = todayCount.toLocaleString();
+    document.getElementById('kpiAdminLoginsSub').innerText = lastTime ? `Last login: ${lastTime}` : 'No recent logins';
+}
+
+function renderUsersTable() {
+    const tbody = document.getElementById('adminUsersTableBody');
+    if (!tbody) return;
+    const q = (document.getElementById('userSearchInput')?.value || '').toLowerCase().trim();
+    const roleF = document.getElementById('userRoleFilter')?.value || '';
+    const statF = document.getElementById('userStatusFilter')?.value || '';
+    const me = currentUser ? currentUser.username : '';
+
+    const filtered = adminUsers.filter(u => {
+        const isActive = u.isActive !== false;
+        const role = String(u.role || 'user').toLowerCase();
+        if (roleF && role !== roleF) return false;
+        if (statF === 'active' && !isActive) return false;
+        if (statF === 'disabled' && isActive) return false;
+        if (q && !`${u.fullName || ''} ${u.username || ''} ${role}`.toLowerCase().includes(q)) return false;
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-secondary py-4">No matching users found.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(u => {
+        const isSelf = u.username === me;
+        const isActive = u.isActive !== false;
+        const role = String(u.role || 'user').toLowerCase();
+        const roleBadge = role === 'admin' ? '<span class="badge bg-info text-dark">Admin</span>' : '<span class="badge bg-secondary">Staff</span>';
+        const statusBadge = isActive ? '<span class="eff-badge-good">Active</span>' : '<span class="eff-badge-bad">Disabled</span>';
+        const liveCnt = Number(u.activeSessions || 0);
+        const safeU = escapeJsAttr(u.username);
         return `<tr>
-            <td class="small">${sanitizeHTML(ts)}</td>
-            <td>${sanitizeHTML(r[1])}</td>
-            <td>${sanitizeHTML(r[2])}</td>
-            <td class="small text-secondary text-truncate" style="max-width:80px">${sanitizeHTML(r[3] || '')}</td>
-            <td class="small text-secondary text-truncate" style="max-width:140px">${sanitizeHTML(r[4] || '')}</td>
+            <td class="fw-bold">${sanitizeHTML(u.fullName || u.username)} ${isSelf ? '<span class="badge bg-warning text-dark ms-1">You</span>' : ''}</td>
+            <td class="text-info">@${sanitizeHTML(u.username)}</td>
+            <td>${roleBadge}</td>
+            <td>${statusBadge}</td>
+            <td class="text-center">${liveCnt > 0 ? `<span class="badge bg-success">${liveCnt} online</span>` : '<span class="text-secondary">0</span>'}</td>
+            <td class="small">${fmtDateTimeShort(u.lastLogin)}</td>
+            <td class="small text-secondary">${u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}</td>
+            <td class="text-end" style="white-space:nowrap;">
+                <button class="btn btn-sm btn-outline-info py-0 px-2" onclick="openEditUserModal('${safeU}')" title="Edit Name / Role / Status">Edit</button>
+                <button class="btn btn-sm btn-outline-warning py-0 px-2" onclick="openResetPwdModal('${safeU}')" title="Reset Password">Pwd</button>
+                ${isSelf ? '' : `<button class="btn btn-sm btn-outline-${isActive ? 'secondary text-light' : 'success'} py-0 px-2" onclick="toggleUserActive('${safeU}', ${!isActive})">${isActive ? 'Disable' : 'Enable'}</button>`}
+                ${isSelf ? '' : `<button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="confirmDeleteUser('${safeU}')">Del</button>`}
+            </td>
         </tr>`;
     }).join('');
 }
 
-async function refreshAdminData() {
-    if (!navigator.onLine) { showAlert("Offline — showing cached data."); return; }
+function openAddUserModal() {
+    document.getElementById('add-fullname').value = '';
+    document.getElementById('add-username').value = '';
+    document.getElementById('add-password').value = '';
+    document.getElementById('add-password').type = 'password';
+    document.getElementById('add-role').value = 'user';
+    const m = document.getElementById('addUserModal');
+    (bootstrap.Modal.getInstance(m) || new bootstrap.Modal(m)).show();
+}
+
+async function submitAddUser() {
+    const btn = document.getElementById('btnSubmitAddUser');
+    setButtonLoading(btn, true);
     try {
-        const [users, history] = await Promise.all([apiCall('getUsers', {}), apiCall('getLoginHistory', {})]);
-        if (Array.isArray(users)) await SimpleDB.set('cachedUsers', users);
-        if (Array.isArray(history)) await SimpleDB.set('cachedHistory', history);
-        await loadUsers();
-        await loadLoginHistory();
-        showToast("✅ Admin Data Refreshed");
-    } catch (e) { showAlert("Error refreshing admin data."); }
-}
-
-function addUser() {
-    const f = document.getElementById('newFullName').value.trim();
-    const u = document.getElementById('newUser').value.trim();
-    const p = document.getElementById('newPass').value.trim();
-    const r = document.getElementById('newRole').value;
-    if (!u || !p) { showAlert("Username and Password are required."); return; }
-
-    const b = document.getElementById('addUserBtn');
-    setButtonLoading(b, true);
-    apiCall('addUser', { data: { fullName: f, username: u, password: p, role: r } }).then(async res => {
-        setButtonLoading(b, false);
-        if (res.success) {
-            document.getElementById('newFullName').value = '';
-            document.getElementById('newUser').value = '';
-            document.getElementById('newPass').value = '';
-            await refreshAdminData();
-            showToast("User Added");
+        const data = {
+            fullName: document.getElementById('add-fullname').value.trim(),
+            username: document.getElementById('add-username').value.trim(),
+            password: document.getElementById('add-password').value,
+            role: document.getElementById('add-role').value
+        };
+        const res = await apiCall('addUser', { data });
+        if (res && res.success) {
+            forceModalCleanup();
+            showToast(`✅ User @${data.username} created!`);
+            await Promise.allSettled([loadUsers(), loadAuditLogs(), loadDbStats()]);
         } else {
-            showAlert(res.message);
+            showAlert(res?.message || 'Failed to create user.');
         }
-    }).catch(() => { setButtonLoading(b, false); showAlert("Failed to add user."); });
+    } catch (e) {
+        showAlert('Error: ' + (e.message || e));
+    } finally {
+        setButtonLoading(btn, false);
+    }
 }
 
-function deleteUser(u) {
-    showConfirm(`Delete user "${u}"?`, () => {
-        apiCall('deleteUser', { username: u }).then(async r => {
-            if (r.success) { await refreshAdminData(); showToast("User Deleted"); }
-            else showAlert(r.message);
-        });
+function openEditUserModal(username) {
+    const u = adminUsers.find(x => x.username === username);
+    if (!u) return;
+    const isSelf = currentUser && currentUser.username === u.username;
+    document.getElementById('edit-username').value = u.username;
+    document.getElementById('edit-username-disp').value = '@' + u.username;
+    document.getElementById('edit-fullname').value = u.fullName || '';
+    document.getElementById('edit-role').value = String(u.role || 'user').toLowerCase();
+    document.getElementById('edit-role').disabled = !!isSelf;
+    document.getElementById('edit-is-active').checked = u.isActive !== false;
+    document.getElementById('edit-is-active').disabled = !!isSelf;
+    document.getElementById('editSelfWarning').classList.toggle('d-none', !isSelf);
+    const m = document.getElementById('editUserModal');
+    (bootstrap.Modal.getInstance(m) || new bootstrap.Modal(m)).show();
+}
+
+async function submitEditUser() {
+    const btn = document.getElementById('btnSubmitEditUser');
+    setButtonLoading(btn, true);
+    try {
+        const data = {
+            username: document.getElementById('edit-username').value,
+            fullName: document.getElementById('edit-fullname').value.trim(),
+            role: document.getElementById('edit-role').value,
+            isActive: document.getElementById('edit-is-active').checked
+        };
+        const res = await apiCall('updateUser', { data });
+        if (res && res.success) {
+            forceModalCleanup();
+            showToast(`✅ Updated @${data.username}`);
+            await Promise.allSettled([loadUsers(), loadActiveSessions(), loadAuditLogs()]);
+        } else {
+            showAlert(res?.message || 'Failed to update user.');
+        }
+    } catch (e) {
+        showAlert('Error: ' + (e.message || e));
+    } finally {
+        setButtonLoading(btn, false);
+    }
+}
+
+function toggleUserActive(username, newActive) {
+    const u = adminUsers.find(x => x.username === username);
+    if (!u) return;
+    const verb = newActive ? 'Re-enable' : 'Disable';
+    showConfirm(`${verb} account @${username}?${newActive ? '' : ' All active sessions for this user will be logged out immediately.'}`, async () => {
+        try {
+            const res = await apiCall('updateUser', {
+                data: { username: u.username, fullName: u.fullName || u.username, role: u.role || 'user', isActive: newActive }
+            });
+            if (res && res.success) {
+                showToast(`✅ Account @${username} ${newActive ? 'enabled' : 'disabled'}.`);
+                await Promise.allSettled([loadUsers(), loadActiveSessions(), loadAuditLogs()]);
+            } else {
+                showAlert(res?.message || 'Action failed.');
+            }
+        } catch (e) {
+            showAlert('Error: ' + (e.message || e));
+        }
     });
 }
 
-window.onDataUpdated = () => { loadUsers(); loadLoginHistory(); };
+function openResetPwdModal(username) {
+    document.getElementById('pwd-username').value = username;
+    document.getElementById('pwd-username-label').innerText = '@' + username;
+    document.getElementById('pwd-new').value = '';
+    document.getElementById('pwd-new').type = 'password';
+    document.getElementById('pwd-confirm').value = '';
+    document.getElementById('pwd-confirm').type = 'password';
+    const m = document.getElementById('resetPwdModal');
+    (bootstrap.Modal.getInstance(m) || new bootstrap.Modal(m)).show();
+}
+
+async function submitResetPassword() {
+    const username = document.getElementById('pwd-username').value;
+    const newPassword = document.getElementById('pwd-new').value;
+    const confirmPassword = document.getElementById('pwd-confirm').value;
+    if (newPassword !== confirmPassword) { showAlert('Passwords do not match.'); return; }
+    const btn = document.getElementById('btnSubmitResetPwd');
+    setButtonLoading(btn, true);
+    try {
+        const res = await apiCall('resetUserPassword', { data: { username, newPassword } });
+        if (res && res.success) {
+            forceModalCleanup();
+            showToast(`✅ Password reset for @${username}.`);
+            await Promise.allSettled([loadActiveSessions(), loadAuditLogs()]);
+        } else {
+            showAlert(res?.message || 'Failed to reset password.');
+        }
+    } catch (e) {
+        showAlert('Error: ' + (e.message || e));
+    } finally {
+        setButtonLoading(btn, false);
+    }
+}
+
+function confirmDeleteUser(username) {
+    showConfirm(`Permanently delete user @${username}? Consider disabling the account instead if you want to keep access history clean.`, async () => {
+        try {
+            const res = await apiCall('deleteUser', { username });
+            if (res && res.success) {
+                showToast(`✅ Deleted @${username}`);
+                await Promise.allSettled([loadUsers(), loadActiveSessions(), loadAuditLogs(), loadDbStats()]);
+            } else {
+                showAlert(res?.message || 'Failed to delete user.');
+            }
+        } catch (e) {
+            showAlert('Error: ' + (e.message || e));
+        }
+    });
+}
+
+function renderActiveSessions() {
+    const tbody = document.getElementById('activeSessionsBody');
+    if (!tbody) return;
+    if (activeSessions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-3">No active sessions found.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = activeSessions.map(s => {
+        const devLabel = parseDeviceLabel(s.device);
+        const roleBadge = s.role === 'admin' ? '<span class="badge bg-info text-dark">Admin</span>' : '<span class="badge bg-secondary">Staff</span>';
+        const safeSid = escapeJsAttr(s.sessionId);
+        const safeUser = escapeJsAttr(s.username);
+        return `<tr>
+            <td class="fw-bold">${sanitizeHTML(s.fullName || s.username)} <small class="text-info">@${sanitizeHTML(s.username)}</small></td>
+            <td>${roleBadge}</td>
+            <td><span class="device-pill" title="${sanitizeHTML(s.device || 'Unknown')}">${sanitizeHTML(devLabel)}</span></td>
+            <td class="small">${fmtDateTimeShort(s.createdAt)}</td>
+            <td class="small text-success fw-bold">${fmtExpiryRemaining(s.expiry)}</td>
+            <td class="small text-secondary">••••${sanitizeHTML(s.tokenSuffix || '')}</td>
+            <td class="text-end">${s.isCurrent
+                ? '<span class="badge bg-success">This Device</span>'
+                : `<button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="confirmRevokeSession('${safeSid}', '${safeUser}')">Force Logout</button>`
+            }</td>
+        </tr>`;
+    }).join('');
+}
+
+function confirmRevokeSession(sessionId, username) {
+    showConfirm(`Force-log out @${username} from this device?`, async () => {
+        try {
+            const res = await apiCall('revokeSession', { sessionId });
+            if (res && res.success) {
+                showToast(`✅ Session revoked for @${username}.`);
+                await Promise.allSettled([loadActiveSessions(), loadUsers(), loadLoginHistory(), loadAuditLogs()]);
+            } else {
+                showAlert(res?.message || 'Failed to revoke session.');
+            }
+        } catch (e) {
+            showAlert('Error: ' + (e.message || e));
+        }
+    });
+}
+
+async function clearExpiredSessions() {
+    try {
+        const res = await apiCall('clearExpiredSessions', {});
+        if (res && res.success) {
+            showToast(`✅ Cleared ${res.deleted || 0} expired session(s).`);
+            await Promise.allSettled([loadDbStats(), loadAuditLogs()]);
+        } else {
+            showAlert(res?.message || 'Failed to clear expired sessions.');
+        }
+    } catch (e) {
+        showAlert('Error: ' + (e.message || e));
+    }
+}
+
+function setLogViewMode(mode) {
+    currentLogMode = mode;
+    document.getElementById('btnLogModeLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('btnLogModeAudit').classList.toggle('active', mode === 'audit');
+    document.getElementById('loginHistoryWrap').classList.toggle('d-none', mode !== 'login');
+    document.getElementById('auditLogWrap').classList.toggle('d-none', mode !== 'audit');
+    const sel = document.getElementById('logFilterSelect');
+    if (mode === 'login') {
+        sel.innerHTML = `<option value="">All Events</option><option value="login">Login</option><option value="logout">Logout</option><option value="force_logout">Force Logout</option>`;
+    } else {
+        sel.innerHTML = `<option value="">All Actions</option><option value="CREATE">CREATE</option><option value="UPDATE">UPDATE</option><option value="DELETE">DELETE</option><option value="AUTH">AUTH</option><option value="SETTINGS">SETTINGS</option><option value="EXPORT">EXPORT</option>`;
+    }
+    renderCurrentLogTable();
+}
+
+function getFilteredLogRows() {
+    const q = (document.getElementById('logSearchInput')?.value || '').toLowerCase().trim();
+    const flt = document.getElementById('logFilterSelect')?.value || '';
+    const dFrom = document.getElementById('logDateFrom')?.value || '';
+    const dTo = document.getElementById('logDateTo')?.value || '';
+    const inDateRange = (iso) => {
+        if (!dFrom && !dTo) return true;
+        const dt = new Date(iso);
+        if (isNaN(dt.getTime())) return false;
+        const ymd = dt.toLocaleDateString('en-CA');
+        if (dFrom && ymd < dFrom) return false;
+        if (dTo && ymd > dTo) return false;
+        return true;
+    };
+    if (currentLogMode === 'login') {
+        return loginHistoryRows.filter(r => {
+            if (flt && String(r[2] || '').toLowerCase() !== flt) return false;
+            if (!inDateRange(r[0])) return false;
+            if (q && !`${r[1] || ''} ${r[2] || ''} ${r[4] || ''} ${parseDeviceLabel(r[4])}`.toLowerCase().includes(q)) return false;
+            return true;
+        });
+    } else {
+        return auditLogRows.filter(r => {
+            if (flt && String(r.action || '').toUpperCase() !== flt) return false;
+            if (!inDateRange(r.eventTime)) return false;
+            if (q && !`${r.actor || ''} ${r.action || ''} ${r.entity || ''} ${r.recordId || ''} ${r.details || ''}`.toLowerCase().includes(q)) return false;
+            return true;
+        });
+    }
+}
+
+function renderCurrentLogTable() {
+    const rows = getFilteredLogRows();
+    if (currentLogMode === 'login') {
+        const tbody = document.getElementById('loginHistoryBody');
+        tbody.innerHTML = rows.length ? rows.map(r => {
+            const ev = String(r[2] || '').toLowerCase();
+            const evCls = ev === 'login' ? 'bg-success' : (ev === 'force_logout' ? 'bg-danger' : 'bg-secondary');
+            const devRaw = String(r[4] || '');
+            return `<tr>
+                <td class="small" style="white-space:nowrap;">${fmtDateTimeShort(r[0])}</td>
+                <td class="fw-bold text-info">@${sanitizeHTML(r[1] || '')}</td>
+                <td><span class="badge ${evCls}">${sanitizeHTML(ev || 'event')}</span></td>
+                <td><span class="device-pill" title="${sanitizeHTML(devRaw)}">${sanitizeHTML(parseDeviceLabel(devRaw))}</span></td>
+                <td class="small text-secondary">${sanitizeHTML(r[3] || '—')}</td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="5" class="text-center text-secondary py-3">No matching login events.</td></tr>';
+    } else {
+        const tbody = document.getElementById('auditLogBody');
+        tbody.innerHTML = rows.length ? rows.map(r => {
+            const act = String(r.action || '').toUpperCase();
+            const actCls = act === 'DELETE' ? 'bg-danger' : (act === 'CREATE' ? 'bg-success' : (act === 'UPDATE' ? 'bg-info text-dark' : (act === 'SETTINGS' ? 'bg-warning text-dark' : 'bg-secondary')));
+            return `<tr>
+                <td class="small" style="white-space:nowrap;">${fmtDateTimeShort(r.eventTime)}</td>
+                <td class="fw-bold text-info">@${sanitizeHTML(r.actor || '')}</td>
+                <td><span class="badge ${actCls}">${sanitizeHTML(act)}</span></td>
+                <td>${sanitizeHTML(r.entity || '')}</td>
+                <td class="small text-secondary" style="max-width:130px;overflow:hidden;text-overflow:ellipsis;">${sanitizeHTML(r.recordId || '—')}</td>
+                <td class="small">${sanitizeHTML(r.details || '')}</td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="6" class="text-center text-secondary py-3">No matching audit logs yet.</td></tr>';
+    }
+}
+
+function exportCurrentLogCsv() {
+    const rows = getFilteredLogRows();
+    if (!rows.length) { showAlert('No log entries to export.'); return; }
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [];
+    if (currentLogMode === 'login') {
+        lines.push(['Timestamp', 'Username', 'Event', 'Device', 'Raw User Agent', 'Masked Token'].map(esc).join(','));
+        rows.forEach(r => lines.push([r[0], r[1], r[2], parseDeviceLabel(r[4]), r[4] || '', r[3] || ''].map(esc).join(',')));
+    } else {
+        lines.push(['Timestamp', 'Actor', 'Action', 'Entity', 'Record ID', 'Details'].map(esc).join(','));
+        rows.forEach(r => lines.push([r.eventTime, r.actor, r.action, r.entity, r.recordId, r.details].map(esc).join(',')));
+    }
+    triggerCsvDownload(`ITC_${currentLogMode === 'login' ? 'Login_History' : 'Audit_Log'}_${new Date().toLocaleDateString('en-CA')}.csv`, lines.join('\r\n'));
+}
+
+function populateSettingsForm(cfg) {
+    document.getElementById('set-coop-name').value = cfg.coop_name || DEFAULT_APP_SETTINGS.coop_name;
+    document.getElementById('set-coop-address').value = cfg.coop_address || DEFAULT_APP_SETTINGS.coop_address;
+    document.getElementById('set-coop-logo').value = cfg.coop_logo_url || DEFAULT_APP_SETTINGS.coop_logo_url;
+    document.getElementById('set-sig-prep-role').value = cfg.sig_prepared_role || DEFAULT_APP_SETTINGS.sig_prepared_role;
+    document.getElementById('set-sig-chk-name').value = cfg.sig_checked_name || DEFAULT_APP_SETTINGS.sig_checked_name;
+    document.getElementById('set-sig-chk-role').value = cfg.sig_checked_role || DEFAULT_APP_SETTINGS.sig_checked_role;
+    document.getElementById('set-sig-app-name').value = cfg.sig_approved_name || DEFAULT_APP_SETTINGS.sig_approved_name;
+    document.getElementById('set-sig-app-role').value = cfg.sig_approved_role || DEFAULT_APP_SETTINGS.sig_approved_role;
+    document.getElementById('set-pms-km').value = Number(cfg.pms_km_interval) || DEFAULT_APP_SETTINGS.pms_km_interval;
+    document.getElementById('set-pms-days').value = Number(cfg.pms_day_interval) || DEFAULT_APP_SETTINGS.pms_day_interval;
+    document.getElementById('set-session-ttl').value = Number(cfg.session_ttl_hours) || DEFAULT_APP_SETTINGS.session_ttl_hours;
+    const kws = Array.isArray(cfg.non_trip_keywords) ? cfg.non_trip_keywords : DEFAULT_APP_SETTINGS.non_trip_keywords;
+    document.getElementById('set-nontrip-kws').value = kws.join(', ');
+    updateLogoPreview();
+}
+
+function updateLogoPreview() {
+    const url = document.getElementById('set-coop-logo').value.trim();
+    const img = document.getElementById('setLogoPreviewImg');
+    if (img) { img.style.opacity = '1'; img.src = url || DEFAULT_APP_SETTINGS.coop_logo_url; }
+}
+
+async function loadSystemSettings() {
+    try {
+        const cfg = await apiCall('getAppSettings', {});
+        populateSettingsForm(cfg || getAppSettingsLocal());
+    } catch (e) {
+        populateSettingsForm(getAppSettingsLocal());
+    }
+}
+
+function resetSettingsFormDefaults() {
+    populateSettingsForm(DEFAULT_APP_SETTINGS);
+    showToast('Defaults loaded — click Save Settings to apply.');
+}
+
+async function saveSystemSettings() {
+    const btn = document.getElementById('btnSaveSettings');
+    setButtonLoading(btn, true);
+    try {
+        const kws = document.getElementById('set-nontrip-kws').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+        const payload = {
+            coop_name: document.getElementById('set-coop-name').value.trim(),
+            coop_address: document.getElementById('set-coop-address').value.trim(),
+            coop_logo_url: document.getElementById('set-coop-logo').value.trim(),
+            sig_prepared_role: document.getElementById('set-sig-prep-role').value.trim(),
+            sig_checked_name: document.getElementById('set-sig-chk-name').value.trim(),
+            sig_checked_role: document.getElementById('set-sig-chk-role').value.trim(),
+            sig_approved_name: document.getElementById('set-sig-app-name').value.trim(),
+            sig_approved_role: document.getElementById('set-sig-app-role').value.trim(),
+            pms_km_interval: Math.max(500, Number(document.getElementById('set-pms-km').value) || 5000),
+            pms_day_interval: Math.max(15, Number(document.getElementById('set-pms-days').value) || 90),
+            session_ttl_hours: Math.max(1, Math.min(24, Number(document.getElementById('set-session-ttl').value) || 8)),
+            non_trip_keywords: kws.length ? kws : [...DEFAULT_APP_SETTINGS.non_trip_keywords]
+        };
+        const res = await apiCall('saveAppSettings', { data: payload });
+        if (res && res.success) {
+            showToast('✅ System settings saved & synced!');
+            await Promise.allSettled([loadAuditLogs(), loadDbStats()]);
+        } else {
+            showAlert(res?.message || 'Failed to save settings.');
+        }
+    } catch (e) {
+        showAlert('Error saving settings: ' + (e.message || e));
+    } finally {
+        setButtonLoading(btn, false);
+    }
+}
+
+function triggerCsvDownload(filename, csvBody) {
+    const blob = new Blob(["\uFEFF" + csvBody], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+async function downloadFullJsonBackup() {
+    const btn = document.getElementById('btnFullJsonBackup');
+    const heroBtn = document.getElementById('btnHeroBackup');
+    if (btn) setButtonLoading(btn, true);
+    if (heroBtn) heroBtn.disabled = true;
+    try {
+        const backup = await apiCall('exportFullBackup', {});
+        const ymd = new Date().toLocaleDateString('en-CA');
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ITC_Supabase_Backup_${ymd}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`✅ Backup downloaded (${backup.counts.remittances} remittances).`);
+        loadAuditLogs();
+    } catch (e) {
+        showAlert('Backup failed: ' + (e.message || e));
+    } finally {
+        if (btn) setButtonLoading(btn, false);
+        if (heroBtn) heroBtn.disabled = false;
+    }
+}
+
+async function exportTableCsv(table) {
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const ymd = new Date().toLocaleDateString('en-CA');
+    try {
+        if (table === 'remittances') {
+            const rows = (await SimpleDB.get('cachedSummary')) || [];
+            if (!rows.length) return showAlert('No cached remittances found. Run Force Re-Sync first.');
+            const headers = ['ID', 'Timestamp', 'Date Rec', 'Plate', 'OR No.', 'Trip Slip', 'Driver', 'Route', 'Remark', 'Gross', 'Disc', 'Terminal', 'Fuel', 'Meals', 'Repair', 'Others Exp', 'Sub Total', 'Pakyaw', 'Mgt Fee', 'CBU', 'Tire', 'Loan', 'Others', 'Total Net', 'Encoder', 'ODO'];
+            const lines = [headers.map(esc).join(',')];
+            rows.forEach(r => lines.push(r.slice(0, 26).map(esc).join(',')));
+            triggerCsvDownload(`ITC_Remittances_${ymd}.csv`, lines.join('\r\n'));
+        } else if (table === 'vehicles') {
+            const res = await apiCall('getVehicles', {});
+            const rows = res?.rows || [];
+            const lines = [['ID', 'Plate', 'Driver', 'Type', 'Date Added'].map(esc).join(',')];
+            rows.forEach(r => lines.push(r.map(esc).join(',')));
+            triggerCsvDownload(`ITC_Vehicles_${ymd}.csv`, lines.join('\r\n'));
+        } else if (table === 'staff') {
+            const res = await apiCall('getStaffProfiles', {});
+            const rows = res?.rows || [];
+            const headers = ['ID', 'First Name', 'Middle Name', 'Last Name', 'Suffix', 'Position', 'Contact', 'Province/City', 'Barangay', 'Date Hired', 'License', 'SSS', 'Pag-IBIG', 'PhilHealth', 'TIN'];
+            const lines = [headers.map(esc).join(',')];
+            rows.forEach(s => lines.push([s.id, s.firstName, s.middleName, s.lastName, s.suffix, s.position, s.contact, s.provCity, s.brgy, s.dateHired, s.license, s.sss, s.pagibig, s.philhealth, s.tin].map(esc).join(',')));
+            triggerCsvDownload(`ITC_Staff_${ymd}.csv`, lines.join('\r\n'));
+        } else if (table === 'maintenance') {
+            const res = await apiCall('getMaintenance', {});
+            const rows = res?.rows || [];
+            const headers = ['ID', 'Date', 'Plate', 'ODO', 'Type', 'Parts Replaced', 'Cost', 'OR No.', 'Remarks', 'Encoder'];
+            const lines = [headers.map(esc).join(',')];
+            rows.forEach(m => lines.push([m.id, m.date, m.plate, m.odo, m.type, m.replaced, m.cost, m.orNo, m.remarks, m.encoder].map(esc).join(',')));
+            triggerCsvDownload(`ITC_Maintenance_${ymd}.csv`, lines.join('\r\n'));
+        }
+        showToast(`✅ Exported ${table} CSV.`);
+    } catch (e) {
+        showAlert('CSV export error: ' + (e.message || e));
+    }
+}
+
+async function forceFullResync() {
+    showToast('🔄 Pulling fresh copy from Supabase...');
+    await prefetchAllData(true);
+    await refreshAllAdminData();
+}
+
+function confirmResetLocalCache() {
+    const qLen = (offlineQueue || []).length;
+    const msg = qLen > 0
+        ? `Clear local browser cache and re-sync from Supabase?\n\n(${qLen} pending offline item(s) in your sync queue will be preserved.)`
+        : 'Clear local IndexedDB cache and download a fresh copy from Supabase?';
+    showConfirm(msg, async () => {
+        await SimpleDB.clearCacheOnly();
+        localStorage.removeItem('itc_app_settings');
+        showToast('🧹 Local cache cleared. Re-syncing...');
+        await prefetchAllData(true);
+        await refreshAllAdminData();
+    });
+}
+
+async function runDataHealthCheck() {
+    const btn = document.getElementById('btnRunHealthCheck');
+    const out = document.getElementById('healthCheckResults');
+    const mode = document.getElementById('healthSourceMode').value;
+    setButtonLoading(btn, true);
+    try {
+        let remitRows = [], vehRows = [], maintRows = [];
+        if (mode === 'live') {
+            const bk = await apiCall('exportFullBackup', {});
+            remitRows = (bk.data.remittances || []).map(mapRemitDbToArray);
+            vehRows = (bk.data.vehicles || []).map(r => [r.id, r.plate, r.driver, r.type, r.date_added]);
+            maintRows = (bk.data.maintenance || []).map(mapMaintDbToObj);
+        } else {
+            remitRows = (await SimpleDB.get('cachedSummary')) || [];
+            vehRows = (await SimpleDB.get('cachedVehicles')) || [];
+            maintRows = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
+        }
+
+        const regPlates = new Set(vehRows.map(v => String(v[1] || '').trim().toUpperCase()).filter(Boolean));
+        const slipMap = new Map();
+        const dupSlips = [];
+        remitRows.forEach(r => {
+            const raw = String(r[COL.TRIPSLIP] || '').trim();
+            if (!raw || isNonTripSlipText(raw)) return;
+            const key = raw.toLowerCase();
+            if (!slipMap.has(key)) slipMap.set(key, []);
+            slipMap.get(key).push(r);
+        });
+        slipMap.forEach(arr => {
+            if (arr.length > 1) dupSlips.push({ slip: arr[0][COL.TRIPSLIP], count: arr.length, plates: Array.from(new Set(arr.map(x => x[COL.PLATE] || '—'))).join(', ') });
+        });
+
+        const unregRemit = {};
+        remitRows.forEach(r => {
+            const p = String(r[COL.PLATE] || '').trim();
+            if (!p || isNonTripSlipText(r[COL.TRIPSLIP])) return;
+            if (!regPlates.has(p.toUpperCase())) unregRemit[p] = (unregRemit[p] || 0) + 1;
+        });
+        maintRows.forEach(m => {
+            const p = String(m.plate || '').trim();
+            if (p && !regPlates.has(p.toUpperCase())) unregRemit[p + ' (Maint)'] = (unregRemit[p + ' (Maint)'] || 0) + 1;
+        });
+        const unregList = Object.entries(unregRemit);
+
+        const missingFields = [];
+        remitRows.forEach(r => {
+            if (isNonTripSlipText(r[COL.TRIPSLIP])) return;
+            const misses = [];
+            if (!r[COL.DATEREC]) misses.push('Date');
+            if (!String(r[COL.PLATE] || '').trim()) misses.push('Plate');
+            if (!String(r[COL.DRIVER] || '').trim()) misses.push('Driver');
+            if (misses.length) missingFields.push({ slip: r[COL.TRIPSLIP] || r[COL.ID], plate: r[COL.PLATE] || '—', missing: misses.join(', ') });
+        });
+
+        const odoTimeline = {};
+        const pushOdo = (plate, dateStr, odoVal, src) => {
+            const pKey = String(plate || '').trim().toUpperCase();
+            const odo = Number(odoVal) || 0;
+            if (!pKey || odo <= 0 || !dateStr) return;
+            if (!odoTimeline[pKey]) odoTimeline[pKey] = [];
+            odoTimeline[pKey].push({ plate: String(plate).trim(), date: String(dateStr).slice(0, 10), odo, src });
+        };
+        remitRows.forEach(r => pushOdo(r[COL.PLATE], r[COL.DATEREC], r[COL.ODO], 'Remit'));
+        maintRows.forEach(m => pushOdo(m.plate, m.date, m.odo, 'Maint'));
+
+        const odoDrops = [];
+        Object.values(odoTimeline).forEach(entries => {
+            entries.sort((a, b) => a.date.localeCompare(b.date));
+            let prev = entries[0];
+            for (let i = 1; i < entries.length; i++) {
+                const cur = entries[i];
+                if (cur.date > prev.date && cur.odo < prev.odo) {
+                    odoDrops.push({ plate: cur.plate, prev: `${prev.odo.toLocaleString()} (${prev.date})`, cur: `${cur.odo.toLocaleString()} (${cur.date})` });
+                } else if (cur.odo > prev.odo) {
+                    prev = cur;
+                }
+            }
+        });
+
+        const negTrips = remitRows.filter(r => String(r[COL.TRIPSLIP] || '').trim() !== '' && !isNonTripSlipText(r[COL.TRIPSLIP]) && Number(r[COL.TOTALNET] || 0) <= 0);
+
+        const renderSection = (title, items, rowHtmlFn, emptyMsg) => `
+            <div class="health-issue-box">
+                <div class="d-flex justify-content-between align-items-center">
+                    <strong class="text-light">${sanitizeHTML(title)}</strong>
+                    <span class="badge ${items.length ? 'bg-warning text-dark' : 'bg-success'}">${items.length} issue(s)</span>
+                </div>
+                ${items.length ? `<div class="mt-2 small" style="max-height:130px;overflow:auto;"><ul class="mb-0 ps-3">${items.slice(0, 30).map(rowHtmlFn).join('')}${items.length > 30 ? `<li class="text-secondary">...and ${items.length - 30} more</li>` : ''}</ul></div>`
+                : `<div class="small text-success mt-1">✔ ${sanitizeHTML(emptyMsg)}</div>`}
+            </div>`;
+
+        out.innerHTML =
+            `<div class="small text-secondary mb-2">Scanned <strong>${remitRows.length.toLocaleString()}</strong> remittances, <strong>${vehRows.length}</strong> vehicles &amp; <strong>${maintRows.length}</strong> maintenance records (${mode === 'live' ? 'Live Supabase' : 'Local Cache'}).</div>` +
+            renderSection('Duplicate Numeric Trip Slips', dupSlips, d => `<li>Slip <strong>${sanitizeHTML(d.slip)}</strong> appears <strong>${d.count}×</strong> (${sanitizeHTML(d.plates)})</li>`, 'No duplicate numeric trip slips found.') +
+            renderSection('Unregistered Plates', unregList, ([p, c]) => `<li><strong>${sanitizeHTML(p)}</strong> — ${c} record(s)</li>`, 'All plates match the vehicle registry.') +
+            renderSection('Missing Date / Plate / Driver (Regular Trips)', missingFields, m => `<li>Slip <strong>${sanitizeHTML(m.slip)}</strong> (${sanitizeHTML(m.plate)}) — missing: ${sanitizeHTML(m.missing)}</li>`, 'No missing required fields found.') +
+            renderSection('Suspicious Chronological ODO Drops', odoDrops, o => `<li><strong>${sanitizeHTML(o.plate)}</strong>: dropped from ${sanitizeHTML(o.prev)} → ${sanitizeHTML(o.cur)}</li>`, 'No ODO rollbacks detected.') +
+            renderSection('Zero or Negative Net on Regular Trips', negTrips, r => `<li>${sanitizeHTML(r[COL.DATEREC])} • <strong>${sanitizeHTML(r[COL.PLATE])}</strong> • Slip ${sanitizeHTML(r[COL.TRIPSLIP])}: ${fmtPeso(r[COL.TOTALNET])}</li>`, 'All regular trip remittances have positive net.');
+    } catch (e) {
+        out.innerHTML = `<div class="text-danger small">Health check failed: ${sanitizeHTML(e.message || e)}</div>`;
+    } finally {
+        setButtonLoading(btn, false);
+    }
+}
 
 initCorePage('admin', async () => {
-    await loadUsers();
-    await loadLoginHistory();
-    if (navigator.onLine) refreshAdminData();
+    wireSupabaseDashboardLinks();
+    setLogViewMode('login');
+    await Promise.allSettled([
+        loadUsers(), loadActiveSessions(), loadLoginHistory(),
+        loadAuditLogs(), loadSystemSettings(), loadDbStats()
+    ]);
 });
 </script>
 </body>
