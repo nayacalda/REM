@@ -98,7 +98,7 @@
                 <small class="text-secondary">Comprehensive fleet revenue, fuel efficiency, garage maintenance, route utilization &amp; driver performance</small>
             </div>
             <div class="d-flex flex-wrap gap-2 no-print">
-                <button class="btn btn-sm btn-outline-info fw-bold" onclick="loadReportData()">🔄 Refresh</button>
+                <button class="btn btn-sm btn-outline-info fw-bold" onclick="refreshReportData()">🔄 Refresh</button>
                 <button class="btn btn-sm btn-outline-success fw-bold" onclick="exportFleetReportCsv()">⬇️ Export CSV</button>
                 <button class="btn btn-sm btn-success fw-bold" onclick="printFleetReport()">🖨️ Print Official Report</button>
             </div>
@@ -150,14 +150,14 @@
             <div class="card report-kpi-card stat-card-income border-0 shadow-sm">
                 <div class="report-kpi-title" style="color:#86efac;">Operating Revenue</div>
                 <div id="reportTotalGross" class="report-kpi-value text-light">₱ 0.00</div>
-                <div id="momGross" class="report-kpi-sub"></div>
+                <div id="momGross" class="report-kpi-sub text-light"></div>
             </div>
         </div>
         <div class="col-6 col-lg-4 col-xl-2">
             <div class="card report-kpi-card stat-card-expense border-0 shadow-sm">
                 <div class="report-kpi-title" style="color:#fda4af;">Trip Expenses</div>
                 <div id="reportTotalExpenses" class="report-kpi-value text-light">₱ 0.00</div>
-                <div id="momExp" class="report-kpi-sub"></div>
+                <div id="momExp" class="report-kpi-sub text-light"></div>
             </div>
         </div>
         <div class="col-6 col-lg-4 col-xl-2">
@@ -171,7 +171,7 @@
             <div class="card report-kpi-card stat-card-net border-0 shadow-sm">
                 <div class="report-kpi-title" style="color:#7dd3fc;">Net Remittance</div>
                 <div id="reportTotalNet" class="report-kpi-value text-light">₱ 0.00</div>
-                <div id="momNet" class="report-kpi-sub"></div>
+                <div id="momNet" class="report-kpi-sub text-light"></div>
             </div>
         </div>
         <div class="col-6 col-lg-4 col-xl-2">
@@ -296,7 +296,7 @@
         <div class="card-header border-bottom border-secondary fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
                 <span class="text-info">Detailed Fleet Performance &amp; Cost Efficiency per Plate</span>
-                <small class="text-secondary d-block fw-normal">Combines Trip Revenue, Fuel Efficiency %, Garage Maintenance Spend, True Fleet Net &amp; PMS Status</small>
+                <small class="text-secondary d-block fw-normal">Combines Trip Revenue, Fuel Efficiency %, Garage Maintenance Spend, True Fleet Net &amp; PMS Status (Admin intervals)</small>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2 no-print">
                 <input id="plateTableSearch" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Search plate or driver..." style="width:170px;" oninput="filterPlateReportRows()"/>
@@ -341,8 +341,6 @@
 
 <script src="js/core.js"></script>
 <script>
-const ITC_LOGO_URL = 'https://i.imghippo.com/files/wqL8436kA.png';
-const ITC_ADDRESS = 'Pingag 2, Brgy. Matlang, Isabel, Leyte';
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const PMS_REGEX = /pms|change\s*oil|oil\s*(&|and)?\s*filter|engine\s*oil|preventive/i;
 
@@ -350,6 +348,50 @@ let currentReportRows = [];
 let currentMaintRowsPeriod = [];
 let lastReportSnapshot = null;
 let revenueChartInstance = null, expenseChartInstance = null, routeChartInstance = null, vehiclePerformanceChartInstance = null, fuelChartInstance = null;
+
+function escAttr(s) {
+    return sanitizeHTML(s).replace(/"/g, '&quot;');
+}
+
+function resolvePrintCfg() {
+    if (typeof getCoopPrintCfg === 'function') return getCoopPrintCfg();
+    return {
+        name: 'ISABEL TRANSPORT COOPERATIVE',
+        address: 'Pingag 2, Brgy. Matlang, Isabel, Leyte',
+        logo: 'https://i.imghippo.com/files/wqL8436kA.png',
+        prepRole: 'Encoder / Staff',
+        chkName: 'Marilyn M. Tabucanon',
+        chkRole: 'Treasurer',
+        appName: 'Abemelic P. Aguilar',
+        appRole: 'General Manager'
+    };
+}
+
+function parseLocalDateParts(rawDate) {
+    if (!rawDate) return null;
+    const s = String(rawDate).trim();
+    const ymdMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (ymdMatch) {
+        return {
+            year: Number(ymdMatch[1]),
+            month: Number(ymdMatch[2]),
+            day: Number(ymdMatch[3])
+        };
+    }
+    const dt = new Date(s);
+    if (isNaN(dt.getTime())) return null;
+    return {
+        year: dt.getFullYear(),
+        month: dt.getMonth() + 1,
+        day: dt.getDate()
+    };
+}
+
+function normalizeYmd(rawDate) {
+    const p = parseLocalDateParts(rawDate);
+    if (!p) return '';
+    return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+}
 
 function getTriToneReportPalette() {
     const isLight = document.documentElement.getAttribute('data-bs-theme') === 'light';
@@ -403,20 +445,24 @@ function populateReportPlateDropdown(vehicles) {
     const prev = sel.value;
     const plates = Array.from(new Set((vehicles || []).map(v => String(v[1] || '').trim()).filter(Boolean))).sort();
     sel.innerHTML = '<option value="">All Plates</option>' +
-        plates.map(p => `<option value="${sanitizeHTML(p)}">${sanitizeHTML(p)}</option>`).join('');
+        plates.map(p => `<option value="${escAttr(p)}">${sanitizeHTML(p)}</option>`).join('');
     if (plates.includes(prev)) sel.value = prev;
 }
 
 function computeUnitPmsStatus(lastPmsDate, lastPmsOdo, latestOdo) {
     if (!lastPmsDate && lastPmsOdo === 0) return { code: 'none', label: 'No Log', badge: '<span class="badge bg-secondary">No Log</span>' };
-    const kmInterval = Math.max(500, Number(localStorage.getItem('itc_pms_km')) || 5000);
-    const dayInterval = Math.max(15, Number(localStorage.getItem('itc_pms_days')) || 90);
+    const appCfg = (typeof getAppSettingsLocal === 'function') ? getAppSettingsLocal() : {};
+    const kmInterval = Math.max(500, Number(appCfg.pms_km_interval || localStorage.getItem('itc_pms_km')) || 5000);
+    const dayInterval = Math.max(15, Number(appCfg.pms_day_interval || localStorage.getItem('itc_pms_days')) || 90);
     const today = new Date(); today.setHours(0, 0, 0, 0);
 
     let daysElapsed = 0;
     if (lastPmsDate) {
-        const dObj = new Date(lastPmsDate + 'T00:00:00');
-        if (!isNaN(dObj.getTime())) daysElapsed = Math.max(0, Math.floor((today - dObj) / 86400000));
+        const parts = parseLocalDateParts(lastPmsDate);
+        if (parts) {
+            const dObj = new Date(parts.year, parts.month - 1, parts.day);
+            if (!isNaN(dObj.getTime())) daysElapsed = Math.max(0, Math.floor((today - dObj) / 86400000));
+        }
     }
     const kmSince = (lastPmsOdo > 0 && latestOdo > lastPmsOdo) ? (latestOdo - lastPmsOdo) : 0;
     const overdue = (lastPmsOdo > 0 && kmSince >= kmInterval) || (lastPmsDate && daysElapsed >= dayInterval);
@@ -425,6 +471,13 @@ function computeUnitPmsStatus(lastPmsDate, lastPmsOdo, latestOdo) {
     if (overdue) return { code: 'overdue', label: 'Overdue', badge: '<span class="eff-badge-bad">Overdue</span>' };
     if (soon) return { code: 'soon', label: 'Due Soon', badge: '<span class="eff-badge-warn">Due Soon</span>' };
     return { code: 'ok', label: 'OK', badge: '<span class="eff-badge-good">OK</span>' };
+}
+
+async function refreshReportData() {
+    if (typeof syncAppSettings === 'function') {
+        await syncAppSettings().catch(() => {});
+    }
+    await loadReportData();
 }
 
 async function loadReportData() {
@@ -440,12 +493,20 @@ async function loadReportData() {
     const maintAll = ((await SimpleDB.get('cachedMaintenance')) || []).map(normalizeMaintRow);
     populateReportPlateDropdown(vehicles);
 
-    // Include queued offline remittances so live reports stay up to date
-    const queuedRemits = offlineQueue.filter(q => q.action === 'saveRemittance').map((q, idx) => {
+    // Include queued offline remittances so live reports reflect pending entries
+    const queuedRemits = (offlineQueue || []).filter(q => q && q.action === 'saveRemittance' && q.data).map((q, idx) => {
         const r = q.data;
         return [`OFFLINE_${idx}`, new Date(q.time).toISOString(), r.dateRec, r.plate, r.orNo, r.tripSlip, r.driver, r.route, r.remark, r.gross, r.disc, r.terminal, r.fuel, r.meals, r.repair, r.othersexp, r.subTotal, r.pakyaw, r.mgtfee, r.cbu, r.tire, r.loan, r.others, r.totalNet, 'Queued', r.odo || ''];
     });
     const allSummary = [...queuedRemits, ...cachedSummary];
+
+    const srcTag = document.getElementById('reportSourceTag');
+    if (srcTag) {
+        const baseMode = navigator.onLine ? '(Live)' : '(Offline)';
+        srcTag.innerHTML = queuedRemits.length > 0
+            ? `${baseMode} <span class="badge bg-warning text-dark">+${queuedRemits.length} Pending</span>`
+            : baseMode;
+    }
 
     // Map vehicle registry & filter allowed plates
     const vehicleMeta = {};
@@ -474,8 +535,9 @@ async function loadReportData() {
         if (!meta) return;
         if (mn.odo > meta.allTimeMaxOdo) meta.allTimeMaxOdo = mn.odo;
         if (PMS_REGEX.test(`${mn.type} ${mn.replaced} ${mn.remarks}`)) {
-            if (!meta.lastPmsDate || mn.date > meta.lastPmsDate || (mn.date === meta.lastPmsDate && mn.odo > meta.lastPmsOdo)) {
-                meta.lastPmsDate = mn.date;
+            const normDate = normalizeYmd(mn.date);
+            if (!meta.lastPmsDate || normDate > meta.lastPmsDate || (normDate === meta.lastPmsDate && mn.odo > meta.lastPmsOdo)) {
+                meta.lastPmsDate = normDate;
                 meta.lastPmsOdo = mn.odo;
             }
         }
@@ -536,15 +598,17 @@ async function loadReportData() {
     };
 
     allSummary.forEach(r => {
-        const dt = new Date(r[dateColIdx]);
-        if (isNaN(dt.getTime())) return;
-        if (!matchesScopePlate(r[COL.PLATE])) return;
+        const parts = parseLocalDateParts(r[dateColIdx]);
+        if (!parts || !matchesScopePlate(r[COL.PLATE])) return;
 
-        const rowY = dt.getFullYear();
-        const rowM = dt.getMonth() + 1;
+        const rowY = parts.year;
+        const rowM = parts.month;
+        const rowD = parts.day;
 
         const ts = String(r[COL.TRIPSLIP] || '').trim().toUpperCase();
-        const isNonTrip = ts.includes('EXPENSE') || ts.includes('PAYMENT') || ts.includes('CASH IN') || ts.includes('CASH OUT') || ts.includes('SALARY');
+        const isNonTrip = (typeof isNonTripSlipText === 'function')
+            ? isNonTripSlipText(ts)
+            : (ts.includes('EXPENSE') || ts.includes('PAYMENT') || ts.includes('CASH IN') || ts.includes('CASH OUT') || ts.includes('SALARY'));
 
         const grossVal = Number(r[COL.GROSS] || 0);
         const pakyawVal = Number(r[COL.PAKYAW] || 0);
@@ -627,30 +691,25 @@ async function loadReportData() {
         }
 
         if (m === '' && rowY === y) {
-            const mx = dt.getMonth();
+            const mx = rowM - 1;
             mg[mx] += revVal;
             mn[mx] += netVal;
             me[mx] += expVal;
         } else if (rowY === y && rowM === Number(m)) {
-            const dy = dt.getDate();
-            if (!dg[dy]) dg[dy] = { gross: 0, net: 0, exp: 0 };
-            dg[dy].gross += revVal;
-            dg[dy].net += netVal;
-            dg[dy].exp += expVal;
+            if (!dg[rowD]) dg[rowD] = { gross: 0, net: 0, exp: 0 };
+            dg[rowD].gross += revVal;
+            dg[rowD].net += netVal;
+            dg[rowD].exp += expVal;
         }
     });
 
     // Aggregate Garage Maintenance for the selected period
     maintAll.forEach(mnRow => {
-        if (!mnRow.date) return;
-        const dt = new Date(mnRow.date + 'T00:00:00');
-        if (isNaN(dt.getTime())) return;
-        if (!matchesScopePlate(mnRow.plate)) return;
-
-        const mY = dt.getFullYear();
-        const mM = dt.getMonth() + 1;
-        const isCurrent = (m === '' && mY === y) || (m !== '' && mY === y && mM === Number(m));
-        if (!isCurrent) return;
+        const parts = parseLocalDateParts(mnRow.date);
+        if (!parts || !matchesScopePlate(mnRow.plate)) return;
+        const mY = parts.year;
+        const mM = parts.month;
+        if (!((m === '' && mY === y) || (m !== '' && mY === y && mM === Number(m)))) return;
 
         currentMaintRowsPeriod.push(mnRow);
         const cost = Number(mnRow.cost) || 0;
@@ -669,22 +728,18 @@ async function loadReportData() {
     });
 
     const gMoM = (c, p) => {
-        if (!p) return `<span class="text-light opacity-75">No prior data</span>`;
+        if (!p) return `<span class="opacity-75">No prior data</span>`;
         const pct = ((c - p) / p) * 100;
-        const arrow = pct >= 0 ? '↑' : '↓';
-        return `<span class="fw-bold">${arrow} ${Math.abs(pct).toFixed(1)}%</span> <span class="opacity-75">vs prev</span>`;
+        return `<span class="fw-bold">${pct >= 0 ? '↑' : '↓'} ${Math.abs(pct).toFixed(1)}%</span> <span class="opacity-75">vs prev</span>`;
     };
 
     // Update 6 KPI Cards
     document.getElementById('reportTotalGross').innerText = fmtPeso(tot.revenue);
     document.getElementById('momGross').innerHTML = gMoM(tot.revenue, prevTot.revenue);
-
     document.getElementById('reportTotalExpenses').innerText = fmtPeso(tot.totalExpenses);
     document.getElementById('momExp').innerHTML = gMoM(tot.totalExpenses, prevTot.totalExpenses);
-
     document.getElementById('reportGarageMaint').innerText = fmtPeso(tot.garageMaint);
     document.getElementById('reportMaintSub').innerText = `${tot.garageMaintCount} service log(s)`;
-
     document.getElementById('reportTotalNet').innerText = fmtPeso(tot.totalNet);
     document.getElementById('momNet').innerHTML = gMoM(tot.totalNet, prevTot.totalNet);
 
@@ -694,7 +749,6 @@ async function loadReportData() {
     document.getElementById('reportTrueNet').innerText = fmtPeso(trueFleetNet);
     document.getElementById('reportMarginFuelSub').innerText = `Margin: ${netMargin.toFixed(1)}% • Fuel: ${fuelRatio.toFixed(1)}%`;
 
-    // Estimate distance covered across plates
     let totalEstKm = 0;
     Object.values(ps).forEach(st => {
         const span = (st.minOdo > 0 && st.maxOdo > st.minOdo) ? (st.maxOdo - st.minOdo) : 0;
@@ -712,7 +766,7 @@ async function loadReportData() {
     document.getElementById('dedOthers').innerText = fmtPeso(tot.others);
     document.getElementById('dedTotal').innerText = fmtPeso(totalDedFunds);
 
-    // Destroy old charts
+    // Destroy old charts before redrawing
     [revenueChartInstance, expenseChartInstance, routeChartInstance, vehiclePerformanceChartInstance, fuelChartInstance].forEach(ch => { if (ch) ch.destroy(); });
     const pal = getTriToneReportPalette();
 
@@ -843,7 +897,7 @@ async function loadReportData() {
         const feText = s.totalIncome > 0 ? `${s.fe.toFixed(1)}%` : '—';
         const searchBlob = `${s.plate} ${s.driver} ${s.type}`.toLowerCase();
 
-        vb.innerHTML += `<tr data-search="${sanitizeHTML(searchBlob)}">
+        vb.innerHTML += `<tr data-search="${escAttr(searchBlob)}">
             <td class="fw-bold">${sanitizeHTML(s.plate)}</td>
             <td><span class="badge bg-info text-dark">${sanitizeHTML(s.type)}</span></td>
             <td>${sanitizeHTML(s.driver || '—')}</td>
@@ -861,8 +915,8 @@ async function loadReportData() {
         </tr>`;
     });
 
-    if (plateRows.length === 0) {
-        vb.innerHTML = '<tr><td colspan="14" class="text-center text-secondary py-4">No registered vehicles match the selected filter.</td></tr>';
+    if (!plateRows.length) {
+        vb.innerHTML = '<tr><td colspan="14" class="text-center text-secondary py-4" data-empty="1">No registered vehicles match the selected filter.</td></tr>';
     }
 
     const fleetAvgFuelPct = (sumGross + sumPakyaw) > 0 ? ((sumFuel / (sumGross + sumPakyaw)) * 100).toFixed(1) + '%' : '—';
@@ -937,7 +991,8 @@ async function loadReportData() {
         totalUnits: allowedPlates.size,
         plateRows,
         drvArr,
-        routeEntries
+        routeEntries,
+        totals: { sumTrips, sumKm, sumGross, sumPakyaw, sumFuel, sumMaint, sumNet, sumTrueNet, fleetAvgFuelPct }
     };
 
     filterPlateReportRows();
@@ -946,6 +1001,7 @@ async function loadReportData() {
 function filterPlateReportRows() {
     const q = (document.getElementById('plateTableSearch')?.value || '').toLowerCase().trim();
     document.querySelectorAll('#vehicleReportTableBody tr').forEach(tr => {
+        if (tr.hasAttribute('data-empty')) return;
         const hay = tr.getAttribute('data-search') || '';
         tr.style.display = (!q || hay.includes(q)) ? '' : 'none';
     });
@@ -981,21 +1037,38 @@ function showExpenseBreakdown(i) {
     (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
 }
 
+function captureChartWithBg(canvas) {
+    const isLight = document.documentElement.getAttribute('data-bs-theme') === 'light';
+    const tmp = document.createElement('canvas');
+    tmp.width = canvas.width;
+    tmp.height = canvas.height;
+    const ctx = tmp.getContext('2d');
+    ctx.fillStyle = isLight ? '#ffffff' : '#172536';
+    ctx.fillRect(0, 0, tmp.width, tmp.height);
+    ctx.drawImage(canvas, 0, 0);
+    return tmp.toDataURL('image/png', 1.0);
+}
+
 function printSingleChart(canvasId, title) {
     const canvas = document.getElementById(canvasId);
     if (!canvas || !lastReportSnapshot) return;
-    const dataUrl = canvas.toDataURL('image/png', 1.0);
+    const cfg = resolvePrintCfg();
     const snap = lastReportSnapshot;
+    const dataUrl = captureChartWithBg(canvas);
     const w = window.open('', '_blank');
+    if (!w) {
+        showAlert("Popup blocked! Please allow popups for this site to print.");
+        return;
+    }
     w.document.write(`<html><head><title>${sanitizeHTML(title)}</title><style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; color: #111; background: #fff; }
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; color: #111; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         h2 { margin: 0; font-size: 16px; }
         p { margin: 3px 0 14px; font-size: 11px; color: #475569; }
         img { max-width: 100%; max-height: 75vh; border: 1px solid #cbd5e1; padding: 8px; border-radius: 6px; }
     </style></head><body>
-        <h2>ISABEL TRANSPORT COOPERATIVE — ${sanitizeHTML(title)}</h2>
-        <p>${sanitizeHTML(ITC_ADDRESS)} | Period: ${sanitizeHTML(snap.periodLabel)} (${sanitizeHTML(snap.fleetTypeLabel)})</p>
-        <img src="${dataUrl}"/>
+        <h2>${sanitizeHTML(cfg.name)} — ${sanitizeHTML(title)}</h2>
+        <p>${sanitizeHTML(cfg.address)} | Period: ${sanitizeHTML(snap.periodLabel)} (${sanitizeHTML(snap.fleetTypeLabel)})</p>
+        <img src="${dataUrl}" alt="${escAttr(title)}"/>
     </body></html>`);
     w.document.close();
     setTimeout(() => { w.focus(); w.print(); }, 300);
@@ -1007,12 +1080,13 @@ function exportFleetReportCsv() {
         return;
     }
     const snap = lastReportSnapshot;
+    const cfg = resolvePrintCfg();
     const preparedBy = (currentUser && (currentUser.fullName || currentUser.username)) || 'Staff';
     const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
     const lines = [
-        esc("ISABEL TRANSPORT COOPERATIVE — FLEET MANAGEMENT STATISTIC REPORT"),
-        [esc("Address"), esc(ITC_ADDRESS)].join(","),
+        esc(`${cfg.name} — FLEET MANAGEMENT STATISTIC REPORT`),
+        [esc("Address"), esc(cfg.address)].join(","),
         [esc("Period Covered"), esc(`${snap.periodLabel} (${snap.dateBasisLabel})`), esc("Fleet Scope"), esc(`${snap.fleetTypeLabel} | ${snap.plateFilter}`)].join(","),
         [esc("Prepared By"), esc(preparedBy), esc("Generated On"), esc(new Date().toLocaleString())].join(","),
         ""
@@ -1050,6 +1124,8 @@ function printFleetReport() {
         return;
     }
     const snap = lastReportSnapshot;
+    const cfg = resolvePrintCfg();
+    const t = snap.totals;
     const preparedBy = (currentUser && (currentUser.fullName || currentUser.username)) || 'Staff';
     const printedOn = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -1066,15 +1142,33 @@ function printFleetReport() {
         <td class="text-end">${s.maintCost.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
         <td class="text-end" style="font-weight:bold;">${s.net.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
         <td class="text-end" style="font-weight:bold;">${s.trueNet.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${s.trips > 0 ? (s.net / s.trips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
         <td class="text-center">${sanitizeHTML(s.pms.label)}</td>
     </tr>`).join('');
 
-    const footerHtml = document.getElementById('vehicleReportTableFooter').innerHTML;
+    const footerHtml = `<tr>
+        <td colspan="3">FLEET TOTAL (${snap.plateRows.length} Units)</td>
+        <td class="text-end">${t.sumTrips}</td>
+        <td class="text-end">${t.sumKm > 0 ? t.sumKm.toLocaleString() : '—'}</td>
+        <td class="text-end">${t.sumGross.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${t.sumPakyaw.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${t.sumFuel.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${t.fleetAvgFuelPct}</td>
+        <td class="text-end">${t.sumMaint.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${t.sumNet.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${t.sumTrueNet.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        <td class="text-end">${t.sumTrips > 0 ? (t.sumNet / t.sumTrips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
+        <td class="text-center">—</td>
+    </tr>`;
 
     const w = window.open('', '_blank');
-    w.document.write(`<html><head><title>ITC Fleet Statistics — ${sanitizeHTML(snap.periodLabel)}</title><style>
+    if (!w) {
+        showAlert("Popup blocked! Please allow popups for this site to print.");
+        return;
+    }
+    w.document.write(`<html><head><title>${sanitizeHTML(cfg.name)} — Fleet Statistics (${sanitizeHTML(snap.periodLabel)})</title><style>
         @page { size: 13in 8.5in; margin: 8mm; }
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5px; color: #111; background: #fff; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 9.2px; color: #111; background: #fff; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .coop-letterhead { display: flex; align-items: center; justify-content: center; gap: 14px; border-bottom: 2px solid #0369a1; padding-bottom: 8px; margin-bottom: 8px; }
         .coop-letterhead img { height: 54px; width: auto; object-fit: contain; }
         .coop-letterhead-text { text-align: center; }
@@ -1091,7 +1185,7 @@ function printFleetReport() {
         .kpi-net { background: #f0f9ff; border-color: #7dd3fc; } .kpi-net .val { color: #075985; }
         table { width: 100%; border-collapse: collapse; }
         thead { display: table-header-group; }
-        th, td { border: 1px solid #64748b; padding: 3.5px 5px; white-space: nowrap; font-size: 9px; }
+        th, td { border: 1px solid #64748b; padding: 3px 4px; white-space: nowrap; font-size: 8.6px; }
         th { background: #e2effa; color: #0f172a; font-weight: bold; text-transform: uppercase; }
         tfoot td { background: #e2effa; font-weight: bold; border-top: 2px solid #0369a1; }
         .text-end { text-align: right; }
@@ -1102,10 +1196,10 @@ function printFleetReport() {
         .sig-role { font-size: 9px; color: #475569; }
     </style></head><body>
         <div class="coop-letterhead">
-            <img src="${ITC_LOGO_URL}" alt="ITC Logo" onerror="this.style.display='none'"/>
+            <img src="${escAttr(cfg.logo)}" alt="Logo" onerror="this.style.display='none'"/>
             <div class="coop-letterhead-text">
-                <h2>ISABEL TRANSPORT COOPERATIVE</h2>
-                <div class="addr">${sanitizeHTML(ITC_ADDRESS)}</div>
+                <h2>${sanitizeHTML(cfg.name)}</h2>
+                <div class="addr">${sanitizeHTML(cfg.address)}</div>
                 <div class="report-title">Fleet Management Financial &amp; Operational Statistic Report — ${sanitizeHTML(snap.periodLabel)}</div>
             </div>
         </div>
@@ -1128,15 +1222,16 @@ function printFleetReport() {
             <thead><tr>
                 <th>Plate No.</th><th>Type</th><th>Driver</th><th class="text-end">Trips</th><th class="text-end">Est. Km</th>
                 <th class="text-end">Gross</th><th class="text-end">Pakyaw</th><th class="text-end">Fuel Cost</th><th class="text-end">Fuel %</th>
-                <th class="text-end">Garage Maint.</th><th class="text-end">Net Remit</th><th class="text-end">True Fleet Net</th><th class="text-center">PMS</th>
+                <th class="text-end">Garage Maint.</th><th class="text-end">Net Remit</th><th class="text-end">True Fleet Net</th>
+                <th class="text-end">Avg Net/Trip</th><th class="text-center">PMS</th>
             </tr></thead>
             <tbody>${tableRowsHtml}</tbody>
             <tfoot>${footerHtml}</tfoot>
         </table>
         <div class="signatories">
-            <div class="sig-block"><div style="text-align:left;">Prepared by:</div><div class="sig-line">${sanitizeHTML(preparedBy)}</div><div class="sig-role">Encoder / Liaison Officer</div></div>
-            <div class="sig-block"><div style="text-align:left;">Checked / Verified by:</div><div class="sig-line">Marilyn M. Tabucanon</div><div class="sig-role">Treasurer</div></div>
-            <div class="sig-block"><div style="text-align:left;">Approved by:</div><div class="sig-line">Abemelic P. Aguilar</div><div class="sig-role">General Manager</div></div>
+            <div class="sig-block"><div style="text-align:left;">Prepared by:</div><div class="sig-line">${sanitizeHTML(preparedBy)}</div><div class="sig-role">${sanitizeHTML(cfg.prepRole)}</div></div>
+            <div class="sig-block"><div style="text-align:left;">Checked / Verified by:</div><div class="sig-line">${sanitizeHTML(cfg.chkName)}</div><div class="sig-role">${sanitizeHTML(cfg.chkRole)}</div></div>
+            <div class="sig-block"><div style="text-align:left;">Approved by:</div><div class="sig-line">${sanitizeHTML(cfg.appName)}</div><div class="sig-role">${sanitizeHTML(cfg.appRole)}</div></div>
         </div>
     </body></html>`);
     w.document.close();
@@ -1149,6 +1244,9 @@ window.onThemeChanged = loadReportData;
 initCorePage('reports', () => {
     initReportYearFilter();
     loadReportData();
+    if (typeof syncAppSettings === 'function') {
+        syncAppSettings().then(() => loadReportData()).catch(() => {});
+    }
 });
 </script>
 </body>
