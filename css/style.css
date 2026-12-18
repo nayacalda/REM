@@ -1,6 +1,7 @@
 /* ============================================================================
  * Isabel Transport Cooperative — Eye-Care Tri-Tone Theme (css/style.css)
  * Balanced Light Blue, Light Green & Light Red (Dark + Light Modes)
+ * Includes 1280 x 1024 (5:4) & Compact Desktop Auto-Adjustment Rules
  * ============================================================================ */
 
 :root {
@@ -154,6 +155,8 @@ body {
 /* --- HERO BANNERS (ALL PAGES) --- */
 .dash-hero,
 .summary-hero,
+.trip-hero,
+.report-hero,
 .staff-hero,
 .fleet-hero,
 .maint-hero {
@@ -165,6 +168,8 @@ body {
 }
 .dash-hero::after,
 .summary-hero::after,
+.trip-hero::after,
+.report-hero::after,
 .staff-hero::after,
 .fleet-hero::after,
 .maint-hero::after {
@@ -560,6 +565,8 @@ body {
 /* Light Mode Hero & Cards */
 [data-bs-theme="light"] .dash-hero,
 [data-bs-theme="light"] .summary-hero,
+[data-bs-theme="light"] .trip-hero,
+[data-bs-theme="light"] .report-hero,
 [data-bs-theme="light"] .staff-hero,
 [data-bs-theme="light"] .fleet-hero,
 [data-bs-theme="light"] .maint-hero {
@@ -600,7 +607,13 @@ body {
 [data-bs-theme="light"] .stat-card-income h3,
 [data-bs-theme="light"] .stat-card-income small,
 [data-bs-theme="light"] .stat-card-income .summary-kpi-label,
-[data-bs-theme="light"] .stat-card-income .summary-kpi-val { color: #065f46 !important; }
+[data-bs-theme="light"] .stat-card-income .summary-kpi-val,
+[data-bs-theme="light"] .stat-card-income .trip-kpi-label,
+[data-bs-theme="light"] .stat-card-income .trip-kpi-val,
+[data-bs-theme="light"] .stat-card-income .trip-kpi-sub,
+[data-bs-theme="light"] .stat-card-income .report-kpi-title,
+[data-bs-theme="light"] .stat-card-income .report-kpi-value,
+[data-bs-theme="light"] .stat-card-income .report-kpi-sub { color: #065f46 !important; }
 
 [data-bs-theme="light"] .stat-card-net {
     background: linear-gradient(135deg, #f0f9ff 0%, #dbeafe 100%) !important;
@@ -611,7 +624,13 @@ body {
 [data-bs-theme="light"] .stat-card-net h3,
 [data-bs-theme="light"] .stat-card-net small,
 [data-bs-theme="light"] .stat-card-net .summary-kpi-label,
-[data-bs-theme="light"] .stat-card-net .summary-kpi-val { color: #075985 !important; }
+[data-bs-theme="light"] .stat-card-net .summary-kpi-val,
+[data-bs-theme="light"] .stat-card-net .trip-kpi-label,
+[data-bs-theme="light"] .stat-card-net .trip-kpi-val,
+[data-bs-theme="light"] .stat-card-net .trip-kpi-sub,
+[data-bs-theme="light"] .stat-card-net .report-kpi-title,
+[data-bs-theme="light"] .stat-card-net .report-kpi-value,
+[data-bs-theme="light"] .stat-card-net .report-kpi-sub { color: #075985 !important; }
 
 [data-bs-theme="light"] .stat-card-expense {
     background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
@@ -622,7 +641,13 @@ body {
 [data-bs-theme="light"] .stat-card-expense h3,
 [data-bs-theme="light"] .stat-card-expense small,
 [data-bs-theme="light"] .stat-card-expense .summary-kpi-label,
-[data-bs-theme="light"] .stat-card-expense .summary-kpi-val { color: #9f1239 !important; }
+[data-bs-theme="light"] .stat-card-expense .summary-kpi-val,
+[data-bs-theme="light"] .stat-card-expense .trip-kpi-label,
+[data-bs-theme="light"] .stat-card-expense .trip-kpi-val,
+[data-bs-theme="light"] .stat-card-expense .trip-kpi-sub,
+[data-bs-theme="light"] .stat-card-expense .report-kpi-title,
+[data-bs-theme="light"] .stat-card-expense .report-kpi-value,
+[data-bs-theme="light"] .stat-card-expense .report-kpi-sub { color: #9f1239 !important; }
 
 [data-bs-theme="light"] .stat-card-margin {
     background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 52%, #ffe4e6 100%) !important;
@@ -634,7 +659,13 @@ body {
 [data-bs-theme="light"] .stat-card-margin h5,
 [data-bs-theme="light"] .stat-card-margin small,
 [data-bs-theme="light"] .stat-card-margin .summary-kpi-label,
-[data-bs-theme="light"] .stat-card-margin .summary-kpi-val { color: #1e293b !important; }
+[data-bs-theme="light"] .stat-card-margin .summary-kpi-val,
+[data-bs-theme="light"] .stat-card-margin .trip-kpi-label,
+[data-bs-theme="light"] .stat-card-margin .trip-kpi-val,
+[data-bs-theme="light"] .stat-card-margin .trip-kpi-sub,
+[data-bs-theme="light"] .stat-card-margin .report-kpi-title,
+[data-bs-theme="light"] .stat-card-margin .report-kpi-value,
+[data-bs-theme="light"] .stat-card-margin .report-kpi-sub { color: #1e293b !important; }
 
 /* Light Mode Tables, Sticky Headers & High-Contrast Column Titles */
 [data-bs-theme="light"] .table-dark {
@@ -749,3 +780,252 @@ body {
 
 [data-bs-theme="light"] .staff-group-header td { background-color: #e0f2fe !important; color: #0369a1 !important; border-bottom: 2px solid #34d399 !important; }
 [data-bs-theme="light"] .group-row { background-color: #e8f2fa !important; color: #0f172a; }
+
+/* ============================================================================
+ * 1280 x 1024 (5:4 SXGA) & Compact Desktop Auto-Adjustment Rules
+ * Applies cleanly across all 10 pages without affecting print or mobile.
+ * ============================================================================ */
+
+@media screen and (min-width: 992px) and (max-width: 1366px) {
+    /* 1. Single-Row Compact Navbar (Prevents 2-line wrapping at 1280px) */
+    body {
+        padding-top: 56px;
+    }
+    .navbar {
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+        min-height: 48px;
+    }
+    .navbar .container-fluid {
+        padding-left: 10px;
+        padding-right: 10px;
+        flex-wrap: nowrap;
+        gap: 4px;
+    }
+    .navbar-brand {
+        font-size: 0.88rem;
+        padding: 4px 6px;
+        margin-left: 0.35rem !important;
+        white-space: nowrap;
+    }
+    .nav-btn {
+        font-size: 0.78rem;
+        padding: 6px 7px;
+        white-space: nowrap;
+    }
+    .user-badge {
+        font-size: 0.74rem;
+        padding: 3px 8px;
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    /* Show glowing Online/Offline dot only (saves horizontal space for nav links) */
+    #connectionStatus {
+        font-size: 0 !important;
+        margin-left: 0.4rem !important;
+        line-height: 1;
+    }
+    #connectionStatus .status-ind {
+        margin-right: 0;
+        width: 9px;
+        height: 9px;
+        vertical-align: middle;
+    }
+    #navSyncContainer {
+        margin-left: 0.4rem !important;
+        margin-right: 0.25rem !important;
+    }
+    #navSyncContainer .progress {
+        width: 64px !important;
+    }
+    #navSyncText {
+        font-size: 0.68rem !important;
+        margin-right: 0.3rem !important;
+    }
+    #themeToggleBtn {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 13px !important;
+        margin-left: 0.45rem !important;
+    }
+
+    /* 2. Tighter Global Page & Card Spacing */
+    .container-fluid.page-content {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    .card-body {
+        padding: 0.68rem 0.8rem;
+    }
+    .card-header {
+        padding: 0.45rem 0.8rem;
+        font-size: 0.88rem;
+    }
+    .dash-hero,
+    .summary-hero,
+    .trip-hero,
+    .report-hero,
+    .staff-hero,
+    .fleet-hero,
+    .maint-hero {
+        padding: 0.7rem 0.95rem !important;
+        margin-bottom: 0.65rem !important;
+    }
+    .dash-hero h4,
+    .summary-hero h4,
+    .trip-hero h4,
+    .report-hero h4,
+    .staff-hero h4,
+    .fleet-hero h4,
+    .maint-hero h4 {
+        font-size: 1.12rem;
+    }
+
+    /* 3. Compact General Tables */
+    .table-sm th,
+    .table-sm td {
+        font-size: 11.5px;
+        padding: 4px 6px;
+    }
+
+    /* 4. Summary Page — Fit More Financial Columns Horizontally */
+    body #summaryPage .summary-kpi-tile {
+        padding: 7px 10px;
+    }
+    body #summaryPage .summary-kpi-val {
+        font-size: 1.02rem;
+    }
+    body #summaryPage .summary-cat-tabs {
+        gap: 4px;
+        padding-bottom: 7px;
+        margin-bottom: 8px;
+    }
+    body #summaryPage .summary-tab-btn {
+        padding: 4px 10px;
+        font-size: 0.76rem;
+        gap: 4px;
+    }
+    body #summaryTable th,
+    body #summaryTable td {
+        font-size: 11px !important;
+        padding: 3px 5px !important;
+    }
+    body #summaryTable td:nth-child(6),
+    body #summaryTable td:nth-child(7),
+    body #summaryTable td:nth-child(8) {
+        min-width: 90px;
+        max-width: 150px;
+    }
+
+    /* 5. Trip Report — Fit Full 31-Day Matrix + Routes on 1280px */
+    body #tripPage .trip-kpi-tile {
+        padding: 7px 10px;
+    }
+    body #tripPage .trip-kpi-val {
+        font-size: 1.02rem;
+    }
+    body #tripPage .trip-table th,
+    body #tripPage .trip-table td {
+        min-width: 24px !important;
+        padding: 3px 1px !important;
+        font-size: 10.5px !important;
+    }
+    body #tripPage .trip-day-dow {
+        font-size: 8.5px !important;
+    }
+    body #tripPage .trip-col-plate {
+        min-width: 82px !important;
+        max-width: 96px;
+        padding-left: 5px !important;
+        font-size: 10.5px !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    body #tripPage .trip-route-col {
+        min-width: 44px !important;
+        font-size: 10px !important;
+    }
+
+    /* 6. Statistic Report — Reflow 6 Cramped KPI Cards into Crisp 3x2 Grid */
+    body #reportsPage .col-xl-2 {
+        flex: 0 0 auto;
+        width: 33.333333%;
+    }
+    body #reportsPage .report-kpi-card {
+        padding: 9px 12px;
+    }
+    body #reportsPage .report-kpi-value {
+        font-size: 1.12rem;
+    }
+    body #reportsPage .deduction-pill-box {
+        padding: 6px 8px;
+    }
+    body #reportsPage .deduction-pill-val {
+        font-size: 0.88rem;
+    }
+    body #reportsPage #fleetDetailTable th,
+    body #reportsPage #fleetDetailTable td {
+        font-size: 10.8px !important;
+        padding: 3px 5px !important;
+    }
+
+    /* 7. Dashboard & Batch Remittance Entry */
+    body #dashboardPage .dash-kpi-card .card-body {
+        padding: 0.7rem 0.85rem;
+    }
+    body #dashboardPage .dash-kpi-card h3 {
+        font-size: 1.25rem;
+    }
+    body #dashboardPage .dash-kpi-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 1.05rem;
+    }
+    body #dashboardPage .quick-action-btn {
+        padding: 8px 6px;
+        font-size: 0.78rem;
+        gap: 4px;
+    }
+    body .excel-table {
+        min-width: 1550px;
+    }
+    body .excel-input {
+        font-size: 11.5px;
+        padding: 4px 5px;
+    }
+}
+
+/* Narrower laptops (992px-1180px): prevent brand collision */
+@media screen and (min-width: 992px) and (max-width: 1180px) {
+    .navbar-brand {
+        max-width: 185px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .nav-btn {
+        font-size: 0.74rem;
+        padding: 5px 6px;
+    }
+}
+
+/* Exploit the taller 5:4 vertical space on 1280x1024 monitors */
+@media screen and (min-width: 1180px) and (max-width: 1366px) and (min-height: 800px) {
+    body .table-area {
+        max-height: calc(100vh - 235px);
+    }
+    body #summaryPage .table-area {
+        min-height: 380px;
+        max-height: calc(100vh - 300px);
+    }
+    body #tripPage .table-area {
+        max-height: calc(100vh - 260px) !important;
+    }
+    body .excel-container {
+        height: calc(100vh - 250px);
+    }
+    body #reportsPage #fleetDetailTable {
+        font-size: 11px;
+    }
+}
