@@ -30,18 +30,8 @@
     border: 1px solid var(--group-border);
     background: rgba(15, 25, 36, 0.55);
 }
-.summary-kpi-label {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-weight: 700;
-    opacity: 0.85;
-}
-.summary-kpi-val {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin-top: 2px;
-}
+.summary-kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; opacity: 0.85; }
+.summary-kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
 
 /* Category Tabs */
 .summary-cat-tabs {
@@ -66,10 +56,7 @@
     cursor: pointer;
     transition: all 0.16s ease;
 }
-.summary-tab-btn:hover {
-    border-color: var(--soft-blue, #7dd3fc);
-    transform: translateY(-1px);
-}
+.summary-tab-btn:hover { border-color: var(--soft-blue, #7dd3fc); transform: translateY(-1px); }
 .summary-tab-btn.active {
     background: linear-gradient(135deg, #2589bd 0%, #1f9d73 100%);
     color: #ffffff !important;
@@ -105,14 +92,7 @@
     border-bottom: 2px solid #3c526a !important;
     cursor: default;
 }
-.cat-pill {
-    display: inline-block;
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    white-space: nowrap;
-}
+.cat-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
 .cat-pill-cashin { background: rgba(134, 239, 172, 0.18); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.45); }
 .cat-pill-expense { background: rgba(253, 164, 175, 0.18); color: #fda4af; border: 1px solid rgba(253, 164, 175, 0.45); }
 .cat-pill-others { background: rgba(125, 211, 252, 0.18); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.45); }
@@ -125,11 +105,7 @@
 }
 
 /* --- DARK & LIGHT MODE HEADER / CONTRAST FIXES --- */
-[data-bs-theme="dark"] #summaryTable thead th {
-    background-color: #122234 !important;
-    color: #f1f5f9 !important;
-    border-bottom: 2px solid #7dd3fc !important;
-}
+[data-bs-theme="dark"] #summaryTable thead th { background-color: #122234 !important; color: #f1f5f9 !important; border-bottom: 2px solid #7dd3fc !important; }
 [data-bs-theme="dark"] #summaryTable thead th.text-success { color: #86efac !important; }
 [data-bs-theme="dark"] #summaryTable thead th.text-danger { color: #fda4af !important; }
 [data-bs-theme="dark"] #summaryTable thead th.text-info { color: #7dd3fc !important; }
@@ -137,68 +113,32 @@
 [data-bs-theme="dark"] #summaryTable thead th.text-primary { color: #93c5fd !important; }
 [data-bs-theme="dark"] #summaryTable thead th.text-secondary { color: #cbd5e1 !important; }
 
-[data-bs-theme="light"] .summary-kpi-tile {
-    background: #f8fbfe;
-    border-color: #cbd5e1;
-}
-[data-bs-theme="light"] .summary-tab-btn {
-    background: #f1f5f9;
-    color: #1e293b;
-    border-color: #cbd5e1;
-}
-[data-bs-theme="light"] .summary-tab-btn .tab-count {
-    background: rgba(15, 23, 42, 0.10);
-}
-[data-bs-theme="light"] .summary-tab-btn.active .tab-count {
-    background: rgba(255, 255, 255, 0.24);
-}
-[data-bs-theme="light"] #summaryTable thead th {
-    background-color: #e2effa !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-    border-bottom: 2px solid #0284c7 !important;
-}
+[data-bs-theme="light"] .summary-kpi-tile { background: #f8fbfe; border-color: #cbd5e1; }
+[data-bs-theme="light"] .summary-tab-btn { background: #f1f5f9; color: #1e293b; border-color: #cbd5e1; }
+[data-bs-theme="light"] .summary-tab-btn .tab-count { background: rgba(15, 23, 42, 0.10); }
+[data-bs-theme="light"] .summary-tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.24); }
+[data-bs-theme="light"] #summaryTable thead th { background-color: #e2effa !important; color: #0f172a !important; border-color: #cbd5e1 !important; border-bottom: 2px solid #0284c7 !important; }
 [data-bs-theme="light"] #summaryTable thead th.text-success { color: #047857 !important; }
 [data-bs-theme="light"] #summaryTable thead th.text-danger { color: #be123c !important; }
 [data-bs-theme="light"] #summaryTable thead th.text-info { color: #0369a1 !important; }
 [data-bs-theme="light"] #summaryTable thead th.text-warning { color: #b45309 !important; }
 [data-bs-theme="light"] #summaryTable thead th.text-primary { color: #1d4ed8 !important; }
 [data-bs-theme="light"] #summaryTable thead th.text-secondary { color: #334155 !important; }
-[data-bs-theme="light"] #summaryTable thead th.sortable-th:hover {
-    background-color: #cde3f7 !important;
-}
-[data-bs-theme="light"] #summaryTable td {
-    border-color: #d5e2ee !important;
-}
-[data-bs-theme="light"] #summaryTable tfoot td {
-    background-color: #e2effa !important;
-    color: #0f172a !important;
-    border-top: 2px solid #0284c7 !important;
-}
-[data-bs-theme="light"] #summaryTable tr.cat-section-header td {
-    background: linear-gradient(90deg, #dbeafe 0%, #dcfce7 65%, #ffe4e6 100%) !important;
-    color: #0f172a !important;
-    border-top: 2px solid #0284c7 !important;
-    border-bottom: 1px solid #94a3b8 !important;
-}
-[data-bs-theme="light"] #summaryTable tr.cat-section-subtotal td {
-    background-color: #f1f5f9 !important;
-    color: #0f172a !important;
-    border-bottom: 2px solid #94a3b8 !important;
-}
+[data-bs-theme="light"] #summaryTable thead th.sortable-th:hover { background-color: #cde3f7 !important; }
+[data-bs-theme="light"] #summaryTable td { border-color: #d5e2ee !important; }
+[data-bs-theme="light"] #summaryTable tfoot td { background-color: #e2effa !important; color: #0f172a !important; border-top: 2px solid #0284c7 !important; }
+[data-bs-theme="light"] #summaryTable tr.cat-section-header td { background: linear-gradient(90deg, #dbeafe 0%, #dcfce7 65%, #ffe4e6 100%) !important; color: #0f172a !important; border-top: 2px solid #0284c7 !important; border-bottom: 1px solid #94a3b8 !important; }
+[data-bs-theme="light"] #summaryTable tr.cat-section-subtotal td { background-color: #f1f5f9 !important; color: #0f172a !important; border-bottom: 2px solid #94a3b8 !important; }
 [data-bs-theme="light"] .cat-pill-cashin { background: #dcfce7; color: #065f46; border-color: #6ee7b7; }
 [data-bs-theme="light"] .cat-pill-expense { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
 [data-bs-theme="light"] .cat-pill-others { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
-
-/* Light mode highlight & status rows readability */
 [data-bs-theme="light"] .bg-hl-yellow, [data-bs-theme="light"] .bg-hl-yellow > td { background-color: #fef9c3 !important; color: #713f12 !important; }
 [data-bs-theme="light"] .bg-hl-green, [data-bs-theme="light"] .bg-hl-green > td { background-color: #dcfce7 !important; color: #065f46 !important; }
 [data-bs-theme="light"] .bg-hl-red, [data-bs-theme="light"] .bg-hl-red > td { background-color: #ffe4e6 !important; color: #9f1239 !important; }
 [data-bs-theme="light"] .bg-hl-blue, [data-bs-theme="light"] .bg-hl-blue > td { background-color: #dbeafe !important; color: #1e3a8a !important; }
 [data-bs-theme="light"] .offline-row, [data-bs-theme="light"] .offline-row > td { background-color: #fef3c7 !important; color: #78350f !important; }
 [data-bs-theme="light"] .error-row, [data-bs-theme="light"] .error-row > td { background-color: #fee2e2 !important; color: #991b1b !important; }
-[data-bs-theme="light"] #summaryTable tbody tr.selected-row,
-[data-bs-theme="light"] #summaryTable tbody tr.selected-row > td { background-color: #bae6fd !important; color: #0c4a6e !important; }
+[data-bs-theme="light"] #summaryTable tbody tr.selected-row, [data-bs-theme="light"] #summaryTable tbody tr.selected-row > td { background-color: #bae6fd !important; color: #0c4a6e !important; }
 [data-bs-theme="light"] #plateFilterBtn { background-color: #f8fafc !important; color: #0f172a !important; }
 [data-bs-theme="light"] #selectionToolbar { color: #0f172a !important; border-color: #93c5fd !important; }
 [data-bs-theme="light"] #exportMetaPreview { background: #f8fbfe !important; border-color: #cbd5e1 !important; }
@@ -239,55 +179,25 @@
         </div>
     </div>
 
-    <!-- Live KPI Strip (Updates per Active Tab & Filters) -->
+    <!-- Live KPI Strip -->
     <div class="row g-2 mb-3">
-        <div class="col-6 col-lg-3">
-            <div class="summary-kpi-tile stat-card-net">
-                <div class="summary-kpi-label text-info">Active Tab Records</div>
-                <div id="kpiSummaryCount" class="summary-kpi-val text-light">0</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="summary-kpi-tile stat-card-income">
-                <div class="summary-kpi-label text-success">Total Gross + Pakyaw</div>
-                <div id="kpiSummaryGross" class="summary-kpi-val text-light">₱ 0.00</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="summary-kpi-tile stat-card-expense">
-                <div class="summary-kpi-label text-danger">Total Expenses</div>
-                <div id="kpiSummaryExpenses" class="summary-kpi-val text-light">₱ 0.00</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="summary-kpi-tile stat-card-margin">
-                <div class="summary-kpi-label text-info">Total Net Remittance</div>
-                <div id="kpiSummaryNet" class="summary-kpi-val text-light">₱ 0.00</div>
-            </div>
-        </div>
+        <div class="col-6 col-lg-3"><div class="summary-kpi-tile stat-card-net"><div class="summary-kpi-label text-info">Active Tab Records</div><div id="kpiSummaryCount" class="summary-kpi-val text-light">0</div></div></div>
+        <div class="col-6 col-lg-3"><div class="summary-kpi-tile stat-card-income"><div class="summary-kpi-label text-success">Total Gross + Pakyaw</div><div id="kpiSummaryGross" class="summary-kpi-val text-light">₱ 0.00</div></div></div>
+        <div class="col-6 col-lg-3"><div class="summary-kpi-tile stat-card-expense"><div class="summary-kpi-label text-danger">Total Expenses</div><div id="kpiSummaryExpenses" class="summary-kpi-val text-light">₱ 0.00</div></div></div>
+        <div class="col-6 col-lg-3"><div class="summary-kpi-tile stat-card-margin"><div class="summary-kpi-label text-info">Total Net Remittance</div><div id="kpiSummaryNet" class="summary-kpi-val text-light">₱ 0.00</div></div></div>
     </div>
 
     <div class="card position-relative shadow-sm"><div class="card-body">
-        <!-- CATEGORY TABS -->
+        <!-- Category Tabs -->
         <div class="summary-cat-tabs" role="tablist" aria-label="Summary Categories">
-            <button type="button" class="summary-tab-btn active" id="tab-all" onclick="setSummaryTab('all')">
-                📊 All (Grouped) <span class="tab-count" id="cnt-all">0</span>
-            </button>
-            <button type="button" class="summary-tab-btn" id="tab-trips" onclick="setSummaryTab('trips')">
-                🚐 Trip Slips <span class="tab-count" id="cnt-trips">0</span>
-            </button>
-            <button type="button" class="summary-tab-btn" id="tab-cash_in" onclick="setSummaryTab('cash_in')">
-                💵 Cash In <span class="tab-count" id="cnt-cash_in">0</span>
-            </button>
-            <button type="button" class="summary-tab-btn" id="tab-expense" onclick="setSummaryTab('expense')">
-                📉 Expenses / Cash Out <span class="tab-count" id="cnt-expense">0</span>
-            </button>
-            <button type="button" class="summary-tab-btn" id="tab-others" onclick="setSummaryTab('others')">
-                🧾 Payments / Salary / Others <span class="tab-count" id="cnt-others">0</span>
-            </button>
+            <button type="button" class="summary-tab-btn active" id="tab-all" onclick="setSummaryTab('all')">📊 All (Grouped) <span class="tab-count" id="cnt-all">0</span></button>
+            <button type="button" class="summary-tab-btn" id="tab-trips" onclick="setSummaryTab('trips')">🚐 Trip Slips <span class="tab-count" id="cnt-trips">0</span></button>
+            <button type="button" class="summary-tab-btn" id="tab-cash_in" onclick="setSummaryTab('cash_in')">💵 Cash In <span class="tab-count" id="cnt-cash_in">0</span></button>
+            <button type="button" class="summary-tab-btn" id="tab-expense" onclick="setSummaryTab('expense')">📉 Expenses / Cash Out <span class="tab-count" id="cnt-expense">0</span></button>
+            <button type="button" class="summary-tab-btn" id="tab-others" onclick="setSummaryTab('others')">🧾 Payments / Salary / Others <span class="tab-count" id="cnt-others">0</span></button>
         </div>
 
-        <!-- FILTERS & DATE PRESETS -->
+        <!-- Filters -->
         <div class="row g-2 mb-2 align-items-center">
             <div class="col-xl-5 d-flex flex-wrap gap-2 align-items-center">
                 <select id="filterMonthColumn" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;" onchange="debouncedLoadSummary(1)"><option value="daterec" selected>By Date Rec</option><option value="timestamp">By Timestamp</option></select>
@@ -300,17 +210,14 @@
             </div>
             <div class="col-xl-7 d-flex flex-wrap gap-2 justify-content-xl-end align-items-center">
                 <input id="filterDriverSearch" class="form-control form-control-sm bg-dark text-light border-secondary" list="driverList" placeholder="Search Operator/Driver" style="width:155px;" oninput="debouncedLoadSummary(1)"/><datalist id="driverList"></datalist>
-
                 <div class="dropdown" style="width:auto;">
                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle bg-dark text-light text-truncate border-secondary" style="max-width: 140px;" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="plateFilterBtn">All Plates</button>
                     <ul class="dropdown-menu dropdown-menu-dark shadow" id="plateFilterMenu" style="max-height: 250px; overflow-y: auto;"></ul>
                 </div>
-
                 <div class="input-group input-group-sm" style="width:auto;">
                     <span class="input-group-text bg-secondary text-light border-secondary">Slip</span>
                     <input id="filterTripSlip" class="form-control bg-dark text-light border-secondary" placeholder="Search..." style="width:105px;" oninput="debouncedLoadSummary(1)"/>
                 </div>
-
                 <select id="filterVehicleType" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;" onchange="debouncedLoadSummary(1)"><option value="">All Types</option><option value="Bus">Bus</option><option value="Van">Van</option><option value="Truck">Truck</option></select>
                 <select id="summaryRowsPerPage" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;" onchange="debouncedLoadSummary(1)"><option value="1000">1000 rows</option><option value="2500">2500 rows</option><option value="5000">5000 rows</option><option value="100000">Show All</option></select>
             </div>
@@ -329,6 +236,7 @@
             <button type="button" id="btnResetSummaryFilters" class="btn btn-sm btn-outline-warning py-0 px-2 d-none" onclick="resetSummaryFilters()">✖ Reset Filters</button>
         </div>
 
+        <!-- Table with Sticky Header & Frozen Total Footer -->
         <div class="table-area sticky-footer">
             <table id="summaryTable" class="table table-bordered table-dark table-sm sticky-header mb-0">
                 <thead><tr>
@@ -369,10 +277,8 @@
     <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
 </div>
 <div class="modal-body">
-    <!-- Live Report Metadata Preview -->
     <div id="exportMetaPreview" class="p-2 mb-3 rounded border border-secondary small" style="background: rgba(15,25,36,0.45);"></div>
 
-    <!-- Print & Export Options -->
     <div class="export-group mb-3">
         <h6>Print &amp; File Options</h6>
         <div class="row g-2 align-items-center mb-2">
@@ -392,29 +298,16 @@
         </div>
         <div class="row g-2 small">
             <div class="col-sm-6">
-                <div class="form-check">
-                    <input class="form-check-input bg-dark border-secondary" type="checkbox" id="optHideEmptyCols" checked>
-                    <label class="form-check-label text-light" for="optHideEmptyCols">Auto-hide empty numeric columns (Print)</label>
-                </div>
-                <div class="form-check">
-                    <input class="form-check-input bg-dark border-secondary" type="checkbox" id="optIncludeSummaryBox" checked>
-                    <label class="form-check-label text-light" for="optIncludeSummaryBox">Include KPI summary strip (Print)</label>
-                </div>
+                <div class="form-check"><input class="form-check-input bg-dark border-secondary" type="checkbox" id="optHideEmptyCols" checked><label class="form-check-label text-light" for="optHideEmptyCols">Auto-hide empty numeric columns (Print)</label></div>
+                <div class="form-check"><input class="form-check-input bg-dark border-secondary" type="checkbox" id="optIncludeSummaryBox" checked><label class="form-check-label text-light" for="optIncludeSummaryBox">Include KPI summary strip (Print)</label></div>
             </div>
             <div class="col-sm-6">
-                <div class="form-check">
-                    <input class="form-check-input bg-dark border-secondary" type="checkbox" id="optIncludeSignatories" checked>
-                    <label class="form-check-label text-light" for="optIncludeSignatories">Include signatory lines (Prepared / Checked / Approved)</label>
-                </div>
-                <div class="form-check">
-                    <input class="form-check-input bg-dark border-secondary" type="checkbox" id="optCsvIncludeMeta" checked>
-                    <label class="form-check-label text-light" for="optCsvIncludeMeta">Include report header &amp; date range in CSV</label>
-                </div>
+                <div class="form-check"><input class="form-check-input bg-dark border-secondary" type="checkbox" id="optIncludeSignatories" checked><label class="form-check-label text-light" for="optIncludeSignatories">Include signatory lines (Admin settings)</label></div>
+                <div class="form-check"><input class="form-check-input bg-dark border-secondary" type="checkbox" id="optCsvIncludeMeta" checked><label class="form-check-label text-light" for="optCsvIncludeMeta">Include report header &amp; date range in CSV</label></div>
             </div>
         </div>
     </div>
 
-    <!-- 1-Click Column Presets -->
     <div class="d-flex flex-wrap gap-1 mb-2 align-items-center">
         <span class="small text-secondary me-1">Presets:</span>
         <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" onclick="applyExportPreset('all')">All Columns</button>
@@ -462,9 +355,6 @@
 
 <script src="js/core.js"></script>
 <script>
-const ITC_LOGO_URL = 'https://i.imghippo.com/files/wqL8436kA.png';
-const ITC_ADDRESS = 'Pingag 2, Brgy. Matlang, Isabel, Leyte';
-
 const CATEGORY_META = [
     { key: 'trips', label: '🚐 TRIP SLIPS (REGULAR REMITTANCES)', shortLabel: 'Trip Slips' },
     { key: 'cash_in', label: '💵 CASH IN', shortLabel: 'Cash In' },
@@ -482,11 +372,40 @@ let longPressTimer = null, isGroupedByPlate = false;
 let currentSummaryPage = 1, totalSummaryPages = 1;
 let currentAvailablePlates = "", selectedFilterPlates = new Set();
 
+function escAttr(s) {
+    return sanitizeHTML(s).replace(/"/g, '&quot;');
+}
+
+function resolvePrintCfg() {
+    if (typeof getCoopPrintCfg === 'function') return getCoopPrintCfg();
+    return {
+        name: 'ISABEL TRANSPORT COOPERATIVE',
+        address: 'Pingag 2, Brgy. Matlang, Isabel, Leyte',
+        logo: 'https://i.imghippo.com/files/wqL8436kA.png',
+        prepRole: 'Encoder / Staff',
+        chkName: 'Marilyn M. Tabucanon',
+        chkRole: 'Treasurer',
+        appName: 'Abemelic P. Aguilar',
+        appRole: 'General Manager'
+    };
+}
+
+function getConfiguredKeywords() {
+    if (typeof getAppSettingsLocal === 'function') {
+        const kws = getAppSettingsLocal().non_trip_keywords;
+        if (Array.isArray(kws) && kws.length) {
+            return kws.map(k => String(k).trim().toUpperCase()).filter(Boolean);
+        }
+    }
+    return ["CASH IN", "CASH OUT", "EXPENSE", "PAYMENT", "SALARY"];
+}
+
 function classifyTripSlip(row) {
     const raw = String(row[COL.TRIPSLIP] || '').trim().toUpperCase();
     if (raw.includes('CASH IN')) return 'cash_in';
     if (raw.includes('EXPENSE') || raw.includes('CASH OUT')) return 'expense';
     if (raw.includes('PAYMENT') || raw.includes('SALARY') || raw.includes('OTHER')) return 'others';
+    if (typeof isNonTripSlipText === 'function' && isNonTripSlipText(raw)) return 'others';
     if (raw && /\d/.test(raw) && !/[A-Z]{4,}/.test(raw)) return 'trips';
     if (!raw) return 'others';
     return 'others';
@@ -513,7 +432,6 @@ function applySummaryDatePreset(preset, immediate = false) {
     const now = new Date();
     const fromEl = document.getElementById('filterDateFrom');
     const toEl = document.getElementById('filterDateTo');
-
     document.querySelectorAll('.date-preset-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`sdp-${preset}`)?.classList.add('active');
 
@@ -532,8 +450,7 @@ function applySummaryDatePreset(preset, immediate = false) {
     } else {
         fromEl.value = ''; toEl.value = '';
     }
-    if (immediate) loadSummary(1);
-    else debouncedLoadSummary(1);
+    if (immediate) loadSummary(1); else debouncedLoadSummary(1);
 }
 
 function onSummaryDateManualChange() {
@@ -596,11 +513,11 @@ function populatePlateDropdown(filteredData) {
 
     const menu = document.getElementById('plateFilterMenu');
     if (!menu) return;
-
     let html = `<li><div class="form-check ms-3 me-2"><input class="form-check-input bg-dark border-secondary" type="checkbox" id="plateSelectAll" onchange="toggleAllFilterPlates(this)"><label class="form-check-label fw-bold text-light" for="plateSelectAll">Select All</label></div></li><li><hr class="dropdown-divider border-secondary"></li>`;
     sorted.forEach(p => {
+        const safeId = p.replace(/[^a-zA-Z0-9_-]/g, '_');
         const checked = selectedFilterPlates.has(p) ? 'checked' : '';
-        html += `<li><div class="form-check ms-3 me-2"><input class="form-check-input plate-filter-cb bg-dark border-secondary" type="checkbox" value="${sanitizeHTML(p)}" id="cbPlate_${sanitizeHTML(p)}" onchange="updateSelectedFilterPlates()" ${checked}><label class="form-check-label text-light" for="cbPlate_${sanitizeHTML(p)}"> ${sanitizeHTML(p)}</label></div></li>`;
+        html += `<li><div class="form-check ms-3 me-2"><input class="form-check-input plate-filter-cb bg-dark border-secondary" type="checkbox" value="${escAttr(p)}" id="cbPlate_${safeId}" onchange="updateSelectedFilterPlates()" ${checked}><label class="form-check-label text-light" for="cbPlate_${safeId}"> ${sanitizeHTML(p)}</label></div></li>`;
     });
     if (sorted.length === 0) html = `<li><span class="dropdown-item text-secondary">No plates found</span></li>`;
     menu.innerHTML = html;
@@ -638,9 +555,16 @@ async function getFilteredBaseRows() {
 
     const baseFiltered = d.filter(r => {
         const i = (fCol === 'timestamp') ? COL.TIMESTAMP : COL.DATEREC;
-        const ds = r[i]; if (!ds) return false;
-        const dt = new Date(ds); if (isNaN(dt.getTime())) return false;
-        const rowDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        const ds = r[i];
+        if (!ds) return false;
+        let rowDate = '';
+        if (typeof ds === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ds.trim())) {
+            rowDate = ds.trim();
+        } else {
+            const dt = new Date(ds);
+            if (isNaN(dt.getTime())) return false;
+            rowDate = fmtDateYMD(dt);
+        }
         if (fFrom && rowDate < fFrom) return false;
         if (fTo && rowDate > fTo) return false;
         if (t && !String(r[COL.TRIPSLIP] || "").toLowerCase().includes(t)) return false;
@@ -649,24 +573,20 @@ async function getFilteredBaseRows() {
         if (vp !== null && !vp.has(rPlate)) return false;
         if (op !== null) {
             const drv = String(r[COL.DRIVER] || '').toLowerCase();
-            const matchesDriver = terms.every(x => drv.includes(x));
-            if (!op.has(rPlate) && !matchesDriver) return false;
+            if (!op.has(rPlate) && !terms.every(x => drv.includes(x))) return false;
         }
         return true;
     });
 
     populatePlateDropdown(baseFiltered);
-
-    if (selectedFilterPlates.size > 0) {
-        return baseFiltered.filter(r => selectedFilterPlates.has(String(r[COL.PLATE] || '').trim()));
-    }
-    return baseFiltered;
+    return selectedFilterPlates.size > 0
+        ? baseFiltered.filter(r => selectedFilterPlates.has(String(r[COL.PLATE] || '').trim()))
+        : baseFiltered;
 }
 
 async function getFilteredDataForExport() {
     const base = await getFilteredBaseRows();
-    if (currentSummaryTab === 'all') return base;
-    return base.filter(r => classifyTripSlip(r) === currentSummaryTab);
+    return currentSummaryTab === 'all' ? base : base.filter(r => classifyTripSlip(r) === currentSummaryTab);
 }
 
 function renderTableSkeleton() {
@@ -675,31 +595,15 @@ function renderTableSkeleton() {
     b.innerHTML = r.repeat(10);
 }
 
-function togglePlateGrouping() {
-    isGroupedByPlate = document.getElementById('toggleGroupPlate').checked;
-    loadSummary(1);
-}
-
-function debouncedLoadSummary(p) {
-    if (summaryDebounceTimer) clearTimeout(summaryDebounceTimer);
-    summaryDebounceTimer = setTimeout(() => loadSummary(p), 200);
-}
-
-function initiateSort(c) {
-    currentSortOrder = (currentSortCol === c && currentSortOrder === 'asc') ? 'desc' : 'asc';
-    currentSortCol = c;
-    loadSummary(1);
-}
+function togglePlateGrouping() { isGroupedByPlate = document.getElementById('toggleGroupPlate').checked; loadSummary(1); }
+function debouncedLoadSummary(p) { if (summaryDebounceTimer) clearTimeout(summaryDebounceTimer); summaryDebounceTimer = setTimeout(() => loadSummary(p), 200); }
+function initiateSort(c) { currentSortOrder = (currentSortCol === c && currentSortOrder === 'asc') ? 'desc' : 'asc'; currentSortCol = c; loadSummary(1); }
 
 function updateSortIndicators() {
     document.querySelectorAll('#summaryTable thead th.sortable-th').forEach(th => {
         const base = th.innerText.replace(/ [↑↓]/g, '');
         const col = th.getAttribute('data-col');
-        if (col === currentSortCol) {
-            th.innerText = base + (currentSortOrder === 'asc' ? ' ↑' : ' ↓');
-        } else {
-            th.innerText = base;
-        }
+        th.innerText = col === currentSortCol ? base + (currentSortOrder === 'asc' ? ' ↑' : ' ↓') : base;
     });
 }
 
@@ -708,15 +612,12 @@ function updatePaginationControls(c, t, tr) {
     totalSummaryPages = Math.max(1, t);
     const i = document.getElementById('summaryPageInfo');
     if (i) i.innerText = `Page ${c} of ${totalSummaryPages} (${tr} records)`;
-
     const numContainer = document.getElementById('summaryPageNumbers');
     if (!numContainer) return;
     numContainer.innerHTML = '';
-
     let startPage = Math.max(1, c - 2);
     let endPage = Math.min(totalSummaryPages, startPage + 4);
     if (endPage - startPage < 4) startPage = Math.max(1, endPage - 4);
-
     for (let p = startPage; p <= endPage; p++) {
         const btn = document.createElement('button');
         btn.className = `btn btn-sm ${p === c ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary'}`;
@@ -732,7 +633,6 @@ function nextPageSummary() { if (currentSummaryPage < totalSummaryPages) debounc
 function sortRowArray(arr) {
     const idxMap = { 'timestamp': COL.TIMESTAMP, 'daterec': COL.DATEREC, 'plate': COL.PLATE, 'driver': COL.DRIVER, 'gross': COL.GROSS, 'totalnet': COL.TOTALNET };
     const idx = idxMap[currentSortCol] || COL.TIMESTAMP;
-
     return arr.sort((a, b) => {
         if (currentSortCol === 'timestamp' && currentSortOrder === 'desc') {
             if (a[COL.IS_OFFLINE] && !b[COL.IS_OFFLINE]) return -1;
@@ -748,11 +648,11 @@ function sortRowArray(arr) {
 
 function summarizeByPlate(rows) {
     const grp = {};
-    const suggestions = ["CASH IN", "CASH OUT", "EXPENSE", "PAYMENT", "SALARY"];
+    const keywords = getConfiguredKeywords();
     rows.forEach(r => {
         let groupKey = r[COL.PLATE] || "Unknown";
         const ts = String(r[COL.TRIPSLIP] || "").toUpperCase().trim();
-        const matchedCategory = suggestions.find(s => ts.includes(s));
+        const matchedCategory = keywords.find(s => ts.includes(s));
         if (matchedCategory) groupKey = `[ ${matchedCategory} ]`;
 
         if (!grp[groupKey]) grp[groupKey] = { plate: groupKey, count: 0, driver: r[COL.DRIVER], sums: new Array(24).fill(0) };
@@ -782,13 +682,8 @@ async function loadSummary(p = 1) {
     }).filter(Boolean);
 
     const allCombined = [...offlineRows, ...baseFiltered];
-
-    // Partition items into category buckets
     const buckets = { trips: [], cash_in: [], expense: [], others: [] };
-    allCombined.forEach(r => {
-        const cat = classifyTripSlip(r);
-        buckets[cat].push(r);
-    });
+    allCombined.forEach(r => buckets[classifyTripSlip(r)].push(r));
 
     document.getElementById('cnt-all').innerText = allCombined.length;
     document.getElementById('cnt-trips').innerText = buckets.trips.length;
@@ -796,9 +691,7 @@ async function loadSummary(p = 1) {
     document.getElementById('cnt-expense').innerText = buckets.expense.length;
     document.getElementById('cnt-others').innerText = buckets.others.length;
 
-    let activeRows = currentSummaryTab === 'all' ? [...allCombined] : [...buckets[currentSummaryTab]];
-
-    // Compute grand totals & KPIs for active tab
+    const activeRows = currentSummaryTab === 'all' ? [...allCombined] : [...buckets[currentSummaryTab]];
     const g = new Array(24).fill(0);
     activeRows.forEach(r => { for (let i = COL.GROSS; i <= COL.TOTALNET; i++) g[i] += Number(r[i] || 0); });
 
@@ -809,35 +702,31 @@ async function loadSummary(p = 1) {
     document.getElementById('kpiSummaryExpenses').innerText = fmtPeso(totalExpenses);
     document.getElementById('kpiSummaryNet').innerText = fmtPeso(g[COL.TOTALNET]);
 
-    const tableEl = document.getElementById('summaryTable');
-    if (isGroupedByPlate) tableEl.classList.add('group-active');
-    else tableEl.classList.remove('group-active');
+    document.getElementById('summaryTable').classList.toggle('group-active', isGroupedByPlate);
 
     let displayEntries = [];
     if (isGroupedByPlate) {
         if (currentSummaryTab === 'all') {
             CATEGORY_META.forEach(meta => {
-                if (buckets[meta.key].length === 0) return;
+                if (!buckets[meta.key].length) return;
                 const grpRows = sortRowArray(summarizeByPlate(buckets[meta.key]));
                 displayEntries.push({ type: 'section', meta, rows: buckets[meta.key], count: buckets[meta.key].length });
                 grpRows.forEach(r => displayEntries.push({ type: 'row', data: r }));
                 displayEntries.push({ type: 'subtotal', meta, rows: buckets[meta.key] });
             });
         } else {
-            const grpRows = sortRowArray(summarizeByPlate(activeRows));
-            displayEntries = grpRows.map(r => ({ type: 'row', data: r }));
+            displayEntries = sortRowArray(summarizeByPlate(activeRows)).map(r => ({ type: 'row', data: r }));
         }
     } else if (currentSummaryTab === 'all') {
         CATEGORY_META.forEach(meta => {
-            if (buckets[meta.key].length === 0) return;
+            if (!buckets[meta.key].length) return;
             const sortedCat = sortRowArray([...buckets[meta.key]]);
             displayEntries.push({ type: 'section', meta, rows: sortedCat, count: sortedCat.length });
             sortedCat.forEach(r => displayEntries.push({ type: 'row', data: r }));
             displayEntries.push({ type: 'subtotal', meta, rows: sortedCat });
         });
     } else {
-        const sorted = sortRowArray(activeRows);
-        displayEntries = sorted.map(r => ({ type: 'row', data: r }));
+        displayEntries = sortRowArray(activeRows).map(r => ({ type: 'row', data: r }));
     }
 
     const pp = Number(document.getElementById('summaryRowsPerPage').value) || 1000;
@@ -849,24 +738,17 @@ async function loadSummary(p = 1) {
 
     let rowCursor = 0;
     const pagedEntries = [];
-    let currentSection = null;
-    let currentSectionHasRows = false;
-
+    let currentSection = null, currentSectionHasRows = false;
     displayEntries.forEach(entry => {
-        if (entry.type === 'section') {
-            currentSection = entry;
-            currentSectionHasRows = false;
-        } else if (entry.type === 'row') {
+        if (entry.type === 'section') { currentSection = entry; currentSectionHasRows = false; }
+        else if (entry.type === 'row') {
             if (rowCursor >= startRow && rowCursor < endRow) {
-                if (currentSection && !currentSectionHasRows) {
-                    pagedEntries.push(currentSection);
-                    currentSectionHasRows = true;
-                }
+                if (currentSection && !currentSectionHasRows) { pagedEntries.push(currentSection); currentSectionHasRows = true; }
                 pagedEntries.push(entry);
             }
             rowCursor++;
-        } else if (entry.type === 'subtotal') {
-            if (currentSectionHasRows) pagedEntries.push(entry);
+        } else if (entry.type === 'subtotal' && currentSectionHasRows) {
+            pagedEntries.push(entry);
         }
     });
 
@@ -888,7 +770,7 @@ function refreshSummaryData() {
 
 function buildRowHtml(x) {
     const id = String(x[COL.ID] || '');
-    const safeId = id.replace(/'/g, "\\'");
+    const safeId = id.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     const io = x[COL.IS_OFFLINE] === true;
     const qi = x[COL.QUEUE_IDX];
     const ie = x[COL.IS_ERROR] === true;
@@ -898,7 +780,6 @@ function buildRowHtml(x) {
     const is = selectedItems.has(id);
     if (is) c += ' selected-row';
     if (isGroup) c += ' group-row';
-
     if (highlightMap[id] && !is) {
         if (highlightMap[id].includes('f8d7da')) c += ' bg-hl-red';
         else if (highlightMap[id].includes('d1e7dd')) c += ' bg-hl-green';
@@ -908,30 +789,19 @@ function buildRowHtml(x) {
 
     const cat = isGroup ? '' : classifyTripSlip(x);
     const ti = io ? (ie ? "⚠️ Sync Error - Click to Edit" : "⚠️ Pending Sync") : "Double click to edit. Long press to select.";
-    let tr = `<tr class="${c}" title="${ti}" data-id="${sanitizeHTML(id)}" onmousedown="handleRowMouseDown(this, '${safeId}')" ontouchstart="handleRowTouchStart(this, '${safeId}')" onmouseup="handleRowMouseUp()" ontouchend="handleRowMouseUp()" onclick="handleRowClick('${safeId}')" ondblclick="${isGroup ? '' : (io ? `openEditQueueItem(${qi})` : `openEditRemittance('${safeId}')`)}">`;
+    let tr = `<tr class="${c}" title="${ti}" data-id="${escAttr(id)}" onmousedown="handleRowMouseDown(this, '${escAttr(safeId)}')" ontouchstart="handleRowTouchStart(this, '${escAttr(safeId)}')" onmouseup="handleRowMouseUp()" ontouchend="handleRowMouseUp()" onclick="handleRowClick('${escAttr(safeId)}')" ondblclick="${isGroup ? '' : (io ? `openEditQueueItem(${qi})` : `openEditRemittance('${escAttr(safeId)}')`)}">`;
 
     for (let i = 1; i <= 24; i++) {
-        let v = x[i], ct = v, cl = "";
-        let isRawHtml = false;
+        let v = x[i], ct = v, cl = "", isRawHtml = false;
         if ((i === COL.TIMESTAMP || i === COL.DATEREC) && v) {
             try { ct = new Date(v).toLocaleDateString(); } catch (e) {}
         } else if (i === COL.TRIPSLIP && typeof v === 'string') {
             let dispSlip = v;
-            if (v.includes('#') && (v.toLowerCase().includes('expense') || v.toLowerCase().includes('payment'))) {
-                dispSlip = v.split(' #')[0];
-            }
-            if (!isGroup && cat === 'cash_in') {
-                ct = `<span class="cat-pill cat-pill-cashin">${sanitizeHTML(dispSlip)}</span>`;
-                isRawHtml = true;
-            } else if (!isGroup && cat === 'expense') {
-                ct = `<span class="cat-pill cat-pill-expense">${sanitizeHTML(dispSlip)}</span>`;
-                isRawHtml = true;
-            } else if (!isGroup && cat === 'others') {
-                ct = `<span class="cat-pill cat-pill-others">${sanitizeHTML(dispSlip)}</span>`;
-                isRawHtml = true;
-            } else {
-                ct = dispSlip;
-            }
+            if (v.includes('#') && (v.toLowerCase().includes('expense') || v.toLowerCase().includes('payment'))) dispSlip = v.split(' #')[0];
+            if (!isGroup && cat === 'cash_in') { ct = `<span class="cat-pill cat-pill-cashin">${sanitizeHTML(dispSlip)}</span>`; isRawHtml = true; }
+            else if (!isGroup && cat === 'expense') { ct = `<span class="cat-pill cat-pill-expense">${sanitizeHTML(dispSlip)}</span>`; isRawHtml = true; }
+            else if (!isGroup && cat === 'others') { ct = `<span class="cat-pill cat-pill-others">${sanitizeHTML(dispSlip)}</span>`; isRawHtml = true; }
+            else ct = dispSlip;
         } else if (i >= COL.GROSS && i <= COL.TOTALNET) {
             cl = "currency";
             ct = (v === "" ? "" : fmtCurrency(v));
@@ -946,16 +816,11 @@ function buildRowHtml(x) {
 function buildSubtotalRowHtml(meta, rows) {
     const sums = new Array(24).fill(0);
     rows.forEach(r => { for (let i = COL.GROSS; i <= COL.TOTALNET; i++) sums[i] += Number(r[i] || 0); });
-
     let tr = `<tr class="cat-section-subtotal">`;
-    if (isGroupedByPlate) {
-        tr += `<td colspan="3" class="text-end">${sanitizeHTML(meta.shortLabel)} Subtotal (${rows.length}):</td>`;
-    } else {
-        tr += `<td colspan="8" class="text-end">${sanitizeHTML(meta.shortLabel)} Subtotal (${rows.length} entries):</td>`;
-    }
-    for (let i = COL.GROSS; i <= COL.TOTALNET; i++) {
-        tr += `<td class="currency">${fmtCurrency(sums[i])}</td>`;
-    }
+    tr += isGroupedByPlate
+        ? `<td colspan="3" class="text-end">${sanitizeHTML(meta.shortLabel)} Subtotal (${rows.length}):</td>`
+        : `<td colspan="8" class="text-end">${sanitizeHTML(meta.shortLabel)} Subtotal (${rows.length} entries):</td>`;
+    for (let i = COL.GROSS; i <= COL.TOTALNET; i++) tr += `<td class="currency">${fmtCurrency(sums[i])}</td>`;
     if (!isGroupedByPlate) tr += `<td></td>`;
     return tr + `</tr>`;
 }
@@ -963,31 +828,21 @@ function buildSubtotalRowHtml(meta, rows) {
 function renderSummaryEntries(entries, totalCount, g) {
     const b = document.getElementById('summaryBody');
     const colSpanAll = isGroupedByPlate ? 18 : 24;
-
-    if (entries.length === 0) {
+    if (!entries.length) {
         b.innerHTML = `<tr><td colspan="${colSpanAll}" class="text-center text-secondary py-4">No records found in "${sanitizeHTML(getTabLabel(currentSummaryTab))}" for the selected filters.</td></tr>`;
     } else {
         b.innerHTML = entries.map(e => {
             if (e.type === 'section') {
                 const netSum = e.rows.reduce((s, r) => s + Number(r[COL.TOTALNET] || 0), 0);
-                return `<tr class="cat-section-header"><td colspan="${colSpanAll}">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <span>${sanitizeHTML(e.meta.label)} <span class="badge bg-secondary ms-1">${e.count}</span></span>
-                        <span>Group Net: ${fmtPeso(netSum)}</span>
-                    </div>
-                </td></tr>`;
+                return `<tr class="cat-section-header"><td colspan="${colSpanAll}"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><span>${sanitizeHTML(e.meta.label)} <span class="badge bg-secondary ms-1">${e.count}</span></span><span>Group Net: ${fmtPeso(netSum)}</span></div></td></tr>`;
             }
-            if (e.type === 'subtotal') return buildSubtotalRowHtml(e.meta, e.rows);
-            return buildRowHtml(e.data);
+            return e.type === 'subtotal' ? buildSubtotalRowHtml(e.meta, e.rows) : buildRowHtml(e.data);
         }).join('');
     }
-
     let f = `<tr>`;
-    if (isGroupedByPlate) {
-        f += `<td colspan="3" class="text-end fw-bold">GRAND TOTAL (${sanitizeHTML(getTabLabel(currentSummaryTab))}):</td>`;
-    } else {
-        f += `<td colspan="4" class="text-end fw-bold">GRAND TOTAL:</td><td class="fw-bold text-center text-info">${totalCount} Entries</td><td colspan="3"></td>`;
-    }
+    f += isGroupedByPlate
+        ? `<td colspan="3" class="text-end fw-bold">GRAND TOTAL (${sanitizeHTML(getTabLabel(currentSummaryTab))}):</td>`
+        : `<td colspan="4" class="text-end fw-bold">GRAND TOTAL:</td><td class="fw-bold text-center text-info">${totalCount} Entries</td><td colspan="3"></td>`;
     for (let i = COL.GROSS; i <= COL.TOTALNET; i++) f += `<td class="currency fw-bold">${fmtCurrency(g[i])}</td>`;
     if (!isGroupedByPlate) f += `<td></td>`;
     document.getElementById('summaryFooter').innerHTML = f + `</tr>`;
@@ -998,8 +853,7 @@ function handleRowTouchStart(e, i) { if (isSelectionMode || String(i).startsWith
 function handleRowMouseUp() { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } }
 
 function enableSelectionMode(i) {
-    isSelectionMode = true;
-    selectedItems.add(i);
+    isSelectionMode = true; selectedItems.add(i);
     document.body.classList.add('selection-mode-active');
     updateSelectionUI();
     if (navigator.vibrate) navigator.vibrate(50);
@@ -1015,66 +869,70 @@ function handleRowClick(i) {
 }
 
 function updateSelectionUI() {
-    const t = document.getElementById('selectionToolbar');
-    const c = document.getElementById('selectedCount');
-    t.style.display = isSelectionMode ? 'flex' : 'none';
-    if (isSelectionMode) c.innerText = selectedItems.size;
+    document.getElementById('selectionToolbar').style.display = isSelectionMode ? 'flex' : 'none';
+    if (isSelectionMode) document.getElementById('selectedCount').innerText = selectedItems.size;
 }
 
 function exitSelectionMode() {
-    isSelectionMode = false;
-    selectedItems.clear();
+    isSelectionMode = false; selectedItems.clear();
     document.body.classList.remove('selection-mode-active');
     updateSelectionUI();
     loadSummary(currentSummaryPage);
 }
 
 async function deleteSelectedItems() {
-    if (selectedItems.size === 0) return;
+    if (!selectedItems.size) return;
     showConfirm(`Are you sure you want to delete ${selectedItems.size} items?`, async () => {
         const items = Array.from(selectedItems);
-        let c = (await SimpleDB.get('cachedSummary')) || [];
         const set = new Set(items);
+        let c = (await SimpleDB.get('cachedSummary')) || [];
         await SimpleDB.set('cachedSummary', c.filter(r => !set.has(r[COL.ID])));
-
         offlineQueue = offlineQueue.filter((t, i) => !set.has(`OFFLINE_${i}`));
         await SimpleDB.set('offlineQueue', offlineQueue);
         exitSelectionMode();
 
+        let denied = false;
         for (const id of items) {
             if (!String(id).startsWith('OFFLINE_')) {
                 if (navigator.onLine) {
-                    apiCall('deleteRemittance', { id }).catch(async () => await saveOffline('deleteRemittance', { id }));
+                    try {
+                        const r = await apiCall('deleteRemittance', { id });
+                        if (!r || !r.success) {
+                            if (r && r.message && r.message.includes('Denied')) denied = true;
+                            else await saveOffline('deleteRemittance', { id });
+                        }
+                    } catch (err) {
+                        await saveOffline('deleteRemittance', { id });
+                    }
                 } else {
                     await saveOffline('deleteRemittance', { id });
                 }
             }
         }
+        if (denied) {
+            showAlert("⛔ Denied: Only Admins can permanently delete remittances. Reloading fresh data.");
+            triggerBackgroundRefresh();
+        }
     });
 }
 
 function highlightSelected(c) {
-    if (selectedItems.size === 0) return;
-    let cc = '';
-    if (c === 'bg-hl-yellow') cc = '#fff3cd';
-    if (c === 'bg-hl-green') cc = '#d1e7dd';
-    if (c === 'bg-hl-red') cc = '#f8d7da';
-    if (c === 'bg-hl-blue') cc = '#cfe2ff';
-
+    if (!selectedItems.size) return;
+    const map = { 'bg-hl-yellow': '#fff3cd', 'bg-hl-green': '#d1e7dd', 'bg-hl-red': '#f8d7da', 'bg-hl-blue': '#cfe2ff' };
+    const cc = map[c] || '';
     selectedItems.forEach(i => { if (cc) highlightMap[i] = cc; else delete highlightMap[i]; });
     localStorage.setItem('highlightMap', JSON.stringify(highlightMap));
     exitSelectionMode();
 }
 
 /* ============================================================================
- * EXPORT & PRINT SYSTEM (WITH ITC LOGO, ADDRESS, DATE RANGE & SIGNATORIES)
+ * EXPORT & PRINT SYSTEM (CONNECTED TO ADMIN SYSTEM SETTINGS)
  * ============================================================================ */
 
 function formatPrettyDate(ymd) {
     if (!ymd) return '';
     const d = new Date(ymd + 'T00:00:00');
-    if (isNaN(d.getTime())) return ymd;
-    return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    return isNaN(d.getTime()) ? ymd : d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
 }
 
 function getExportMetadata() {
@@ -1083,18 +941,10 @@ function getExportMetadata() {
     const fCol = document.getElementById('filterMonthColumn')?.value || 'daterec';
     const dateBasis = fCol === 'timestamp' ? 'By Timestamp' : 'By Date Rec';
 
-    let dateRangeLabel = 'All Time';
-    let fileDateSlug = 'All_Time';
-    if (fFrom && fTo) {
-        dateRangeLabel = `${formatPrettyDate(fFrom)} to ${formatPrettyDate(fTo)}`;
-        fileDateSlug = `${fFrom}_to_${fTo}`;
-    } else if (fFrom) {
-        dateRangeLabel = `From ${formatPrettyDate(fFrom)} onwards`;
-        fileDateSlug = `from_${fFrom}`;
-    } else if (fTo) {
-        dateRangeLabel = `Up to ${formatPrettyDate(fTo)}`;
-        fileDateSlug = `until_${fTo}`;
-    }
+    let dateRangeLabel = 'All Time', fileDateSlug = 'All_Time';
+    if (fFrom && fTo) { dateRangeLabel = `${formatPrettyDate(fFrom)} to ${formatPrettyDate(fTo)}`; fileDateSlug = `${fFrom}_to_${fTo}`; }
+    else if (fFrom) { dateRangeLabel = `From ${formatPrettyDate(fFrom)} onwards`; fileDateSlug = `from_${fFrom}`; }
+    else if (fTo) { dateRangeLabel = `Up to ${formatPrettyDate(fTo)}`; fileDateSlug = `until_${fTo}`; }
 
     const vType = document.getElementById('filterVehicleType')?.value || '';
     const drv = document.getElementById('filterDriverSearch')?.value.trim() || '';
@@ -1112,7 +962,6 @@ function getExportMetadata() {
     if (isGroupedByPlate) activeFilters.push('Mode: Summarized by Plate');
 
     const preparedBy = (currentUser && (currentUser.fullName || currentUser.username)) || 'Staff';
-
     return {
         tabLabel: getTabLabel(currentSummaryTab),
         dateFrom: fFrom || '—',
@@ -1127,11 +976,11 @@ function getExportMetadata() {
     };
 }
 
-function openExportModal() {
+function renderExportMetaPreview() {
     const meta = getExportMetadata();
+    const cfg = resolvePrintCfg();
     const note = document.getElementById('exportActiveTabNote');
     if (note) note.innerText = `Tab: ${meta.tabLabel} • ${meta.dateRangeLabel}`;
-
     const preview = document.getElementById('exportMetaPreview');
     if (preview) {
         preview.innerHTML = `
@@ -1139,17 +988,24 @@ function openExportModal() {
                 <div class="col-md-6"><strong class="text-info">Period Covered:</strong> ${sanitizeHTML(meta.dateRangeLabel)} <span class="text-secondary">(${sanitizeHTML(meta.dateBasis)})</span></div>
                 <div class="col-md-6"><strong class="text-info">Category Tab:</strong> ${sanitizeHTML(meta.tabLabel)}</div>
                 <div class="col-md-6"><strong class="text-info">Filters:</strong> ${sanitizeHTML(meta.filtersText)}</div>
-                <div class="col-md-6"><strong class="text-info">Prepared By:</strong> ${sanitizeHTML(meta.preparedBy)}</div>
+                <div class="col-md-6"><strong class="text-info">Prepared By:</strong> ${sanitizeHTML(meta.preparedBy)} <span class="text-secondary">(${sanitizeHTML(cfg.prepRole)})</span></div>
+                <div class="col-12 border-top border-secondary pt-1 mt-1 text-secondary">
+                    <strong class="text-info">Letterhead (Admin Settings):</strong> ${sanitizeHTML(cfg.name)} &bull; ${sanitizeHTML(cfg.address)} &bull; Checked: ${sanitizeHTML(cfg.chkName)} &bull; Approved: ${sanitizeHTML(cfg.appName)}
+                </div>
             </div>`;
     }
+}
 
+function openExportModal() {
+    renderExportMetaPreview();
+    if (typeof syncAppSettings === 'function') {
+        syncAppSettings().then(() => renderExportMetaPreview()).catch(() => {});
+    }
     const modal = document.getElementById('exportOptionsModal');
     (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
 }
 
-function toggleExportColumns(c) {
-    document.querySelectorAll('.export-col-check').forEach(e => e.checked = c);
-}
+function toggleExportColumns(c) { document.querySelectorAll('.export-col-check').forEach(e => e.checked = c); }
 
 function applyExportPreset(preset) {
     if (preset === 'all') { toggleExportColumns(true); return; }
@@ -1168,8 +1024,10 @@ function applyExportPreset(preset) {
 function formatExportCellValue(colDef, rawVal, forCsv = false) {
     if (rawVal === null || rawVal === undefined || rawVal === '') return '';
     if (colDef.idx === COL.DATEREC) {
+        const s = String(rawVal).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
         const dt = new Date(rawVal);
-        return isNaN(dt.getTime()) ? String(rawVal) : fmtDateYMD(dt);
+        return isNaN(dt.getTime()) ? s : fmtDateYMD(dt);
     }
     if (colDef.idx === COL.TIMESTAMP) {
         const dt = new Date(rawVal);
@@ -1177,8 +1035,7 @@ function formatExportCellValue(colDef, rawVal, forCsv = false) {
     }
     if (colDef.key) {
         const num = Number(rawVal) || 0;
-        if (forCsv) return num === 0 ? '' : num.toFixed(2);
-        return num === 0 ? '' : num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return forCsv ? (num === 0 ? '' : num.toFixed(2)) : (num === 0 ? '' : num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     }
     return String(rawVal);
 }
@@ -1188,38 +1045,33 @@ function buildExportSections(rows) {
     if (currentSummaryTab === 'all') {
         CATEGORY_META.forEach(meta => {
             const catRows = rows.filter(r => classifyTripSlip(r) === meta.key);
-            if (catRows.length > 0) {
-                const ordered = sortRowArray(isGroupedByPlate ? summarizeByPlate(catRows) : [...catRows]);
-                sections.push({ title: meta.shortLabel, rawCount: catRows.length, rows: ordered });
-            }
+            if (catRows.length > 0) sections.push({ title: meta.shortLabel, rawCount: catRows.length, rows: sortRowArray(isGroupedByPlate ? summarizeByPlate(catRows) : [...catRows]) });
         });
     } else {
-        const ordered = sortRowArray(isGroupedByPlate ? summarizeByPlate(rows) : [...rows]);
-        sections.push({ title: '', rawCount: rows.length, rows: ordered });
+        sections.push({ title: '', rawCount: rows.length, rows: sortRowArray(isGroupedByPlate ? summarizeByPlate(rows) : [...rows]) });
     }
     return sections;
 }
 
 async function exportSummaryData() {
     const d = await getFilteredDataForExport();
-    if (d.length === 0) { showAlert("No data to export."); return; }
-
+    if (!d.length) { showAlert("No data to export."); return; }
     const idx = [];
     document.querySelectorAll('.export-col-check:checked').forEach(e => idx.push(Number(e.value)));
-    if (idx.length === 0) { showAlert("Please select at least one column."); return; }
+    if (!idx.length) { showAlert("Please select at least one column."); return; }
 
     const activeCols = EXPORT_COLUMNS.filter(c => !isGroupedByPlate || !c.hideInGroup);
     const finalIdx = idx.filter(i => activeCols.some(ac => ac.idx === EXPORT_COLUMNS[i].idx));
     const meta = getExportMetadata();
+    const cfg = resolvePrintCfg();
     const includeMeta = document.getElementById('optCsvIncludeMeta')?.checked !== false;
     const sections = buildExportSections(d);
 
     const escCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const lines = [];
-
     if (includeMeta) {
-        lines.push([escCsv("ISABEL TRANSPORT COOPERATIVE — REMITTANCE SUMMARY")].join(","));
-        lines.push([escCsv("Address"), escCsv(ITC_ADDRESS)].join(","));
+        lines.push([escCsv(`${cfg.name} — REMITTANCE SUMMARY`)].join(","));
+        lines.push([escCsv("Address"), escCsv(cfg.address)].join(","));
         lines.push([escCsv("Category Tab"), escCsv(meta.tabLabel), escCsv("Date Range"), escCsv(`${meta.dateRangeLabel} (${meta.dateBasis})`)].join(","));
         lines.push([escCsv("Date From"), escCsv(meta.dateFrom), escCsv("Date To"), escCsv(meta.dateTo)].join(","));
         lines.push([escCsv("Filters"), escCsv(meta.filtersText), escCsv("Total Records"), escCsv(d.length)].join(","));
@@ -1227,71 +1079,42 @@ async function exportSummaryData() {
         if (meta.customNote) lines.push([escCsv("Note"), escCsv(meta.customNote)].join(","));
         lines.push("");
     }
-
     lines.push(finalIdx.map(i => escCsv(EXPORT_COLUMNS[i].label)).join(","));
 
-    const grandSums = {};
-    finalIdx.forEach(i => grandSums[i] = 0);
-
+    const grandSums = {}; finalIdx.forEach(i => grandSums[i] = 0);
     sections.forEach(sec => {
-        if (sec.title && includeMeta) {
-            lines.push(escCsv(`--- ${sec.title.toUpperCase()} (${sec.rawCount}) ---`));
-        }
-        const secSums = {};
-        finalIdx.forEach(i => secSums[i] = 0);
-
+        if (sec.title && includeMeta) lines.push(escCsv(`--- ${sec.title.toUpperCase()} (${sec.rawCount}) ---`));
+        const secSums = {}; finalIdx.forEach(i => secSums[i] = 0);
         sec.rows.forEach(r => {
-            const cells = finalIdx.map(i => {
+            lines.push(finalIdx.map(i => {
                 const c = EXPORT_COLUMNS[i];
-                if (c.key) {
-                    const num = Number(r[c.idx]) || 0;
-                    grandSums[i] += num;
-                    secSums[i] += num;
-                }
+                if (c.key) { const num = Number(r[c.idx]) || 0; grandSums[i] += num; secSums[i] += num; }
                 return escCsv(formatExportCellValue(c, r[c.idx], true));
-            });
-            lines.push(cells.join(","));
+            }).join(","));
         });
-
         if (sec.title && includeMeta) {
-            const subLine = finalIdx.map((i, n) => {
-                const c = EXPORT_COLUMNS[i];
-                if (n === 0) return escCsv(`${sec.title} Subtotal`);
-                return c.key ? escCsv(secSums[i].toFixed(2)) : '""';
-            });
-            lines.push(subLine.join(","));
+            lines.push(finalIdx.map((i, n) => n === 0 ? escCsv(`${sec.title} Subtotal`) : (EXPORT_COLUMNS[i].key ? escCsv(secSums[i].toFixed(2)) : '""')).join(","));
         }
     });
-
-    const totalLine = finalIdx.map((i, n) => {
-        const c = EXPORT_COLUMNS[i];
-        if (n === 0) return escCsv("GRAND TOTAL");
-        return c.key ? escCsv(grandSums[i].toFixed(2)) : '""';
-    });
-    lines.push(totalLine.join(","));
+    lines.push(finalIdx.map((i, n) => n === 0 ? escCsv("GRAND TOTAL") : (EXPORT_COLUMNS[i].key ? escCsv(grandSums[i].toFixed(2)) : '""')).join(","));
 
     const tabSlug = meta.tabLabel.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
-    const filename = `ITC_Summary_${tabSlug}_${meta.fileDateSlug}.csv`;
-
     const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const l = document.createElement("a");
-    l.setAttribute("href", url);
-    l.setAttribute("download", filename);
-    document.body.appendChild(l);
-    l.click();
-    document.body.removeChild(l);
+    l.href = url;
+    l.download = `ITC_Summary_${tabSlug}_${meta.fileDateSlug}.csv`;
+    document.body.appendChild(l); l.click(); document.body.removeChild(l);
     URL.revokeObjectURL(url);
     bootstrap.Modal.getInstance(document.getElementById('exportOptionsModal')).hide();
 }
 
 async function printSummaryData() {
     const d = await getFilteredDataForExport();
-    if (d.length === 0) { showAlert("No data to print."); return; }
-
+    if (!d.length) { showAlert("No data to print."); return; }
     const idx = [];
     document.querySelectorAll('.export-col-check:checked').forEach(e => idx.push(Number(e.value)));
-    if (idx.length === 0) { showAlert("Please select at least one column."); return; }
+    if (!idx.length) { showAlert("Please select at least one column."); return; }
 
     const activeCols = EXPORT_COLUMNS.filter(c => !isGroupedByPlate || !c.hideInGroup);
     let finalIdx = idx.filter(i => activeCols.some(ac => ac.idx === EXPORT_COLUMNS[i].idx));
@@ -1301,24 +1124,18 @@ async function printSummaryData() {
     const showSignatories = document.getElementById('optIncludeSignatories')?.checked !== false;
     const paperSize = document.getElementById('exportPaperSize')?.value || 'A4 landscape';
     const meta = getExportMetadata();
+    const cfg = resolvePrintCfg();
     const sections = buildExportSections(d);
 
-    // Auto-hide numeric columns whose total across all rows is 0 (always keep Gross & Total Net)
     if (hideEmpty) {
-        const colHasNonZero = {};
-        finalIdx.forEach(i => {
+        const pruned = finalIdx.filter(i => {
             const c = EXPORT_COLUMNS[i];
-            if (!c.key || c.idx === COL.GROSS || c.idx === COL.TOTALNET) {
-                colHasNonZero[i] = true;
-            } else {
-                colHasNonZero[i] = d.some(r => Math.abs(Number(r[c.idx]) || 0) > 0.001);
-            }
+            if (!c.key || c.idx === COL.GROSS || c.idx === COL.TOTALNET) return true;
+            return d.some(r => Math.abs(Number(r[c.idx]) || 0) > 0.001);
         });
-        const pruned = finalIdx.filter(i => colHasNonZero[i]);
         if (pruned.length > 0) finalIdx = pruned;
     }
 
-    // KPI totals
     let totGrossPakyaw = 0, totExp = 0, totNet = 0;
     d.forEach(r => {
         totGrossPakyaw += (Number(r[COL.GROSS]) || 0) + (Number(r[COL.PAKYAW]) || 0);
@@ -1328,8 +1145,7 @@ async function printSummaryData() {
     });
 
     const fontSizePx = finalIdx.length > 16 ? 8.5 : (finalIdx.length > 11 ? 9.5 : 10.5);
-
-    let h = `<html><head><title>ITC Remittance Report — ${sanitizeHTML(meta.dateRangeLabel)}</title><style>
+    let h = `<html><head><title>${sanitizeHTML(cfg.name)} — Remittance Report (${sanitizeHTML(meta.dateRangeLabel)})</title><style>
         @page { size: ${paperSize}; margin: 8mm; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: ${fontSizePx}px; color: #111; background: #fff; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .coop-letterhead { display: flex; align-items: center; justify-content: center; gap: 14px; border-bottom: 2px solid #0369a1; padding-bottom: 8px; margin-bottom: 8px; }
@@ -1339,7 +1155,6 @@ async function printSummaryData() {
         .coop-letterhead-text .addr { margin: 1px 0 3px; font-size: 10px; color: #475569; }
         .coop-letterhead-text .report-title { margin: 0; font-size: 11.5px; font-weight: bold; color: #0369a1; text-transform: uppercase; }
         .meta-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px 10px; margin-bottom: 8px; font-size: 9.5px; }
-        .meta-grid span strong { color: #0f172a; }
         .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
         .kpi-box { border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px; background: #f8fafc; }
         .kpi-box .lbl { font-size: 8px; text-transform: uppercase; color: #475569; font-weight: bold; }
@@ -1349,7 +1164,6 @@ async function printSummaryData() {
         .kpi-net { background: #f0f9ff; border-color: #7dd3fc; } .kpi-net .val { color: #075985; }
         table { width: 100%; border-collapse: collapse; }
         thead { display: table-header-group; }
-        tfoot { display: table-footer-group; }
         th, td { border: 1px solid #64748b; padding: 3px 5px; white-space: nowrap; }
         th { background: #e2effa; color: #0f172a; font-weight: bold; text-transform: uppercase; font-size: ${Math.max(8, fontSizePx - 0.5)}px; }
         .sec-hdr td { background: #dbeafe; font-weight: bold; text-align: left; color: #0f172a; padding: 4px 6px; }
@@ -1363,10 +1177,10 @@ async function printSummaryData() {
     </style></head><body>`;
 
     h += `<div class="coop-letterhead">
-        <img src="${ITC_LOGO_URL}" alt="ITC Logo" onerror="this.style.display='none'"/>
+        <img src="${escAttr(cfg.logo)}" alt="Logo" onerror="this.style.display='none'"/>
         <div class="coop-letterhead-text">
-            <h2>ISABEL TRANSPORT COOPERATIVE</h2>
-            <div class="addr">${sanitizeHTML(ITC_ADDRESS)}</div>
+            <h2>${sanitizeHTML(cfg.name)}</h2>
+            <div class="addr">${sanitizeHTML(cfg.address)}</div>
             <div class="report-title">Remittance Summary Report — ${sanitizeHTML(meta.tabLabel)}${meta.customNote ? ` (${sanitizeHTML(meta.customNote)})` : ''}</div>
         </div>
     </div>`;
@@ -1390,61 +1204,36 @@ async function printSummaryData() {
 
     h += `<table><thead><tr>${finalIdx.map(i => `<th class="${EXPORT_COLUMNS[i].key ? 'text-end' : ''}">${sanitizeHTML(EXPORT_COLUMNS[i].label)}</th>`).join('')}</tr></thead><tbody>`;
 
-    const ps = {};
-    finalIdx.forEach(i => ps[i] = 0);
-
+    const ps = {}; finalIdx.forEach(i => ps[i] = 0);
     sections.forEach(sec => {
-        if (sec.title) {
-            h += `<tr class="sec-hdr"><td colspan="${finalIdx.length}">${sanitizeHTML(sec.title.toUpperCase())} (${sec.rawCount} entries)</td></tr>`;
-        }
-        const secSums = {};
-        finalIdx.forEach(i => secSums[i] = 0);
-
+        if (sec.title) h += `<tr class="sec-hdr"><td colspan="${finalIdx.length}">${sanitizeHTML(sec.title.toUpperCase())} (${sec.rawCount} entries)</td></tr>`;
+        const secSums = {}; finalIdx.forEach(i => secSums[i] = 0);
         sec.rows.forEach(r => {
             h += "<tr>";
             finalIdx.forEach(i => {
                 const c = EXPORT_COLUMNS[i];
-                if (c.key) {
-                    const num = Number(r[c.idx]) || 0;
-                    ps[i] += num;
-                    secSums[i] += num;
-                }
-                const disp = sanitizeHTML(formatExportCellValue(c, r[c.idx], false));
-                h += `<td class="${c.key ? 'text-end' : ''}">${disp}</td>`;
+                if (c.key) { const num = Number(r[c.idx]) || 0; ps[i] += num; secSums[i] += num; }
+                h += `<td class="${c.key ? 'text-end' : ''}">${sanitizeHTML(formatExportCellValue(c, r[c.idx], false))}</td>`;
             });
             h += "</tr>";
         });
-
         if (sec.title) {
-            h += `<tr class="sub-row">`;
-            finalIdx.forEach((i, n) => {
-                const c = EXPORT_COLUMNS[i];
-                const v = c.key ? secSums[i].toLocaleString('en-US', { minimumFractionDigits: 2 }) : (n === 0 ? `${sanitizeHTML(sec.title)} Subtotal` : "");
-                h += `<td class="${c.key ? 'text-end' : ''}">${v}</td>`;
-            });
-            h += `</tr>`;
+            h += `<tr class="sub-row">` + finalIdx.map((i, n) => `<td class="${EXPORT_COLUMNS[i].key ? 'text-end' : ''}">${EXPORT_COLUMNS[i].key ? secSums[i].toLocaleString('en-US', { minimumFractionDigits: 2 }) : (n === 0 ? `${sanitizeHTML(sec.title)} Subtotal` : "")}</td>`).join('') + `</tr>`;
         }
     });
-
-    h += `<tr class="grand-row">`;
-    finalIdx.forEach((i, n) => {
-        const c = EXPORT_COLUMNS[i];
-        const v = c.key ? ps[i].toLocaleString('en-US', { minimumFractionDigits: 2 }) : (n === 0 ? "GRAND TOTAL" : "");
-        h += `<td class="${c.key ? 'text-end' : ''}">${v}</td>`;
-    });
-    h += `</tr></tbody></table>`;
+    h += `<tr class="grand-row">` + finalIdx.map((i, n) => `<td class="${EXPORT_COLUMNS[i].key ? 'text-end' : ''}">${EXPORT_COLUMNS[i].key ? ps[i].toLocaleString('en-US', { minimumFractionDigits: 2 }) : (n === 0 ? "GRAND TOTAL" : "")}</td>`).join('') + `</tr></tbody></table>`;
 
     if (showSignatories) {
         h += `<div class="signatories">
-            <div class="sig-block"><div style="text-align:left;">Prepared by:</div><div class="sig-line">${sanitizeHTML(meta.preparedBy)}</div><div class="sig-role">Encoder / Staff</div></div>
-            <div class="sig-block"><div style="text-align:left;">Checked / Verified by:</div><div class="sig-line">Marilyn M. Tabucanon</div><div class="sig-role">Treasurer</div></div>
-            <div class="sig-block"><div style="text-align:left;">Approved by:</div><div class="sig-line">Abemelic P. Aguilar</div><div class="sig-role">General Manager</div></div>
+            <div class="sig-block"><div style="text-align:left;">Prepared by:</div><div class="sig-line">${sanitizeHTML(meta.preparedBy)}</div><div class="sig-role">${sanitizeHTML(cfg.prepRole)}</div></div>
+            <div class="sig-block"><div style="text-align:left;">Checked / Verified by:</div><div class="sig-line">${sanitizeHTML(cfg.chkName)}</div><div class="sig-role">${sanitizeHTML(cfg.chkRole)}</div></div>
+            <div class="sig-block"><div style="text-align:left;">Approved by:</div><div class="sig-line">${sanitizeHTML(cfg.appName)}</div><div class="sig-role">${sanitizeHTML(cfg.appRole)}</div></div>
         </div>`;
     }
-
     h += `</body></html>`;
 
     const w = window.open('', '_blank');
+    if (!w) { showAlert("Popup blocked! Please allow popups for this site to print."); return; }
     w.document.write(h);
     w.document.close();
     setTimeout(() => { w.focus(); w.print(); }, 350);
@@ -1460,22 +1249,16 @@ function getFormData(p) {
         const e = document.getElementById(`${p}-${k}`);
         if (!e) return "";
         if (e.dataset.raw !== undefined && e.dataset.raw !== "") return Number(e.dataset.raw);
-        let n = e.value === "" ? "" : Number(e.value);
+        const n = e.value === "" ? "" : Number(e.value);
         return n === 0 ? "" : n;
     };
     const txt = (k) => document.getElementById(`${p}-${k}`).value.trim();
-
     const d = {
         dateRec: document.getElementById(`${p}-date`).value,
-        plate: txt('plate'),
-        orNo: txt('or-no'),
-        tripSlip: txt('trip-slip'),
-        driver: txt('driver'),
-        route: txt('route'),
-        remark: txt('remark'),
+        plate: txt('plate'), orNo: txt('or-no'), tripSlip: txt('trip-slip'),
+        driver: txt('driver'), route: txt('route'), remark: txt('remark'),
         odo: Number(document.getElementById(`${p}-odo`)?.value) || '',
-        subTotal: v('sub-total'),
-        totalNet: v('total-net')
+        subTotal: v('sub-total'), totalNet: v('total-net')
     };
     REMIT_CONFIG.forEach(f => d[f.key] = v(f.key));
     if (p === 'edit') d.id = document.getElementById('edit-id').value;
@@ -1486,10 +1269,11 @@ async function openEditRemittance(id) {
     const d = (await SimpleDB.get('cachedSummary')) || [];
     const r = d.find(x => String(x[COL.ID]) === String(id));
     if (!r) return;
-
     document.getElementById('edit-id').value = r[COL.ID];
-    let dt = r[COL.DATEREC];
-    try { dt = new Date(r[COL.DATEREC]).toISOString().split('T')[0]; } catch (e) {}
+    const rawDt = String(r[COL.DATEREC] || '');
+    let dt = rawDt;
+    if (/^\d{4}-\d{2}-\d{2}/.test(rawDt)) dt = rawDt.slice(0, 10);
+    else { try { dt = fmtDateYMD(new Date(rawDt)); } catch (e) {} }
 
     document.getElementById('edit-date').value = dt;
     document.getElementById('edit-plate').value = r[COL.PLATE] || '';
@@ -1501,16 +1285,11 @@ async function openEditRemittance(id) {
     const odoEl = document.getElementById('edit-odo');
     if (odoEl) odoEl.value = r[COL.ODO] || '';
 
-    const m = {
-        'gross': COL.GROSS, 'disc': COL.DISC, 'terminal': COL.TERMINAL, 'fuel': COL.FUEL,
-        'meals': COL.MEALS, 'repair': COL.REPAIR, 'othersexp': COL.OTHERSEXP, 'pakyaw': COL.PAKYAW,
-        'mgtfee': COL.MGTFEE, 'cbu': COL.CBU, 'tire': COL.TIRE, 'loan': COL.LOAN, 'others': COL.OTHERS
-    };
+    const m = { gross: COL.GROSS, disc: COL.DISC, terminal: COL.TERMINAL, fuel: COL.FUEL, meals: COL.MEALS, repair: COL.REPAIR, othersexp: COL.OTHERSEXP, pakyaw: COL.PAKYAW, mgtfee: COL.MGTFEE, cbu: COL.CBU, tire: COL.TIRE, loan: COL.LOAN, others: COL.OTHERS };
     Object.keys(m).forEach(k => {
-        const v = r[m[k]];
-        document.getElementById(`edit-${k}`).value = (v === 0 || v === "0" || v === "") ? "" : v;
+        const val = r[m[k]];
+        document.getElementById(`edit-${k}`).value = (val === 0 || val === "0" || val === "") ? "" : val;
     });
-
     calculateModalSubTotal();
     const modal = document.getElementById('editRemitModal');
     (bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal)).show();
@@ -1521,14 +1300,19 @@ function initiateDeleteRemittance() {
         const id = document.getElementById('edit-id').value;
         let c = (await SimpleDB.get('cachedSummary')) || [];
         await SimpleDB.set('cachedSummary', c.filter(r => String(r[COL.ID]) !== String(id)));
-
         loadSummary(currentSummaryPage);
         forceModalCleanup();
         showToast("✅ Data Deleted (Syncing...)");
-
         if (navigator.onLine) {
-            apiCall('deleteRemittance', { id }).then(async (r) => {
-                if (!r.success) await saveOffline('deleteRemittance', { id });
+            apiCall('deleteRemittance', { id }).then(async r => {
+                if (!r || !r.success) {
+                    if (r && r.message && r.message.includes('Denied')) {
+                        showAlert("⛔ Denied: Only Admins can delete remittances.");
+                        triggerBackgroundRefresh();
+                    } else {
+                        await saveOffline('deleteRemittance', { id });
+                    }
+                }
             }).catch(async () => await saveOffline('deleteRemittance', { id }));
         } else {
             await saveOffline('deleteRemittance', { id });
@@ -1544,27 +1328,20 @@ function initiateUpdateRemittance() {
             setTimeout(() => showAlert("⛔ STOP: Duplicate Trip Slip detected!"), 300);
             return;
         }
-
         let c = (await SimpleDB.get('cachedSummary')) || [];
         const i = c.findIndex(r => String(r[COL.ID]) === String(d.id));
         if (i !== -1) {
             const o = c[i];
-            c[i] = [
-                d.id, o[COL.TIMESTAMP], d.dateRec, d.plate, d.orNo, d.tripSlip, d.driver, d.route, d.remark,
-                d.gross, d.disc, d.terminal, d.fuel, d.meals, d.repair, d.othersexp, d.subTotal, d.pakyaw,
-                d.mgtfee, d.cbu, d.tire, d.loan, d.others, d.totalNet, o[COL.ENCODER], d.odo || ''
-            ];
+            c[i] = [d.id, o[COL.TIMESTAMP], d.dateRec, d.plate, d.orNo, d.tripSlip, d.driver, d.route, d.remark, d.gross, d.disc, d.terminal, d.fuel, d.meals, d.repair, d.othersexp, d.subTotal, d.pakyaw, d.mgtfee, d.cbu, d.tire, d.loan, d.others, d.totalNet, o[COL.ENCODER], d.odo || ''];
             await SimpleDB.set('cachedSummary', c);
         }
-
         loadSummary(currentSummaryPage);
         forceModalCleanup();
         showToast("✅ Record Updated (Syncing...)");
-
         if (navigator.onLine) {
-            apiCall('saveRemittanceUpdate', { data: d }).then(async (r) => {
-                if (!r.success) {
-                    if (r.message && r.message.includes("Duplicate")) showAlert("⛔ Server Error: Duplicate Trip Slip!");
+            apiCall('saveRemittanceUpdate', { data: d }).then(async r => {
+                if (!r || !r.success) {
+                    if (r && r.message && r.message.includes("Duplicate")) showAlert("⛔ Server Error: Duplicate Trip Slip!");
                     else await saveOffline('saveRemittanceUpdate', d);
                 }
             }).catch(async () => await saveOffline('saveRemittanceUpdate', d));
@@ -1578,6 +1355,7 @@ window.onDataUpdated = () => loadSummary(currentSummaryPage);
 
 initCorePage('summary', async () => {
     const c = document.getElementById('exportColumnsContainer');
+    c.innerHTML = '';
     const groups = { "Identity": [], "Income & Exp": [], "Deductions": [] };
     EXPORT_COLUMNS.forEach((l, i) => { if (groups[l.cat]) groups[l.cat].push({ ...l, i }); });
     Object.keys(groups).forEach(g => {
@@ -1587,13 +1365,10 @@ initCorePage('summary', async () => {
         });
         c.innerHTML += h + `</div></div>`;
     });
-
     renderTableSkeleton();
     await loadRemittanceDriversForDatalist();
     applySummaryDatePreset('month', true);
-
-    const params = new URLSearchParams(window.location.search);
-    const editId = params.get('editId');
+    const editId = new URLSearchParams(window.location.search).get('editId');
     if (editId) openEditRemittance(editId);
 });
 </script>
