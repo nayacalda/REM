@@ -13,7 +13,7 @@
 const SUPABASE_URL = "https://caaglkhlojpkullwkefo.supabase.co";
 // Paste your Supabase Publishable key (sb_publishable_...) OR legacy anon key (eyJ...) below.
 // NEVER paste your service_role / secret key here!
-const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_OR_ANON_KEY_HERE";
+const SUPABASE_KEY = "sb_publishable_wEWsFUgITK-vOw5Nej-D8w_iXCQIQ_x";
 const SUPABASE_MEDIA_BUCKET = "itc-media";
 
 const DEFAULT_APP_SETTINGS = {
